@@ -1,4 +1,3 @@
-
 ## Match Flights to OTM data ##
 
 #' Match flights to OTM data
@@ -6,6 +5,13 @@
 #' Matches thermal dynamics of specific tiles (i.e., specific latitude and longitudes)
 #' collected across multiple flights to the thermal dynamics of an operative
 #' temperature model (OTM).
+#'
+#' Each tile is identified by its coordinates and is matched using only its own
+#' temperature measurements. For every tile and OTM, the error is the mean
+#' absolute difference between the tile's temperature in each flight and the
+#' OTM's mean predicted temperature during that flight. The tile is assigned
+#' the OTM with the lowest error. If several OTMs tie, the first in
+#' alphabetical order of \code{otm_id} is assigned.
 #'
 #' @param flights_data A data frame of flights data obtained through \code{rnp_flights_data}
 #'    and corrected using \code{correct_flights_data}. The temperature
@@ -15,24 +21,27 @@
 #'    a tile should have across all flights provided in order to be included in the matching.
 #'    Coverage is calculated as the number of times temperature was measured in a given tile
 #'    divided by the total number of flights. Values >= 0.9 are recommended.
-#'    The function will provide a warning of the numbeof tiles for which
-#'    coverage is > 0.5. If missing, it defaults to 0.9
+#'    The function warns if fewer than 50\% of tiles meet this coverage.
+#'    If missing, it defaults to 0.9.
 #' @param error_max The maximum average absolute error between temperature measurements
 #'    of a tile and an OTM that makes a match between a tile and OTM valid.
 #'    Error is calculated as the average absolute value between the OTM prediction
 #'    and the temperature measurements of the tile. If missing, it defaults to 100,
 #'    a sufficiently large number so all tiles are assigned regardless of error.
+#'    The function warns if more than 10\% of tiles cannot be assigned.
+#' @param verbose If \code{TRUE} (default), progress messages are shown.
 #'
 #' @return A matches data frame with columns for \code{x}, \code{y} (UTM coordinates),
-#'    the \code{otm_id} that best describes the thermal dynamics of that tile and
-#'    the average absolute \code{error} between tile measurements and OTM predictions.
+#'    the \code{coverage} of each tile, the \code{otm_id} that best describes
+#'    the thermal dynamics of that tile and the average absolute \code{error}
+#'    between tile measurements and OTM predictions.
 #'    Rows where \code{is.na(otm_id)} indicate tiles where \code{error} was not
-#'    \code{< error_max} for any of the OTMs provided.
+#'    \code{<= error_max} for any of the OTMs provided.
 #'
 #' @export
 
-
-match_data <- function(flights_data, otm_splines, coverage_per, error_max){
+match_data <- function(flights_data, otm_splines, coverage_per, error_max,
+                       verbose = TRUE){
 
   # checks
   if(missing(coverage_per)){coverage_per <- 0.9} # if coverage missing set to 0.9
@@ -41,132 +50,91 @@ match_data <- function(flights_data, otm_splines, coverage_per, error_max){
   if(error_max < 0){stop("`error_max` must be positive")}
 
   # check if operative temperature column is provided
-  if("op_temp" %in% colnames(flights_data) == FALSE){
+  if(!"op_temp" %in% colnames(flights_data)){
+    if(!"surf_temp" %in% colnames(flights_data)){
+      stop("No column indicating temperature found")}
     warning("Column `op_temp` not found, the matching will proceed using `surf_temp`")
-    if("surf_temp" %in% colnames(flights_data) == FALSE){
-      stop("No column indicating temperature found")
-      names(flights_data)[names(flights_data) == "surf_temp"] <- "op_temp"
+    flights_data$op_temp <- flights_data$surf_temp
+  }
+  flights_data <- flights_data[!is.na(flights_data$op_temp), ]
+
+  # identify flights and tiles
+  flight_cols <- c("year", "doy", "mod_start", "mod_end")
+  flight_key <- do.call(paste, flights_data[, flight_cols])
+  flights <- unique(flights_data[, flight_cols])
+  flights_key <- do.call(paste, flights)
+  tile_key <- paste(flights_data$x, flights_data$y)
+  tiles <- unique(flights_data[, c("x", "y")])
+  tiles_key <- paste(tiles$x, tiles$y)
+  n_flights <- nrow(flights)
+  n_tiles <- nrow(tiles)
+
+  # tiles x flights matrix of temperatures (repeated measurements are averaged)
+  cell <- match(tile_key, tiles_key) + (match(flight_key, flights_key) - 1) * n_tiles
+  sums <- rowsum(flights_data$op_temp, cell, reorder = FALSE)
+  counts <- rowsum(rep(1, length(cell)), cell, reorder = FALSE)
+  observed <- matrix(NA_real_, n_tiles, n_flights)
+  observed[as.integer(rownames(sums))] <- sums / counts
+
+  # filter tiles by coverage
+  coverage <- rowSums(!is.na(observed)) / n_flights
+  keep <- coverage >= coverage_per
+  if(mean(keep) < 0.5){
+    warning("Coverage was >= ", coverage_per * 100, "% in only ",
+            round(mean(keep) * 100, digits = 2),
+            "% of tiles, consider reducing `coverage_per`")
+  }else if(verbose){
+    message("Coverage was >= ", coverage_per * 100, "% in ",
+            round(mean(keep) * 100, digits = 2), "% of tiles")
+  }
+  if(!any(keep)){stop("No tiles meet the coverage threshold, reduce `coverage_per`")}
+  observed <- observed[keep, , drop = FALSE]
+  tiles <- tiles[keep, , drop = FALSE]
+  coverage <- coverage[keep]
+
+  # flights x OTMs matrix of mean predicted operative temperatures
+  otm_ids <- sort(unique(as.character(otm_splines$otm_id)), method = "radix")
+  predicted <- matrix(NA_real_, n_flights, length(otm_ids))
+  spline_otm <- match(as.character(otm_splines$otm_id), otm_ids)
+  for(f in seq_len(n_flights)){
+    day <- which(otm_splines$year == flights$year[f] & otm_splines$doy == flights$doy[f])
+    for(k in day){
+      predicted[f, spline_otm[k]] <- mean_spline_temp(
+        otm_splines$spline[[k]], flights$mod_start[f], flights$mod_end[f])
     }
   }
 
-  # determine number of unique flights, tiles and get coverage per tile
-  flight_n <- length(unique(paste(flights_data$year, flights_data$doy,
-                                  flights_data$mod_start, sep = "_")))
-  suppressWarnings(coverage <- flights_data |>
-                     dplyr::group_by(get("x"), get("y")) |>
-                     dplyr::summarise(coverage = (dplyr::n())/flight_n) |>
-                     dplyr::ungroup())
-  colnames(coverage) <- c("x", "y", "coverage")
-  tile_n <- length(unique(flights_data$y)) * length(unique(flights_data$x))
+  # mean absolute error of every tile against every OTM
+  if(verbose){message("Matching tiles to OTMs...")}
+  errors <- vapply(seq_along(otm_ids), function(j){
+    rowMeans(abs(sweep(observed, 2, predicted[, j])), na.rm = TRUE)
+  }, numeric(nrow(observed)))
+  errors <- matrix(errors, ncol = length(otm_ids))
+  errors[is.nan(errors)] <- NA
 
-  # merge flights_data with coverage filter tile with
-  flights_data <- merge(flights_data, coverage, by = c("x", "y"))
-  flights_data_cov <- flights_data[flights_data$coverage >= coverage_per, ]
-  tile_n_cov <- length(unique(flights_data_cov$y)) * length(unique(flights_data_cov$x))
+  # best OTM for each tile
+  best <- max.col(-replace(errors, is.na(errors), Inf), ties.method = "first")
+  error <- errors[cbind(seq_along(best), best)]
+  otm_id <- otm_ids[best]
 
-  # warning about coverage percentage
-  if(tile_n_cov/tile_n < 0.5){
-    cat("Warning! coverage was >=", coverage_per * 100, "% in only",
-        round((tile_n_cov/tile_n)*100, digits = 2), "% of tiles")
-    cont <- readline("Do you wish to continue? [Y/N]")
-    if(cont != "Y") stop("Matching aborted, consider reducing `coverage_per`")
-  }else{
-    message(paste("Coverage was >=", coverage_per * 100, "% in ",
-                  round((tile_n_cov/tile_n)*100, digits = 2), "% of tiles"))
+  # assign NA to inaccurate matches and prepare dataset for return
+  unassigned <- is.na(error) | error > error_max
+  otm_id[unassigned] <- NA
+  error[unassigned] <- NA
+  matches <- data.frame(x = tiles$x, y = tiles$y, coverage = coverage,
+                        error = error, otm_id = otm_id)
+  matches <- matches[order(matches$x, matches$y), ]
+  rownames(matches) <- NULL
+
+  # posterior checks about matching
+  unassigned_per <- round(mean(unassigned) * 100, digits = 2)
+  if(mean(unassigned) > 0.1){
+    warning(unassigned_per, "% of tiles could not be assigned to any OTM, ",
+            "consider increasing `error_max`")
+  }else if(verbose){
+    message(unassigned_per, "% of tiles could not be assigned to any OTM")
   }
 
-  # prepare data to estimate all operative temperatures during each flight
-  otm_ids <- unique(otm_splines$otm_id) # get list of unique OTM ids
-  flights_times <- unique(
-    flights_data[,c("year", "doy", "mod_start", "mod_end")]) # get list of unique flight times
-  all_combos <- expand.grid(otm_id = otm_ids,
-                            year = unique(flights_times$year),
-                            doy = unique(flights_times$doy),
-                            mod_start = unique(flights_times$mod_start),
-                            mod_end = unique(flights_times$mod_end)) # generate all OTM flight combinations
-  otm_preds <- merge(all_combos, flights_times,
-                     by = c("year", "doy", "mod_start", "mod_end")) # merge
-  otm_preds$pred_op_temp <- rep(NA, nrow(otm_preds)) # add column for OP temps
-
-  # loop to predict operative temperatures during flight period
-  for(i in 1:nrow(otm_preds)){
-
-    # isolate the spline model for that otm_id, that year, that doy
-    otm_specific_spline <- otm_splines |>
-      dplyr::filter(get("otm_id") == otm_preds$otm_id[i]) |>
-      dplyr::filter(get("year") == otm_preds$year[i]) |>
-      dplyr::filter(get("doy") == otm_preds$doy[i])
-
-    # predict temperatures for the period between mod_start and mod_end
-    prediction <- stats::predict(otm_specific_spline$spline[[1]],
-                                 c(otm_preds$mod_start[i]:otm_preds$mod_end[i]))$y
-
-    # get average predicted temperature
-    otm_preds$pred_op_temp[i] <- mean(prediction)
-  }
-
-  # prepare flights data for matching
-  flights_data_cov$tile_id <- (flights_data_cov$y - min(flights_data_cov$y, na.rm=T) + 1) *
-    (flights_data_cov$x - min(flights_data_cov$x, na.rm = T) + 1) # create tile column
-
-  # build holder dataset
-  matches <- unique(flights_data_cov[, c("x", "y", "tile_id", "coverage")])
-  matches$otm_id <- NA
-  matches$error <- NA
-  matches <- as.data.frame(matches)
-
-  # set up progress bar
-  message("Matching tiles to OTMs...")
-  pb <- utils::txtProgressBar(min=1,max=nrow(matches),style=3)
-
-  # loop to estimate best OTM match for each tile
-  for(i in 1:nrow(matches)){
-
-    # merge tile data with OTm predictions
-    tile_dat <- flights_data_cov[flights_data_cov$tile_id == matches$tile_id[i],]
-    tile_dat <- tile_dat[,c("tile_id", "year", "doy", "mod_start", "mod_end", "op_temp")]
-    tile_dat <- merge(tile_dat, otm_preds,
-                      by = c("year", "doy", "mod_start", "mod_end"), all = TRUE)
-
-    # find OTM match
-    otm_match <- tile_dat |>
-      dplyr::group_by(get("otm_id")) |>
-      dplyr::summarise(error = mean(abs(get("pred_op_temp") - get("op_temp")), na.rm = T)) |>
-      dplyr::filter(get("error") == min(get("error"), na.rm = T))
-    colnames(otm_match) <- c("otm_id", "error")
-
-    # add info to holder matches data set
-    matches$otm_id[i] <- as.character(otm_match$otm_id[1])
-    matches$error[i] <- otm_match$error[1]
-
-    # print progress
-    Sys.sleep(0.1)
-    utils::setTxtProgressBar(pb, i)
-
-  }
-
-  # assign NA to innacurate matches and prepare dataset for return
-  matches$otm_id <- ifelse(matches$error > error_max, NA, matches$otm_id)
-  matches$error <- ifelse(is.na(matches$otm_id), NA, matches$error)
-  matches <- matches[, c("x", "y", "coverage", "error", "otm_id")]
-  message("Matching complete! Running posterior checks...")
-
-  # run posterior checks about matching
-  unassigned_tile_n <- length(matches$otm_id[is.na(matches$otm_id)])
-  total_tile_n <- length(matches$otm_id)
-  if(unassigned_tile_n/total_tile_n > 0.1){
-    cat("Warning!", round((unassigned_tile_n/total_tile_n) * 100, digits = 2),
-        "% of tiles could not be assigned to any OTM")
-    cont <- readline("Do you wish to continue? [Y/N]")
-    if(cont != "Y") stop("Matching aborted, consider increasing `error_max`")
-  }else{
-    print(paste(round((unassigned_tile_n/total_tile_n) * 100, digits = 2),
-                "% of tiles could not be assigned to any OTM"))
-
-  }
-
-  message("Done!")
+  if(verbose){message("Done!")}
   return(matches)
-
 }
-

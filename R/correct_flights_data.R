@@ -24,6 +24,7 @@
 #'    but \code{"median"} could be used if outliers are detected. To evaluate
 #'    the best method, use the function \code{eval_flights_correction} also
 #'    included in \code{throne}.
+#'    Ignored when \code{time_correction = FALSE}.
 #' @param flight_specific_correction A logical value (\code{TRUE} or \code{FALSE})
 #'    indicating whether the second correction step should be applied to all flights
 #'    or each flight specifically. If set to \code{TRUE} the second correction
@@ -40,14 +41,17 @@ correct_flights_data <- function(flights_data, otm_splines,
 
   # checks
   if(missing(time_correction)){stop("Missing `time_correction`, set to TRUE or FALSE")}
-  if(!is.logical(time_correction)){stop("`time_correction` must be TRUE or FALSE")}
-  if(missing(time_correction_metric) & time_correction == FALSE){time_correction_metric <- NA}
-  if(missing(time_correction_metric) & time_correction == TRUE){
-    stop("`time_correction` is applied but `time_correction_metric` is missing,
-         set to 'mean', 'median' or 'mode'")}
-  if(!missing(time_correction_metric) & time_correction == FALSE){time_correction <- TRUE}
-  if(time_correction == TRUE & !(time_correction_metric %in% c("mean", "median", "mode"))){
-    stop("`time_correction_metric` must be 'mean', 'median' or 'mode'")}
+  if(!isTRUE(time_correction) && !isFALSE(time_correction)){
+    stop("`time_correction` must be TRUE or FALSE")}
+  if(isTRUE(time_correction)){
+    if(missing(time_correction_metric)){
+      stop("`time_correction` is applied but `time_correction_metric` is missing, ",
+           "set to 'mean', 'median' or 'mode'")}
+    if(!isTRUE(time_correction_metric %in% c("mean", "median", "mode"))){
+      stop("`time_correction_metric` must be 'mean', 'median' or 'mode'")}
+  }else{
+    time_correction_metric <- NA
+  }
   if(missing(flight_specific_correction)){
     stop("Missing `flight_specific_correction`, set to TRUE or FALSE")}
   if(!is.logical(flight_specific_correction)){
@@ -75,7 +79,7 @@ correct_flights_data <- function(flights_data, otm_splines,
     merge(otm_splines, unique_otms_xy, by = "otm_id"))
 
   # generate holder correlation data frame
-  corr_data <- data.frame(x = c(), x = c(), year = c(), doy = c(),
+  corr_data <- data.frame(x = c(), y = c(), year = c(), doy = c(),
                           mod_start = c(), mod_end = c(),
                           surf_temp = c(), op_temp = c())
 
@@ -84,13 +88,15 @@ correct_flights_data <- function(flights_data, otm_splines,
 
     # filter data for flight of interest and spines on doy when flight took place
     flight <- flights_data[flights_data$flight_id == flights_list[i],]
-    flight_splines <- otm_splines[otm_splines$doy == mean(flight$doy),]
+    flight_splines <- otm_splines[otm_splines$year == mean(flight$year) &
+                                    otm_splines$doy == mean(flight$doy),]
     flight_splines$op_temp <- NA # generate op_temp column
     mod_range <- c(mean(flight$mod_start):mean(flight$mod_end)) # get mod range of flight
 
     # predict operative temperatures during mod range of flight
-    for(j in 1:nrow(flight_splines)){
-      flight_splines$op_temp[j] <- mean(stats::predict(flight_splines$spline[[j]], mod_range)$y)
+    for(j in seq_len(nrow(flight_splines))){
+      flight_splines$op_temp[j] <- mean_spline_temp(
+        flight_splines$spline[[j]], min(mod_range), max(mod_range))
     }
 
     # merge to get correction data, select columns of interest and bind to holder
@@ -100,6 +106,11 @@ correct_flights_data <- function(flights_data, otm_splines,
     corr_data <- rbind(corr_data, flight_corr_data)
 
   }
+
+  # drop OTM-days without a valid spline
+  corr_data <- corr_data[!is.na(corr_data$op_temp), ]
+  if(nrow(corr_data) == 0){
+    stop("No tiles with OTMs found in the flights, check that coordinates match")}
 
   # calculate time correction factors if specified with user metric
   if(isTRUE(time_correction)){

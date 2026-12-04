@@ -4,7 +4,7 @@
 \alias{match_data}
 \title{Match flights to OTM data}
 \usage{
-match_data(flights_data, otm_splines, coverage_per, error_max)
+match_data(flights_data, otm_splines, coverage_per, error_max, verbose = TRUE)
 }
 \arguments{
 \item{flights_data}{A data frame of flights data obtained through \code{rnp_flights_data}
@@ -17,24 +17,36 @@ column should be \code{op_temp} but the function will also work if \code{surf_te
 a tile should have across all flights provided in order to be included in the matching.
 Coverage is calculated as the number of times temperature was measured in a given tile
 divided by the total number of flights. Values >= 0.9 are recommended.
-The function will provide a warning of the numbeof tiles for which
-coverage is > 0.5. If missing, it defaults to 0.9}
+The function warns if fewer than 50\% of tiles meet this coverage.
+If missing, it defaults to 0.9.}
 
 \item{error_max}{The maximum average absolute error between temperature measurements
 of a tile and an OTM that makes a match between a tile and OTM valid.
 Error is calculated as the average absolute value between the OTM prediction
 and the temperature measurements of the tile. If missing, it defaults to 100,
-a sufficiently large number so all tiles are assigned regardless of error.}
+a sufficiently large number so all tiles are assigned regardless of error.
+The function warns if more than 10\% of tiles cannot be assigned.}
+
+\item{verbose}{If \code{TRUE} (default), progress messages are shown.}
 }
 \value{
 A matches data frame with columns for \code{x}, \code{y} (UTM coordinates),
-   the \code{otm_id} that best describes the thermal dynamics of that tile and
-   the average absolute \code{error} between tile measurements and OTM predictions.
+   the \code{coverage} of each tile, the \code{otm_id} that best describes
+   the thermal dynamics of that tile and the average absolute \code{error}
+   between tile measurements and OTM predictions.
    Rows where \code{is.na(otm_id)} indicate tiles where \code{error} was not
-   \code{< error_max} for any of the OTMs provided.
+   \code{<= error_max} for any of the OTMs provided.
 }
 \description{
 Matches thermal dynamics of specific tiles (i.e., specific latitude and longitudes)
 collected across multiple flights to the thermal dynamics of an operative
 temperature model (OTM).
+}
+\details{
+Each tile is identified by its coordinates and is matched using only its own
+temperature measurements. For every tile and OTM, the error is the mean
+absolute difference between the tile's temperature in each flight and the
+OTM's mean predicted temperature during that flight. The tile is assigned
+the OTM with the lowest error. If several OTMs tie, the first in
+alphabetical order of \code{otm_id} is assigned.
 }

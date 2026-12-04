@@ -2,130 +2,108 @@
 
 #' Reads and processes data from multiple flights in \code{.tif} format and adds metadata
 #'
-#' @param path A character string indicating the directory where all \code{.tif}`
-#'    files for flights are stored. The name of each flight \code{.tif} file must
-#'    have associated metadata.
+#' Each flight orthomosaic is resampled onto one grid of square tiles that is
+#' shared by all flights, so that the same tile has exactly the same \code{x}
+#' and \code{y} coordinates in every flight. Tile centres fall on whole
+#' multiples of the tile side length. The temperature of a tile is the
+#' area-weighted mean of the native pixels that overlap it. Pixels with a value
+#' of exactly 0 are treated as missing data (the value photogrammetry software
+#' such as Pix4D writes outside the mapped area) and are excluded from the mean.
+#'
+#' @param path A character string indicating the directory where all \code{.tif}
+#'    files for flights are stored. The name of each flight \code{.tif} file
+#'    (without extension) must match one \code{flight_id} in \code{metadata}.
+#'    Other files in the directory (e.g., \code{.aux.xml} or \code{.tfw}) are ignored.
 #' @param metadata A metadata \code{tibble} for the flights with information on
-#'    the \code{flight_id} (character), \code{date} (MM/DD/YYYY), \code{time_start} (HH:MM)
-#'    and \code{time_end} (HH:MM) of each flight.
-#' @param resolution A numeric > 0.5 indicating the spatial resolution of the
-#'    the final processed output in squared meters. This lower boundary is chosen
-#'    to exceed the spatial resolution of most drone-mounted thermal imaging cameras.
+#'    the \code{flight_id} (character), \code{date} (MM/DD/YYYY, DD/MM/YYYY or
+#'    YYYY/MM/DD), \code{time_start} (HH:MM, 24-hour) and \code{time_end}
+#'    (HH:MM, 24-hour) of each flight.
+#' @param resolution A numeric >= 0.5 indicating the area of each tile of the
+#'    final processed output in squared meters. Tiles are square, and their side
+#'    length is \code{sqrt(resolution)} rounded to one decimal (e.g., a
+#'    \code{resolution} of 1.44 gives 1.2 m tiles). The side length used is
+#'    reported in a message.
+#' @param verbose If \code{TRUE} (default), progress messages and a progress
+#'    bar are shown.
 #'
 #' @return A \code{data.frame} where each row represents a unique tile (a unique
 #'    combination of \code{x} and \code{y} UTM coordinates), with an associated
 #'    surface temperature measurement (\code{surf_temp}) for a unique flight.
-#'    It also provides columns with the \code{year}, month \code{month},
-#'    day of the year \code{doy} the minute of the day when the flight started
-#'    (\code{mod_start}) and ended (\code{mod_end})
+#'    It also provides columns with the \code{year}, day of the year \code{doy},
+#'    and the minute of the day when the flight started (\code{mod_start}) and
+#'    ended (\code{mod_end}).
 #'
 #' @export
 
-rnp_flights_data <- function(path, metadata, resolution){
+rnp_flights_data <- function(path, metadata, resolution, verbose = TRUE){
 
   # run checks
-  if(!is.character(path)){stop("path must be a character string")}
+  if(!is.character(path) || length(path) != 1){stop("path must be a character string")}
+  if(!dir.exists(path)){stop("path must be an existing directory")}
   if(!is.data.frame(metadata)){stop("metadata must be a data frame")}
-  if(!is.numeric(resolution)){stop("resolution must be a numeric value")}
+  if(!is.numeric(resolution) || length(resolution) != 1){
+    stop("resolution must be a numeric value")}
   if(resolution < 0.5){stop("resolution must be >= 0.5")}
-  if(length(list.files(path)) == 0){stop("there are no files in path")}
-  if("flight_id" %in% colnames(metadata)==F){stop("`flight_id` column missing in metadata")}
-  if("date" %in% colnames(metadata) == F){stop("`date` column missing in metadata")}
-  if("time_start" %in% colnames(metadata) == F){stop("`time_start` column missing in metadata")}
-  if("time_end" %in% colnames(metadata) == F){stop("`time_end` column missing in metadata")}
-  if(any(is.na(suppressWarnings(lubridate::mdy(metadata$date)))) &
-     any(is.na(suppressWarnings(lubridate::dmy(metadata$date)))) &
-     any(is.na(suppressWarnings(lubridate::ymd(metadata$date))))){
-    stop("incorrect `date` format in metadata, must be MM/DD/YYYY, DD/MM/YYYY or YYYY/MM/DD")}
-  if(any(is.na(suppressWarnings(lubridate::hm(metadata$time_start))))){
-    stop("incorrect `time_start` format in metadata, change to HH:MM")}
-  if(any(is.na(suppressWarnings(lubridate::hm(metadata$time_end))))){
-    stop("incorrect flight `time_end` format in metadata, change to HH:MM")}
+  metadata <- prepare_flight_metadata(as.data.frame(metadata))
 
-  # transform date depending on date format
-  if(any(is.na(suppressWarnings(lubridate::mdy(metadata$date)))) &
-     any(is.na(suppressWarnings(lubridate::dmy(metadata$date))))){
-    metadata$date <- lubridate::ymd(metadata$date)
-  }
-  else if(any(is.na(suppressWarnings(lubridate::mdy(metadata$date)))) &
-          any(is.na(suppressWarnings(lubridate::ymd(metadata$date))))){
-    metadata$date <- lubridate::dmy(metadata$date)
-  }
-  else{metadata$date <- lubridate::mdy(metadata$date)}
+  # list flight files
+  flight_files <- list.files(path, pattern = "\\.tiff?$", full.names = TRUE,
+                             ignore.case = TRUE)
+  if(length(flight_files) == 0){stop("there are no .tif files in path")}
+  flight_ids <- tools::file_path_sans_ext(basename(flight_files))
+  no_metadata <- flight_ids[!flight_ids %in% metadata$flight_id]
+  if(length(no_metadata) > 0){
+    stop("no metadata found for flight(s): ", paste(no_metadata, collapse = ", "))}
 
-  # transform resolution from m^2 to m and round  to one decimal digit
-  resolution <- round(sqrt(resolution), digits = 1)
+  # transform resolution from m^2 to the side length of a tile in m
+  tile_size <- round(sqrt(resolution), digits = 1)
+  if(verbose){message("Using square tiles of ", tile_size, " m side length")}
 
-  # modify format of metadata file and select columns of interest
-  metadata <- metadata |>
-    transform(year = as.numeric(format(date, "%Y")),
-              month = as.numeric(format(date, "%m")),
-              doy = lubridate::yday(date))
-  metadata$time_start <- lubridate::hm(metadata$time_start)
-  metadata$time_end <- lubridate::hm(metadata$time_end)
-  metadata$mod_start <- lubridate::hour(metadata$time_start) * 60 +
-    lubridate::minute(metadata$time_start)
-  metadata$mod_end <- lubridate::hour(metadata$time_end) * 60 +
-    lubridate::minute(metadata$time_end)
-  metadata <- metadata[,c("flight_id","year","month","doy","mod_start","mod_end")]
-
-  # list files and prepare holder for loop
-  flight_files_list <- list.files(path, full.names = TRUE) # list all files
-  flight_files_list <- flight_files_list[grepl(".tif", flight_files_list)] # keep only .tif files
-  flights_data <- data.frame(x = c(), y = c(), year = c(), doy = c(),
-                             mod_start = c(), mod_end = c(), surf_temp = c())
+  # functions to snap the extent of a flight outwards onto the shared grid
+  half <- tile_size / 2
+  snap_down <- function(v) floor((v + half) / tile_size) * tile_size - half
+  snap_up <- function(v) ceiling((v - half) / tile_size) * tile_size + half
 
   # set up progress bar
-  message("Reading and processing flights data...")
-  pb <- utils::txtProgressBar(min=1,max=length(flight_files_list),style=3)
+  if(verbose){message("Reading and processing flights data...")}
+  pb <- progress_bar(length(flight_files), verbose)
 
-  # loop to read and add metadata to all flights in `path`
-  for(i in 1:length(flight_files_list)){
+  # read, resample and add metadata to all flights in `path`
+  flights <- lapply(seq_along(flight_files), function(i){
 
-    # read and process the flight
-    flight_raster <- terra::rast(flight_files_list[i]) # read raster
-    flight_raster <- flight_raster[[names(flight_raster)[1]]] # get first layer
-    scale_factor <- round(resolution/terra::res(flight_raster)) # scale resolution
-    flight_raster <- terra::aggregate(flight_raster,fact=scale_factor, fun = "mean") # re-scale and summarise
-    flight <- as.data.frame(flight_raster, xy = TRUE) # convert to df
-    colnames(flight) <- c("x","y","surf_temp") # rename columns
-    flight <- flight[flight$surf_temp != 0, ] # remove rows that are exactly 0
-    flight <- unique(flight)
+    # first layer holds temperature, zeros are no data
+    flight_raster <- terra::rast(flight_files[i])[[1]]
+    flight_raster <- terra::classify(flight_raster, cbind(0, NA))
 
-    # round data to standardize (Noa's trick)
-    flight$x <- round(flight$x * (1/resolution)) / (1/resolution)
-    flight$y <- round(flight$y * (1/resolution)) / (1/resolution)
+    # resample onto the shared grid
+    e <- terra::ext(flight_raster)
+    template <- terra::rast(
+      xmin = snap_down(e$xmin), xmax = snap_up(e$xmax),
+      ymin = snap_down(e$ymin), ymax = snap_up(e$ymax),
+      resolution = tile_size, crs = terra::crs(flight_raster))
+    tiles <- terra::as.data.frame(
+      terra::resample(flight_raster, template, method = "average"),
+      xy = TRUE, na.rm = TRUE)
 
-    # summarise values of tiles with the same x and y
-    flight <- flight |>
-      dplyr::group_by(get("x"),get("y")) |>
-      dplyr::summarise(surf_temp = mean(get("surf_temp"), na.rm = T),.groups = "keep") |>
-      dplyr::ungroup()
+    # rounding makes coordinates identical across flights, which is needed
+    # because tiles are paired across flights by their exact coordinates
+    flight_metadata <- metadata[metadata$flight_id == flight_ids[i], ]
+    flight <- data.frame(
+      x = round(tiles[[1]], 6),
+      y = round(tiles[[2]], 6),
+      surf_temp = tiles[[3]],
+      year = flight_metadata$year,
+      doy = flight_metadata$doy,
+      mod_start = flight_metadata$mod_start,
+      mod_end = flight_metadata$mod_end)
 
-    # change column nanmes
-    colnames(flight) <- c("x", "y","surf_temp")
+    tick(pb, i)
+    flight
+  })
+  close_bar(pb)
+  if(verbose){message("Flight data reading and processing complete!")}
 
-    # extract metadata for specific file and add it to processed raster
-    flight_metadata <- metadata[metadata$flight_id == substr(
-      list.files(path)[i],1, nchar(list.files(path)[i]) - 4),]
-    flight <- flight |>
-      transform(year = rep(flight_metadata$year, nrow(flight)),
-                doy = rep(flight_metadata$doy, nrow(flight)),
-                mod_start = rep(flight_metadata$mod_start, nrow(flight)),
-                mod_end = rep(flight_metadata$mod_end, nrow(flight)))
-
-    # bind to holder
-    flights_data <- rbind(flights_data, flight)
-
-    # print progress
-    Sys.sleep(0.1)
-    utils::setTxtProgressBar(pb, i)
-    if(i == length(flight_files_list)){
-      message("Flight data reading and processing complete!")}
-  }
-
-  # rename columns
-  colnames(flights_data) <- c("x", "y", "year","doy","mod_start","mod_end","surf_temp")
-
+  flights_data <- do.call(rbind, flights)
+  rownames(flights_data) <- NULL
   return(flights_data)
 }

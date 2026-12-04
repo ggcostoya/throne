@@ -4,7 +4,15 @@
 \alias{rnp_otms_data}
 \title{Read and process OTM data}
 \usage{
-rnp_otms_data(path, rows_skip, date_col, time_col, op_temp_col, metadata)
+rnp_otms_data(
+  path,
+  rows_skip,
+  date_col,
+  time_col,
+  op_temp_col,
+  metadata,
+  verbose = TRUE
+)
 }
 \arguments{
 \item{path}{A character specifying either the path for a single or the folder
@@ -17,8 +25,9 @@ for each measurement}
 OTM \code{.csv} files. If omitted, it defaults to \code{0}.}
 
 \item{date_col}{An integer >= 1 indicating the column in the OTM \code{.csv} file
-that contains date of the measurement. Dates need to be in either MM/DD/YYYY
-HH:MM:SS, MM/DD/YYYY HH:MM or MM/DD/YYYY.}
+that contains date of the measurement. Dates need to be in MM/DD/YYYY
+format, or in MM/DD/YYYY HH:MM:SS or MM/DD/YYYY HH:MM format if
+\code{time_col} is not specified.}
 
 \item{time_col}{An integer >= 1 indicating the column in the OTM \code{.csv} file
 that contains the time of the measurement. Times need to be in HH:MM:SS or HH:MM
@@ -31,6 +40,9 @@ OTM \code{.csv} file that contains the operative temperature measurement}
 \item{metadata}{A \code{tibble} or \code{data.frame} containing metadata related to each
 OTM. It must include an \code{otm_id} character column matching the names of each
 of the OTM files and numeric columns for \code{latitude} and \code{longitude}}
+
+\item{verbose}{If \code{TRUE} (default), progress messages and a progress
+bar are shown.}
 }
 \value{
 A \code{tibble} where each row represents a unique operative temperature

@@ -9,7 +9,7 @@ A \code{tibble} with 36 rows and 6 columns:
 \describe{
  \item{otm_id}{Character column with a unique identifier for each OTM}
  \item{microhabitat}{Character column describing the microhabitat where the OTM was deployed,
- between \code{"outrcrop"}, \code{"small_rock"}, \code{"rock"},
+ between \code{"outcrop"}, \code{"small_rock"}, \code{"rock"},
  \code{"boulder"}, \code{"ground"}, and \code{"bush"}}
  \item{orientation}{Character column describing the orientation at which the OTM was deployed,
  between \code{"N"}, \code{"NE"}, \code{"E"}, \code{"SE"}, \code{"S"}, \code{"SW"},

@@ -4,7 +4,7 @@
 \alias{gen_otm_splines}
 \title{Generate OTM splines}
 \usage{
-gen_otm_splines(otm_data, knot_p)
+gen_otm_splines(otm_data, knot_p, verbose = TRUE)
 }
 \arguments{
 \item{otm_data}{An OTM data \code{tibble} obtained via the function
@@ -13,12 +13,17 @@ gen_otm_splines(otm_data, knot_p)
 \item{knot_p}{The number of knots the spline model should have to describe the
 temperature dynamics of the OTM for a given day taken as a percentage of
 the total number of operative measurements in a given day.}
+
+\item{verbose}{If \code{TRUE} (default), progress messages and a progress
+bar are shown.}
 }
 \value{
 A nested data frame (\code{tibble}) with columns for \code{otm_id},
    \code{year}, \code{doy} and \code{spline}. The spline column is nested and
    contains a OTM, year and DOY \code{smooth.spline} model with the specified
-   number of knots.
+   number of knots. Days with too few measurements to fit a spline (4 knots
+   or fewer) have \code{NA} in the spline column; downstream functions treat
+   these OTM-days as missing.
 }
 \description{
 Generate a unique spline model for each OTM on each date (Julian) while the OTM was measuring

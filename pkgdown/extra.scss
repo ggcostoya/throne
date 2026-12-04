@@ -1,0 +1,342 @@
+// throne site theme: adapted from the author's personal website, with the
+// gradient of a thermal image (viridis "magma") as the accent.
+// Fonts and base colours are set in _pkgdown.yml (template: bslib).
+
+// ---------- Magma palette ----------
+$magma-0: #000004;
+$magma-1: #1d1147;
+$magma-2: #3b0f70;
+$magma-3: #721f81;
+$magma-4: #8c2981;
+$magma-5: #b73779;
+$magma-6: #de4968;
+$magma-7: #f1605d;
+$magma-8: #fe9f6d;
+$magma-9: #feaf77;
+$magma-10: #fcd8a0;
+
+$ink: #1d1730;
+$muted: #6b6478;
+$paper: #fbf8f4;
+$paper-alt: #f4eee8;
+$surface: #f6f1ec;
+$hairline: rgba(59, 15, 112, 0.12);
+
+:root {
+  --magma: linear-gradient(90deg, #{$magma-2}, #{$magma-4}, #{$magma-6}, #{$magma-8}, #{$magma-10});
+  --magma-short: linear-gradient(90deg, #{$magma-2}, #{$magma-5}, #{$magma-8});
+}
+
+// ---------- Navbar: translucent, muted links, magma underline on the active one ----------
+.navbar {
+  background-color: rgba(244, 238, 232, 0.82) !important;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid $hairline;
+  min-height: 64px;
+}
+.navbar::before {
+  // thin magma strip along the top of every page
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--magma);
+}
+.navbar .navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: $ink !important;
+}
+.navbar .nav-text.text-muted,
+.navbar .version { color: $muted !important; font-size: 0.85rem; }
+.navbar .nav-link {
+  color: $muted !important;
+  letter-spacing: 0.02em;
+  transition: color 0.15s;
+}
+.navbar .nav-link:hover,
+.navbar .nav-item.active > .nav-link,
+.navbar .nav-link.active { color: $ink !important; }
+.navbar .nav-item.active > .nav-link { position: relative; }
+.navbar .nav-item.active > .nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0.15rem;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--magma-short);
+}
+.dropdown-menu {
+  background-color: #fffdfb;
+  border: 1px solid $hairline;
+  box-shadow: 0 8px 24px rgba(29, 23, 48, 0.08);
+}
+.dropdown-item:hover,
+.dropdown-item:focus { background-color: rgba(183, 55, 121, 0.08); color: $ink; }
+.dropdown-item.active,
+.dropdown-item:active { background-color: rgba(183, 55, 121, 0.14); color: $ink; }
+
+// ---------- Typography ----------
+a { text-underline-offset: 3px; text-decoration: none; }
+a:hover { color: $magma-6; text-decoration: underline; }
+main p, main li { line-height: 1.65; }
+
+// Page title with a short magma bar under it
+.page-header {
+  border-bottom: none;
+  margin-bottom: 1.5rem;
+}
+.page-header h1 {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+  color: $magma-0;
+}
+.page-header h1::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 3px;
+  margin-top: 0.9rem;
+  border-radius: 3px;
+  background: var(--magma-short);
+}
+.page-header .author,
+.page-header .date { color: $muted; }
+
+// Section headings: purple with a hairline fading out to the right, then magenta, then coral
+main h2 {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 3rem;
+  font-weight: 700;
+  color: $magma-2;
+}
+main h2::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(59, 15, 112, 0.35), transparent);
+}
+main h2 .anchor { order: 2; }
+main h1:not(.page-header h1) { color: $magma-2; font-weight: 700; margin-top: 2.5rem; }
+main h3 { margin-top: 2.25rem; font-weight: 650; color: $magma-5; }
+main h4 { font-weight: 650; color: $magma-6; }
+
+// Home page: README title + logo
+.template-home .page-header,
+.template-home main > .section > h1:first-child { border-bottom: none; }
+
+// ---------- Sidebar / table of contents ----------
+#toc > h2,
+.sidebar h2 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $muted;
+}
+#toc .nav-link {
+  color: $muted;
+  border-left: 2px solid transparent;
+}
+#toc .nav-link:hover { color: $magma-6; }
+#toc .nav-link.active {
+  color: $magma-4;
+  border-left-color: $magma-5;
+  background: none;
+}
+
+// ---------- Code ----------
+code {
+  color: $magma-5;
+  background-color: rgba(183, 55, 121, 0.07);
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  font-size: 0.88em;
+}
+a > code { color: inherit; }
+pre {
+  background-color: $surface !important;
+  border: 1px solid $hairline;
+  border-left: 3px solid $magma-5;
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+  font-size: 0.85rem;
+  line-height: 1.55;
+}
+pre code {
+  color: $ink;
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+// R output (lines starting with ##) is quieter than the input
+pre code .r-out, pre .r-out, div.sourceCode + pre code { color: #4a4458; }
+
+// Syntax highlighting drawn from magma (pandoc / downlit token classes)
+pre code span.kw, pre code span.cf { color: $magma-2; font-weight: 600; }  // keywords
+pre code span.fu { color: $magma-4; }                                      // functions
+pre code span.st, pre code span.ch, pre code span.ss { color: #b5401f; }   // strings
+pre code span.dv, pre code span.fl, pre code span.cn,
+pre code span.bn { color: #c23b5c; }                                       // numbers, constants
+pre code span.co, pre code span.do { color: #8a8395; font-style: italic; } // comments
+pre code span.op, pre code span.sc { color: #5c5470; }                     // operators
+pre code span.va, pre code span.at { color: $ink; }                        // variables, args
+pre code span.ot, pre code span.ex { color: $magma-3; }
+
+// copy-to-clipboard button
+.btn-copy-ex { color: $muted; background: transparent; border: none; }
+.btn-copy-ex:hover { color: $magma-5; }
+
+// ---------- Figures ----------
+main img { border-radius: 6px; }
+.figure .caption, figcaption, p.caption {
+  font-size: 0.92rem;
+  color: $muted;
+  text-align: center;
+  margin-top: 0.4rem;
+}
+
+// ---------- Tables ----------
+main table {
+  font-size: 0.92rem;
+  border-color: $hairline;
+}
+main table thead th {
+  border-bottom: 2px solid $magma-5 !important;
+  color: $magma-2;
+}
+
+// ---------- Callout boxes ----------
+// ::: {.callout .callout-note|tip|warning|important}
+// Each type differs in colour, icon and label, not just colour.
+$icon-note: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z'/></svg>");
+$icon-tip: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 21h6v-1.5H9V21zm3-19a7 7 0 0 0-4 12.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26A7 7 0 0 0 12 2z'/></svg>");
+$icon-warning: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z'/></svg>");
+$icon-important: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2 2 7v6c0 5 4.3 9.3 10 10 5.7-.7 10-5 10-10V7L12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'/></svg>");
+
+.callout {
+  position: relative;
+  margin: 1.75rem 0;
+  padding: 0.85rem 1.15rem 0.9rem;
+  border: 1px solid $hairline;
+  border-left: 5px solid;
+  border-radius: 8px;
+  font-size: 0.97rem;
+  box-shadow: 0 1px 2px rgba(29, 23, 48, 0.04);
+
+  &::before {
+    display: block;
+    margin-bottom: 0.35rem;
+    padding-left: 1.6em;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    line-height: 1.15em;
+  }
+  > :last-child { margin-bottom: 0; }
+  p { line-height: 1.6; }
+}
+
+// ::before holds the label; ::after is the icon, a mask filled with the accent
+.callout::after {
+  content: "";
+  position: absolute;
+  top: 0.92rem;
+  left: 1.15rem;
+  width: 1.15em;
+  height: 1.15em;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+@mixin callout-type($accent, $tint, $label, $icon) {
+  border-left-color: $accent;
+  background-color: $tint;
+  &::before { content: $label; color: $accent; }
+  &::after {
+    background-color: $accent;
+    -webkit-mask-image: $icon;
+    mask-image: $icon;
+  }
+}
+
+.callout-note      { @include callout-type($magma-4, #f7eff6, "Note", $icon-note); }
+.callout-tip       { @include callout-type(#c2620f, #fff4e6, "Tip", $icon-tip); }
+.callout-warning   { @include callout-type($magma-6, #fdeef0, "Warning", $icon-warning); }
+.callout-important { @include callout-type($magma-2, #efecf7, "Important", $icon-important); }
+
+// ---------- Previous / next links at the end of each article ----------
+.pagination {
+  gap: 0.75rem;
+  margin-top: 3rem;
+  flex-wrap: wrap;
+}
+.pagination .page-item .page-link {
+  border: 1px solid $hairline;
+  border-radius: 8px !important;
+  background-color: #fffdfb;
+  color: $magma-2;
+  font-weight: 600;
+  padding: 0.7rem 1.1rem;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.pagination .page-item .page-link:hover {
+  border-color: $magma-5;
+  box-shadow: 0 4px 14px rgba(140, 41, 129, 0.12);
+  transform: translateY(-1px);
+  text-decoration: none;
+  color: $magma-4;
+}
+.pagination .page-item:first-child .page-link::before { content: "\2190\00a0\00a0"; }
+.pagination .page-item:last-child .page-link::after { content: "\00a0\00a0\2192"; }
+.pagination .page-item:only-child .page-link::before { content: none; }
+
+// ---------- Footer ----------
+footer {
+  border-top: 1px solid $hairline;
+  color: $muted;
+  font-size: 0.9rem;
+}
+footer a { color: $magma-4; }
+
+// ---------- Small fixes ----------
+// code inside headings and links takes the heading's colour, without a chip
+h1 code, h2 code, h3 code, h4 code {
+  color: inherit;
+  background: none;
+  padding: 0;
+  font-size: 0.92em;
+}
+// code is shown exactly as typed (no >= to ≥ ligatures)
+code, pre, kbd, samp { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+// active navbar and TOC items: no grey pill, the magma underline/border marks them
+.navbar .nav-item .nav-link.active,
+.navbar .nav-item.active > .nav-link,
+.navbar-nav .show > .nav-link { background: none !important; }
+#toc .nav-link.active,
+#toc .nav-pills .nav-link.active { background: none !important; }
+
+// R output (<pre> without .sourceCode): quieter than the code that produced it
+main pre:not(.sourceCode) {
+  background-color: transparent !important;
+  border-color: $hairline;
+  border-left: 3px solid #e4d6e1;
+}
+main pre:not(.sourceCode) code,
+main pre:not(.sourceCode) code span.co {
+  color: #4a4458;
+  font-style: normal;
+}
+// consecutive output blocks sit together
+main pre:not(.sourceCode) + pre:not(.sourceCode) { margin-top: -0.6rem; }
+// inline code chips: tighter
+code { padding: 0.05em 0.25em; }

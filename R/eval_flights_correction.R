@@ -19,7 +19,7 @@
 #'
 #' @export
 
-eval_flights_correction <- function(flights_data, otm_splines, summary){
+eval_flights_correction <- function(flights_data, otm_splines, summary = FALSE){
 
   # add column to identify each flight based on doy and mod start
   flights_data$flight_id <- paste(flights_data$year, flights_data$doy,
@@ -43,7 +43,7 @@ eval_flights_correction <- function(flights_data, otm_splines, summary){
     merge(otm_splines, unique_otms_xy, by = "otm_id"))
 
   # generate holder correlation data frame
-  corr_data <- data.frame(x = c(), x = c(), year = c(), doy = c(),
+  corr_data <- data.frame(x = c(), y = c(), year = c(), doy = c(),
                           mod_start = c(), mod_end = c(),
                           surf_temp = c(), op_temp = c())
 
@@ -52,13 +52,15 @@ eval_flights_correction <- function(flights_data, otm_splines, summary){
 
     # filter data for flight of interest and spines on doy when flight took place
     flight <- flights_data[flights_data$flight_id == flights_list[i],]
-    flight_splines <- otm_splines[otm_splines$doy == mean(flight$doy),]
+    flight_splines <- otm_splines[otm_splines$year == mean(flight$year) &
+                                    otm_splines$doy == mean(flight$doy),]
     flight_splines$op_temp <- NA # generate op_temp column
     mod_range <- c(mean(flight$mod_start):mean(flight$mod_end)) # get mod range of flight
 
     # predict operative temperatures during mod range of flight
-    for(j in 1:nrow(flight_splines)){
-      flight_splines$op_temp[j] <- mean(stats::predict(flight_splines$spline[[j]], mod_range)$y)
+    for(j in seq_len(nrow(flight_splines))){
+      flight_splines$op_temp[j] <- mean_spline_temp(
+        flight_splines$spline[[j]], min(mod_range), max(mod_range))
     }
 
     # merge to get correction data, select columns of interest and bind to holder
@@ -70,8 +72,13 @@ eval_flights_correction <- function(flights_data, otm_splines, summary){
 
   }
 
-  # if summary is missing return corr_data if not summarise
-  summary <- if(missing(summary)){return(corr_data)
+  # drop OTM-days without a valid spline
+  corr_data <- corr_data[!is.na(corr_data$op_temp), ]
+  if(nrow(corr_data) == 0){
+    stop("No tiles with OTMs found in the flights, check that coordinates match")}
+
+  # return raw correction data unless a summary is requested
+  if(!isTRUE(summary)){return(corr_data)
   }else{
     # send message
     message("Summary statistics of bias between op_temp and surf_temp provided")
@@ -80,7 +87,7 @@ eval_flights_correction <- function(flights_data, otm_splines, summary){
       x <- stats::na.omit(x)
       n <- length(x)
       mean <- mean(x)
-      sd <- sd(x)
+      sd <- stats::sd(x)
       skw <- (n / ((n - 1) * (n - 2))) * sum(((x - mean) / sd)^3)
       return(skw)
     }

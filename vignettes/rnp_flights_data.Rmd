@@ -9,13 +9,12 @@ output:
     toc: true
     toc_depth: 2
     toc_float: true
-    css: custom.css
 ---
 
 ```{r setup, include=FALSE, message = FALSE}
-knitr::opts_chunk$set(echo = TRUE)
-devtools::load_all()
-#library(throne)
+knitr::opts_chunk$set(echo = TRUE, dev = "ragg_png", dpi = 144,
+                      dev.args = list(bg = "transparent"))
+library(throne)
 library(ggplot2)
 library(dplyr)
 library(viridis)
@@ -26,8 +25,8 @@ library(forcats)
 
 The goal of this vignette is to illustrate the process behind the `rnp_flights_data` (**r**ead a**n**d **p**rocess flights data) function of the `throne` package. This function enables processing of raw `.tif` files obtained by combining images collected during a drone flight (see the [Flying drones and obtaining thermal orthomosaics vignette](https://ggcostoya.github.io/throne/articles/drone_setup.html)) into a data frame structure easily manageable in `R`. This data frame will later be related to operative temperature model (**OTM**) data to finally predict thermal landscapes. Below, we highlight the section of the package's workflow that is covered in this vignette:
 
-```{r show workflow image, echo=FALSE, out.width = '100%', fig.align = 'center'}
-knitr::include_graphics("images/rnp_flights_data_workflow.jpg")
+```{r show_workflow_image, echo=FALSE, fig.align = 'center', out.width = '100%', fig.width = 9, fig.height = 7.5, fig.alt = "Flow chart of the throne workflow, highlighting the steps covered in this article"}
+throne::plot_throne_workflow(highlight = "rnp_flights_data")
 ```
 
 Next, we present how the `rnp_flights_data` function works by discussing it's inputs, processes and output
@@ -40,7 +39,7 @@ The `rnp_flights_data` takes in 3 inputs:
 
 2.  A `data.frame` with **`metadata`** for each flight. This `data.frame` must contain specific columns indicating the `flight_id`, the `date` when the flight took place and the times at which the flight started and ended. For more specific information please check the function's documentation [here](https://ggcostoya.github.io/throne/reference/rnp_flights_data.html). Below is an example data set included with `throne` illustrating how the `metadata` should be structured:
 
-```{r show head of flights_metadata, echo = FALSE}
+```{r show_head_of_flights_metadata, echo = FALSE}
 flights_metadata
 ```
 
@@ -58,7 +57,9 @@ To transform the original `.tif` files, the `rnp_flights_data` goes through the 
 
 4. Add metadata information, including the `year`, day of the year (`doy`) and minute of the day when the flight started (`mod_start`) and ended (`mod_end`). 
 
-> **NOTE**: Working `doy` and `mod` allows the user to work with numeric colums. This simplifies the management of the data, as dates and times have unique data formats in the `R` environment that are often difficult to handle and may lead unintended errors. Nonetheless, these formats can be  transformed back into more  interpretable temporal scales for visualization purposes, [by using the `as.Date` function to transform `doy` (also known as Julian date) back into a YYYY-MM-DD format](https://stackoverflow.com/questions/24200014/convert-day-of-year-to-date) and dividing by 60 for `mod` to get hours.
+::: {.callout .callout-note}
+Working `doy` and `mod` allows the user to work with numeric colums. This simplifies the management of the data, as dates and times have unique data formats in the `R` environment that are often difficult to handle and may lead unintended errors. Nonetheless, these formats can be  transformed back into more  interpretable temporal scales for visualization purposes, [by using the `as.Date` function to transform `doy` (also known as Julian date) back into a YYYY-MM-DD format](https://stackoverflow.com/questions/24200014/convert-day-of-year-to-date) and dividing by 60 for `mod` to get hours.
+:::
 
 # Output
 
@@ -72,13 +73,13 @@ Thus, each row on the `data.frame` will correspond to a unique `surf_temp` measu
 
 Below is an example data set showing how the output of `rnp_flights_data` should look like:
 
-```{r show head of the flights_data, echo = FALSE, warnings = FALSE}
+```{r show_head_of_the_flights_data, echo = FALSE, warnings = FALSE}
 head(flights_data)
 ```
 
 These data can already be processed to visualize and quantify the thermal characteristics of a study site. Below we illustrate how to visualize this data using `ggplot2` and 4 of the 10 fully processed flights (with a spatial `resolution` of $1m^2$) we include in the `flights_data` example data set that is included with `throne`. Panel titles indicate the hour in which the flight took place.
 
-```{r plot example flight data, message = FALSE, fig.width = 7, fig.height = 7, fig.align='center'}
+```{r plot_example_flight_data, message = FALSE, fig.width = 7, fig.height = 7, fig.align='center'}
 flights_data |>
   filter(mod_start %in% c(515, 680, 926, 1051)) |>
   filter(surf_temp > 12) |>
@@ -98,7 +99,7 @@ flights_data |>
 
 The `rnp_flights_data` function allows the user to specify the spatial `resolution` to which the `.tif` files should be summarized to. This parameter controls the spatial resolution of the final output and should be chosen according to the spatial scale of the study organism. We leave it up to the user to determine the appropriate spatial resolution for their system but we consider it important to highlight that a greater `resolution` will result in a longer processing time in all subsequent steps. To choose the appropriate resolution for their data, we recommend that users run `rnp_flights_data` at multiple spatial resolutions and visualize the output. Below is a plot illustrating one of the flights we include in `throne` as an example processed at 0.5, 1 and 5 $m^2$ of spatial resolution:
 
-```{r plot flights at different spatial resolutions, echo=FALSE, out.width = '100%', fig.align = 'center'}
+```{r plot_flights_at_different_spatial_resolutions, echo=FALSE, out.width = '100%', fig.align = 'center'}
 knitr::include_graphics("images/rnp_flights_data_resolution_comparison.png")
 ```
 
@@ -110,7 +111,7 @@ While ``throne` was designed with drone imagery in mind, users of the package ca
 
 <nav aria-label="Page navigation">
  <ul class="pagination justify-content-end">
-  <li class="page-item"><a class="page-link" href="collect_otm_data">Previous: Collect OTM data</a></li>
+  <li class="page-item"><a class="page-link" href="collect_otm_data.html">Previous: Collect OTM data</a></li>
   <li class="page-item"><a class="page-link" href="rnp_otms_data_gen_otm_splines.html">Next: Read and process OTM data and Generate OTM splines</a></li>
  </ul>
 </nav>

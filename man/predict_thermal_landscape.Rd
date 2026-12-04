@@ -4,7 +4,7 @@
 \alias{predict_thermal_landscape}
 \title{Predict thermal landscape}
 \usage{
-predict_thermal_landscape(matches, otm_splines, doy, mod)
+predict_thermal_landscape(matches, otm_splines, doy, mod, year = NULL)
 }
 \arguments{
 \item{matches}{A matches data frame obtained using the \code{match_data} function.}
@@ -21,6 +21,9 @@ day (\code{mod}) for which the thermal landscape should be predicted. All elemen
 within \code{mod} must fall within the 0 to 1440 range. If \code{mod} includes
 values when the OTMs were not recording the function will remove them and provide
 a diagnostics message indicating the percentage of predictions removed.}
+
+\item{year}{The year for which the thermal landscape should be predicted.
+Only needed when \code{otm_splines} contains more than one year.}
 }
 \value{
 A data frame with a predicted thermal landscape with \code{x}, \code{y},

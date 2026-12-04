@@ -14,8 +14,9 @@
 #' @param rows_skip An integer >= 0 indicating the rows to skip when reading
 #'    OTM \code{.csv} files. If omitted, it defaults to \code{0}.
 #' @param date_col An integer >= 1 indicating the column in the OTM \code{.csv} file
-#'    that contains date of the measurement. Dates need to be in either MM/DD/YYYY
-#'    HH:MM:SS, MM/DD/YYYY HH:MM or MM/DD/YYYY.
+#'    that contains date of the measurement. Dates need to be in MM/DD/YYYY
+#'    format, or in MM/DD/YYYY HH:MM:SS or MM/DD/YYYY HH:MM format if
+#'    \code{time_col} is not specified.
 #' @param time_col An integer >= 1 indicating the column in the OTM \code{.csv} file
 #'    that contains the time of the measurement. Times need to be in HH:MM:SS or HH:MM
 #'    format. If not specified, it will try to extract the date information
@@ -25,6 +26,8 @@
 #' @param metadata A \code{tibble} or \code{data.frame} containing metadata related to each
 #'    OTM. It must include an \code{otm_id} character column matching the names of each
 #'    of the OTM files and numeric columns for \code{latitude} and \code{longitude}
+#' @param verbose If \code{TRUE} (default), progress messages and a progress
+#'    bar are shown.
 #'
 #' @return A \code{tibble} where each row represents a unique operative temperature
 #'    measurement (\code{op_temp}) taken by a given OTM (specified by \code{otm_id}),
@@ -35,12 +38,12 @@
 #' @export
 
 rnp_otms_data <- function(path, rows_skip, date_col, time_col, op_temp_col,
-                          metadata){
+                          metadata, verbose = TRUE){
 
   # define rows to skip, time and date column if not specified
   rows_skip <- ifelse(missing(rows_skip),0,rows_skip)
   time_col <- ifelse(missing(time_col),date_col,time_col)
-  if(time_col == date_col){
+  if(time_col == date_col && verbose){
     message("`time_col` not specified, time will be obtained from date column")}
 
   # run checks
@@ -54,7 +57,7 @@ rnp_otms_data <- function(path, rows_skip, date_col, time_col, op_temp_col,
   if(time_col < 1){stop("time_col must be an integer >= 1")}
   if(op_temp_col %%1 != 0){stop("op_temp_col must be an integer")}
   if(op_temp_col < 1){stop("op_temp_col must be an integer >= 1")}
-  if(length(list.files(path)) == 0){stop("there are no files in path")}
+  if(!file.exists(path)){stop("path does not exist")}
   if("otm_id" %in% colnames(metadata) == F){stop("`otm_id` column missing in metadata")}
   if("latitude" %in% colnames(metadata) == F){stop("`latitude` column missing in metadata")}
   if("longitude" %in% colnames(metadata) == F){stop("`longitude` column missing in metadata")}
@@ -64,76 +67,79 @@ rnp_otms_data <- function(path, rows_skip, date_col, time_col, op_temp_col,
 
   # re-project coordinates of metadata file into UTM
   latlon <- data.frame(lon = metadata$longitude, lat = metadata$latitude)
-  utm_zone <- mean(floor((latlon$lon + 180) / 6) + 1)
-  new_crs <- paste("+proj=utm +zone=",as.character(utm_zone),
-                   " +datum=WGS84 +units=m", sep = "")
+  # one zone for all OTMs (from their mean longitude) so coordinates are comparable
+  utm_zone <- floor((mean(latlon$lon) + 180) / 6) + 1
+  hemisphere <- if(mean(latlon$lat) < 0) " +south" else ""
+  new_crs <- paste0("+proj=utm +zone=", utm_zone, hemisphere, " +datum=WGS84 +units=m")
   xy <- terra::vect(latlon, geom=c("lon","lat"), crs="+proj=longlat")
   xy <- terra::project(xy, new_crs)
   xy <- terra::geom(xy)
   metadata$x <- xy[,3]
   metadata$y <- xy[,4]
 
-  # define files list and holder object
-  otm_file_list <- list.files(path, full.names = TRUE)
-  otm_data <- data.frame(otm_id = c(), year = c(), doy = c(),
-                         mod = c(),op_temp = c())
+  # define files list: a single file or all .csv files in a folder
+  if(dir.exists(path)){
+    otm_file_list <- list.files(path, pattern = "\\.csv$", full.names = TRUE,
+                                ignore.case = TRUE)
+  }else{
+    otm_file_list <- path
+  }
+  if(length(otm_file_list) == 0){stop("there are no .csv files in path")}
+  otm_ids <- tools::file_path_sans_ext(basename(otm_file_list))
+  no_metadata <- otm_ids[!otm_ids %in% metadata$otm_id]
+  if(length(no_metadata) > 0){
+    warning("no metadata found for OTM(s), they will be dropped: ",
+            paste(no_metadata, collapse = ", "))}
 
   # set up progress bar
-  message("Reading and processing OTMs data...")
-  pb <- utils::txtProgressBar(min=1,max=length(otm_file_list),style=3)
+  if(verbose){message("Reading and processing OTMs data...")}
+  pb <- progress_bar(length(otm_file_list), verbose)
 
-  # loop through all files
-  for(i in 1:length(otm_file_list)){
+  # read all files
+  otm_data <- lapply(seq_along(otm_file_list), function(i){
 
     # read OTM file
+    file_name <- basename(otm_file_list[i])
     otm_file <- utils::read.csv(otm_file_list[i], skip = rows_skip)
 
-    # warnings if format of specific file is incorrect
+    # errors if format of specific file is incorrect
     if(date_col > ncol(otm_file)){
-      stop(paste(list.files(path)[i], "has less columns than `date_col`"))}
+      stop(paste(file_name, "has less columns than `date_col`"))}
+    if(time_col > ncol(otm_file)){
+      stop(paste(file_name, "has less columns than `time_col`"))}
     if(op_temp_col > ncol(otm_file)){
-      stop(paste(list.files(path)[i], "has less columns than `op_temp_col`"))}
+      stop(paste(file_name, "has less columns than `op_temp_col`"))}
 
-    # extract id and rename columns of interest
-    otm_id <- substr(list.files(path)[i],1, nchar(list.files(path)[i]) - 4)
-    otm_file <- data.frame(date = otm_file[,date_col],
-                           time = otm_file[,time_col],
-                           op_temp = otm_file[,op_temp_col],
-                           otm_id = rep(otm_id, nrow(otm_file)))
-
-    # check data format and extract information of interest
+    # check date and time formats and get year, day of year and minute of day
     if(date_col == time_col){
-      if(any(is.na(lubridate::mdy_hms(otm_file$date)))){
-        stop(paste("incorrect `date` column format for",list.files(path)[i],
-                   "it should be MM/DD/YYYY HH:MM"))}
-      otm_file$year <- lubridate::year(lubridate::mdy_hms(otm_file$date))
-      otm_file$doy <- lubridate::yday(lubridate::mdy_hms(otm_file$date))
-      otm_file$mod <- lubridate::hour(lubridate::mdy_hms(otm_file$time)) * 60 +
-        lubridate::minute(lubridate::mdy_hms(otm_file$time))
+      moment <- suppressWarnings(lubridate::parse_date_time(
+        otm_file[, date_col], orders = c("mdy IMSp", "mdy IMp", "mdy HMS", "mdy HM")))
+      if(anyNA(moment)){
+        stop(paste("incorrect `date` column format for", file_name,
+                   "it should be MM/DD/YYYY HH:MM:SS or MM/DD/YYYY HH:MM"))}
+      date <- moment
     }else{
-      if(any(is.na(lubridate::mdy(otm_file$date)))){
-        stop(paste("incorrect `date` column format for",list.files(path)[i],
+      date <- suppressWarnings(lubridate::mdy(otm_file[, date_col]))
+      if(anyNA(date)){
+        stop(paste("incorrect `date` column format for", file_name,
                    "it should be MM/DD/YYYY"))}
-      if(any(is.na(lubridate::hms(otm_file$time)))){
-        stop(paste("incorrect `time` column for", list.files(path)[i],
-                   "it should be HH:MM"))}
-      otm_file$year <- lubridate::year(lubridate::mdy(otm_file$date))
-      otm_file$doy <- lubridate::yday(lubridate::mdy(otm_data$date))
-      otm_file$mod <- lubridate::hour(lubridate::hm(otm_file$time)) * 60 +
-        lubridate::minute(lubridate::hm(otm_data$time))
+      moment <- suppressWarnings(lubridate::parse_date_time(
+        otm_file[, time_col], orders = c("IMSp", "IMp", "HMS", "HM")))
+      if(anyNA(moment)){
+        stop(paste("incorrect `time` column for", file_name,
+                   "it should be HH:MM:SS or HH:MM"))}
     }
 
-    # select columns of interest and bind
-    otm_file <- otm_file[,c("otm_id","year","doy","mod","op_temp")]
-    otm_data <- rbind(otm_data, otm_file)
-
-    # print progress
-    Sys.sleep(0.1)
-    utils::setTxtProgressBar(pb, i)
-    if(i == length(otm_file_list)){
-      message(" OTM data reading and processing complete!")}
-
-  }
+    tick(pb, i)
+    data.frame(otm_id = otm_ids[i],
+               year = lubridate::year(date),
+               doy = lubridate::yday(date),
+               mod = lubridate::hour(moment) * 60 + lubridate::minute(moment),
+               op_temp = otm_file[, op_temp_col])
+  })
+  close_bar(pb)
+  if(verbose){message("OTM data reading and processing complete!")}
+  otm_data <- do.call(rbind, otm_data)
 
   # merge with metadata and return
   otm_data <- merge(otm_data, metadata, by = "otm_id")

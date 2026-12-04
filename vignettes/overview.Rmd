@@ -11,8 +11,9 @@ output:
     toc_float: true
 ---
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
-devtools::load_all()
+knitr::opts_chunk$set(echo = TRUE, dev = "ragg_png", dpi = 144,
+                      dev.args = list(bg = "transparent"))
+library(throne)
 ```
 
 Welcome to `throne`! This vignette provides a general overview of the aims and functionality of this package as well as links to subsequent vignettes including details on each of the steps of the process. 
@@ -21,7 +22,7 @@ Welcome to `throne`! This vignette provides a general overview of the aims and f
 
 The overall aim when using the `throne` package is to obtain a **spatio-temporally complete prediction of the thermal landscape of an area of interest**. By thermal landscape, we refer to a data set that includes operative temperature measurements in a specified area across multiple moments in time. To generate these predictions, `throne`  integrates spatially complete but temporally discrete thermal data collected via aerial photogrammetry using **th**ermal imaging dr**one**s (hence `throne`), with spatially discrete but temporally complete operative temperature data collected via **operative temperature models** (OTMs). Generating spatio-temporally complete thermal landscapes allows users to obtain a characterization of the thermal properties of study area at an unprecedented level of detail. Below is an example of the final output of the `throne` package, a predicted thermal landscape over an area of study across all times for an entire day: 
 
-```{r final product gif, echo=FALSE, out.width = '70%', out.height='90%', fig.align = 'center'}
+```{r final_product_gif, echo=FALSE, out.width = '70%', out.height='90%', fig.align = 'center'}
 knitr::include_graphics("images/case_dynamic_thermal_landscape.gif")
 ```
 
@@ -29,8 +30,8 @@ knitr::include_graphics("images/case_dynamic_thermal_landscape.gif")
 
 Below is a diagram of the entire workflow of the `throne` package. The entire process is divided into `8` steps that are performed in external processing software and in `R`: 
 
-```{r workflow overview image, echo=FALSE, out.width = '90%', fig.align = 'center'}
-knitr::include_graphics("images/overview_workflow.jpg")
+```{r workflow_overview_image, echo=FALSE, fig.align = 'center', out.width = '100%', fig.width = 9, fig.height = 7.5, fig.alt = "Flow chart of the throne workflow, highlighting the steps covered in this article"}
+throne::plot_throne_workflow(highlight = "all")
 ```
 
 The steps of the workflow are discussed in the following sections:

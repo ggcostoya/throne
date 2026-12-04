@@ -5,12 +5,12 @@
 \alias{flights_metadata}
 \title{Metadata for example flights}
 \format{
-A data frame with 34 rows and 4 columns:
+A \code{data.frame} with 10 rows and 4 columns:
 \describe{
  \item{flight_id}{Character column with a unique identifier for each flight}
- \item{date}{Character column with the date when the flight took place in DD/MM/YYYY format}
- \item{time_start}{Character column with the time when the flight started in HH:MM format}
- \item{time_end}{Character column with the time when the flight ended in HH:MM format}
+ \item{date}{Character column with the date when the flight took place in MM/DD/YYYY format}
+ \item{time_start}{Character column with the time when the flight started in HH:MM (24-hour) format}
+ \item{time_end}{Character column with the time when the flight ended in HH:MM (24-hour) format}
  }
 }
 \usage{

@@ -35,7 +35,8 @@ used to perform the time correction. The metric can be either \code{"mean"},
 \code{"median"} or \code{"mode"}.For most cases, \code{"mean"} is recommended
 but \code{"median"} could be used if outliers are detected. To evaluate
 the best method, use the function \code{eval_flights_correction} also
-included in \code{throne}.}
+included in \code{throne}.
+Ignored when \code{time_correction = FALSE}.}
 
 \item{flight_specific_correction}{A logical value (\code{TRUE} or \code{FALSE})
 indicating whether the second correction step should be applied to all flights

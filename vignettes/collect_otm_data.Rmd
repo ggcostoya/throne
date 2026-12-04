@@ -9,7 +9,6 @@ output:
     toc: true
     toc_depth: 2
     toc_float: true
-    css: custom.css
 ---
 
 <style>
@@ -19,15 +18,16 @@ p.caption {
 </style>
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(echo = TRUE, dev = "ragg_png", dpi = 144,
+                      dev.args = list(bg = "transparent"))
 ```
 
 # Overview
 
 In this vignette our goal is to present the co-first step of the workflow presented in the `throne` package, the collection of **operative temperature model** (**OTM**) data.To collect this data we will need to 1) build, 2) program, 3) deploy and 4) read the measurements collected by the OTM. Here, we will provide some general guidelines on how to perform each of these steps such that they integrate adequately with the software developed for the `throne` package. In the context of the whole package's workflow, we highlight the areas covered in this vignette below:
 
-```{r, echo=FALSE, out.width = '100%', fig.align = 'center', fig.cap = "Part of the workflow covered in this vignette"}
-knitr::include_graphics("images/otm_setup_workflow.png")
+```{r, echo=FALSE, fig.align = 'center', fig.cap = "Part of the workflow covered in this vignette", out.width = '100%', fig.width = 9, fig.height = 7.5, fig.alt = "Flow chart of the throne workflow, highlighting the steps covered in this article"}
+throne::plot_throne_workflow(highlight = "collect_otm_data")
 ```
 
 # Building OTMs
@@ -66,7 +66,9 @@ Before the OTM is deployed in the field, the temperature logger it contains must
 knitr::include_graphics("images/otm_setup_onewireviewer.gif")
 ```
 
-> **NOTE**: It will be up to the user to figure out the math related to the sampling rate which will be dependent on the iButton's storing capacity (i.e., the number of readings it can hold). Often, the need to record temperatures over a long period of time minimizes the number of observations within a given day. To that end, we recommend that, if multiple OTMs are to be deployed, that their "Mission Start Delay" is modified accordingly such that there is a certain degree of staggering in the measurements they record. Say that we are interested in recording daily thermal fluctuations for a period of multiple months such that the minimum sampling rate we can afford is 2h. In that case we would recommend splitting OTMs into two groups one with a "Mission Start Delay" of 1440 minutes and another with 1500 such that the eventual recordings are staggered by 60 minutes.
+::: {.callout .callout-note}
+It will be up to the user to figure out the math related to the sampling rate which will be dependent on the iButton's storing capacity (i.e., the number of readings it can hold). Often, the need to record temperatures over a long period of time minimizes the number of observations within a given day. To that end, we recommend that, if multiple OTMs are to be deployed, that their "Mission Start Delay" is modified accordingly such that there is a certain degree of staggering in the measurements they record. Say that we are interested in recording daily thermal fluctuations for a period of multiple months such that the minimum sampling rate we can afford is 2h. In that case we would recommend splitting OTMs into two groups one with a "Mission Start Delay" of 1440 minutes and another with 1500 such that the eventual recordings are staggered by 60 minutes.
+:::
 
 # Deploying OTMs in the field
 
@@ -85,7 +87,9 @@ The last step of the process will be to recover the OTMs from the field and read
 3.  The reader will take a second to display in a graph of the temperatures plotted over time. Once the graph shows up, right-click anywhere within the graph window for a drop-down menu to appear.
 4.  Select **"Save Data to `.csv` File"** and save the file in a directory within your computer. Keep track of this directory as its direction will be the input of subsequent `R` functions as part of the `throne` `R` workflow.
 
-> **NOTE**: The data will remain on the iButton until it is programmed anew. Once you start a new mission, the old mission data will be lost, so we strongly(( recommend to make sure all data has been correctly downloaded before re-deployment.
+::: {.callout .callout-note}
+The data will remain on the iButton until it is programmed anew. Once you start a new mission, the old mission data will be lost, so we strongly(( recommend to make sure all data has been correctly downloaded before re-deployment.
+:::
 
 ```{r, echo=FALSE, out.width = '80%', fig.align = 'center', fig.cap = "Step-by-step process on how to read data logged by an iButton using the OneWireViewer software"}
 knitr::include_graphics("images/otm_setup_onewireviewer2.gif")

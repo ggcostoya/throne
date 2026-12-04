@@ -1,39 +1,50 @@
 Package: throne
 Type: Package
-Title: Predicting thermal landscapes in spatio-temporally unprecedented detail
-Version: 1.0
-Authors@R: c(person("Karla", "Alujević", email = "alujevic@gmail.com", role = c("aut")),
+Title: Predicting Thermal Landscapes in Spatio-Temporally Unprecedented Detail
+Version: 1.0.9000
+Authors@R: c(person("Karla", "Alujević", email = "alujevic@gmail.com", role = "aut"),
              person("Guillermo", "Garcia-Costoya", email = "ggarciacosto@gmail.com", role = c("aut", "cre")),
-             person("Noa", "Ratia", email = "NoaRatia@hotmail.com", role = c("aut")),
-             person("Emma", "Schmitz", email = "x@gmail.com", role = c("aut")),
-             person("Russell D.", "Godkin", email = "y@gmail.com", role = c("aut")),
-             person("Jelena", "Bujan", email = "z@gmail.com", role = c("aut")),
-             person("Akhila C.", "Gopal", email = "akhilagop@gmail.com", role = c("aut")),
-             person("Michael", "Logan", email = "mike.logan1983@gmail.com", role = c("aut")))
-Manteiner: person("Guillermo", "Garcia-Costoya", email = "ggarciacosto@gmail.com", role = "cre")
-Description: A package to integrate thermal imaging from drone with operative
-    temperature measurements (OTM) on the ground to predict spatio-temporally
-    complete thermal landscapes.
+             person("Noa", "Ratia", email = "NoaRatia@hotmail.com", role = "aut"),
+             person("Emma", "Schmitz", role = "aut"),
+             person("Russell D.", "Godkin", role = "aut"),
+             person("Jelena", "Bujan", role = "aut"),
+             person("Akhila C.", "Gopal", email = "akhilagop@gmail.com", role = "aut"),
+             person("Michael", "Logan", email = "mike.logan1983@gmail.com", role = "aut"))
+Description: Integrates thermal imagery collected with drones (spatially
+    complete but temporally discrete) with operative temperature model (OTM)
+    measurements on the ground (temporally complete but spatially discrete) to
+    predict spatio-temporally complete thermal landscapes. Flight orthomosaics
+    are resampled onto a common grid, corrected to operative temperatures, and
+    each tile is matched to the OTM whose thermal dynamics it best resembles,
+    as described in Alujević et al. (2025) <doi:10.1111/2041-210X.70096>.
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
-RoxygenNote: 7.3.1
+LazyDataCompression: xz
 Depends:
-  R (>= 4.1.0),
+  R (>= 4.1.0)
 Imports:
   terra,
   dplyr,
   lubridate,
   tibble,
   utils,
-  stats
+  stats,
+  tools
 Suggests:
   ggplot2,
   viridis,
-  devtools,
   forcats,
-  knitr, 
+  knitr,
+  rmarkdown,
   ggpubr,
-  tidyr
-URL: https://ggcostoya.github.io/throne/
+  tidyr,
+  testthat (>= 3.0.0),
+  withr,
+  ragg,
+  systemfonts
+Config/testthat/edition: 3
+URL: https://ggcostoya.github.io/throne/, https://github.com/ggcostoya/throne
+BugReports: https://github.com/ggcostoya/throne/issues
 VignetteBuilder: knitr
+Config/roxygen2/version: 8.0.0

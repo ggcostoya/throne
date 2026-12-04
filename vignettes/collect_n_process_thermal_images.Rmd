@@ -19,15 +19,16 @@ p.caption {
 
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(echo = TRUE, dev = "ragg_png", dpi = 144,
+                      dev.args = list(bg = "transparent"))
 ```
 
 # Overview
 
 The goal of this vignette is to illustrate the first step of the workflow presented in the `throne` package which is the acquisition of thermal photogrammetry data. To do this, we will need to 1) acquire a drone with a mounted IR thermal imaging camera, 2) fly the drone to collect thermal images, and 3) process the thermal images using a photogrammetry software to obtain a thermal orthomosaic of a flight (i.e., a `.tif` format file). Here we provide instructions on how to perform each of these steps and we include links to recommended drones, software and tutorials to complement them.
 
-```{r, echo=FALSE, out.width = '100%', fig.align = 'center', fig.cap = "Part of the workflow covered in this vignette"}
-knitr::include_graphics("images/drone_setup_workflow.png")
+```{r, echo=FALSE, fig.align = 'center', fig.cap = "Part of the workflow covered in this vignette", out.width = '100%', fig.width = 9, fig.height = 7.5, fig.alt = "Flow chart of the throne workflow, highlighting the steps covered in this article"}
+throne::plot_throne_workflow(highlight = "collect_thermal_images")
 ```
 
 # Acquiring a thermal imaging drone

@@ -12,8 +12,9 @@ output:
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
-devtools::load_all()
+knitr::opts_chunk$set(echo = TRUE, dev = "ragg_png", dpi = 144,
+                      dev.args = list(bg = "transparent"))
+library(throne)
 library(viridis)
 library(ggplot2)
 library(dplyr)
@@ -24,8 +25,8 @@ library(tidyr)
 
 The goal of this vignette is to illustrate how to correct temperature data obtained using thermal photogrammetry. By correcting, we are referring to the process of transforming the surface temperature measurements made via the IR cameras mounted on a drone into **operative temperatures** as measured using an **operative temperature model** (OTM). Below we highlight the section of the package's workflow that is covered in this vignette:
 
-```{r show workflow part image, echo=FALSE, out.width = '100%', fig.align = 'center'}
-knitr::include_graphics("images/correct_flights_data_workflow.png")
+```{r show_workflow_part_image, echo=FALSE, fig.align = 'center', out.width = '100%', fig.width = 9, fig.height = 7.5, fig.alt = "Flow chart of the throne workflow, highlighting the steps covered in this article"}
+throne::plot_throne_workflow(highlight = "correct_flights_data")
 ```
 
 The need for this correction stems from the fundamental difference between temperature estimates made using an IR camera and an OTM. This is because the IR camera measurement is influenced by a wide range of factors including the object's emissivity, the conditions in which the image is taken (ambient temperature, amount of light etc. see [Playà-Montmany & Tattersall 2021](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.13563) for further details).
@@ -54,7 +55,7 @@ Both data sets contain positional information (`x` and `y` UTM coordinates), whi
 
 The first step when correcting flight data is to filter it to contain only tiles (i.e., unique `x` and `y` coordinate combinations) where OTMs were actually deployed. Once these tiles are filtered, the function will use the day and OTM specific spline models to estimate the temperature of each OTM at the exact `year`, day of the year (`doy`) and minute of the day (`mod`) at which each of the flights took place. The result will be a `data.frame` where each unique `x` & `y` combination in each unique `year`, `doy` and `mod` has a surface temperature measurement (`surf_temp`, from the drone) associated with an operative temperature measurement (`op_temp`, from the OTM). The `throne` package also contains a function to obtain this data called `eval_flights_correction`. 
 
-```{r calculate splines and show head of using eval_flights_correction}
+```{r calculate_splines_and_show_head_of_using_eval_flights_correction}
 # calculate OTM splines
 otms_splines <- gen_otm_splines(otm_data = otms_data, knot_p = 0.02)
 
@@ -62,11 +63,12 @@ otms_splines <- gen_otm_splines(otm_data = otms_data, knot_p = 0.02)
 head(eval_flights_correction(flights_data, otms_splines))
 ```
 
-> The `data.frame` above contains the `mod_start` and `mod_end` columns. These are the `mod` when the flight started and when the flight ended. In the example data, all flights were relatively fast (\~ 4 minutes) but to cover larger areas flights are going to be longer. In that case, the predicted operative temperature (`op_temp`) for that OTM on that tile is the average temperature for the duration of the flight.
-
+::: {.callout .callout-note}
+The `data.frame` above contains the `mod_start` and `mod_end` columns. These are the `mod` when the flight started and when the flight ended. In the example data, all flights were relatively fast (\~ 4 minutes) but to cover larger areas flights are going to be longer. In that case, the predicted operative temperature (`op_temp`) for that OTM on that tile is the average temperature for the duration of the flight.
+:::
 Using this data we can visualize the need for a correction:
 
-```{r plot output of eval_flights_correction , message = FALSE, echo = FALSE, fig.align='center', fig.width = 6, fig.height = 4}
+```{r plot_output_of_eval_flights_correction , message = FALSE, echo = FALSE, fig.align='center', fig.width = 6, fig.height = 4}
 eval_flights_correction(flights_data, otms_splines) |>
   ggplot(aes(x = op_temp, y = surf_temp, col = mod_start)) +
   geom_point(size = 2, alpha = 0.5) +
@@ -81,7 +83,7 @@ eval_flights_correction(flights_data, otms_splines) |>
 
 As shown above, there is a consistent bias between measurements, with IR temperatures being generally cooler than operative temperatures when both have high values and the opposite holding true when both have low values. Note that the line of best linear fit is substantially different from the dashed line that indicates the ideal 1:1 relationship. This can be appreciated when running a simple linear regression between `surf_temp` and `op_temp`.
 
-```{r run model on eval_flights_correction data}
+```{r run_model_on_eval_flights_correction_data}
 # define correction data
 correction_data <- eval_flights_correction(flights_data, otms_splines)
 
@@ -93,13 +95,14 @@ summary(mod)$r.squared
 
 The `(Intercept)` and the slope (i.e., the `Estimate` of `op_temp` above) are `12.15` and `0.6` when, ideally, they should be at `0` and `1` respectively. Further the $R^2$of this relationship is `0.45`. For a good match between these two measurements we would also want the $R^2$ to be closer to `1`. To solve this `correct_flights_data` implements a two-step correction approach allowing users to correct the data as they see most appropriate for their system.
 
-> Note that by implementing a linear model on the correction dataset obtained with `eval_flights_data` users can also assess the uncertainty around parameter estimates. 
-
+::: {.callout .callout-note}
+Note that by implementing a linear model on the correction dataset obtained with `eval_flights_data` users can also assess the uncertainty around parameter estimates.
+:::
 ### Time correction
 
 The first step will be to perform a time-specific correction. Because flights took place at different days and different `mod` both the environmental temperature and the light conditions where variable. This leads to consistent biases between between measurements (i.e., `op_temp` - `surf_temp`) by time of the day (i.e., `mod`):
 
-```{r plot bias by time of day, echo = FALSE, message=FALSE, fig.align='center', fig.width = 6, fig.height = 4}
+```{r plot_bias_by_time_of_day, echo = FALSE, message=FALSE, fig.align='center', fig.width = 6, fig.height = 4}
 correction_data |> 
   ggplot(aes(x = mod_start, y = op_temp - surf_temp, col = mod_start)) +
   geom_jitter(height = 0, width = 1, size = 2, alpha = 0.5) +
@@ -117,7 +120,7 @@ correction_data |>
 
 Flights closer to the middle of the day (i.e., 11:00 - 13:00 or `mod` 660 - 800) when light conditions are optimal tend to be less biased, whereas flights earlier in the morning or the afternoon are more affected. Based on this, the first correction will 1) **calculate the average bias for each flight** and 2) **add that bias to all `surf_temp` measurements of that flight**. Once this is implemented the time-specific bias is removed:
 
-```{r apply time correction factors and plot bias by mod after correction, echo = FALSE, message = FALSE, fig.align = 'center', fig.width = 6, fig.height = 4}
+```{r apply_time_correction_factors_and_plot_bias_by_mod_after_correction, echo = FALSE, message = FALSE, fig.align = 'center', fig.width = 6, fig.height = 4}
 # get year, doy and mod correction factors
 time_correction_factors <- correction_data |>  
   group_by(year, doy, mod_start) |>
@@ -149,7 +152,7 @@ correction_data |>
 
 Once this correction is implemented the relationship between `surf_temp` and `op_temp` looks like:
 
-```{r plot surf_temp to op_temp after applying time correction, message = FALSE, echo = FALSE, fig.align='center', fig.width = 6, fig.height = 4}
+```{r plot_surf_temp_to_op_temp_after_applying_time_correction, message = FALSE, echo = FALSE, fig.align='center', fig.width = 6, fig.height = 4}
 correction_data |>
   ggplot(aes(x = op_temp, y = surf_temp_corr, col = mod_start)) +
   geom_point(size = 2, alpha = 0.5) +
@@ -181,14 +184,14 @@ While we believe this first correction step is beneficial. We leave it up to the
 
 To further aid in the inspection of the data and inform users on the best approach to follow, the `eval_flights_correction` data also includes the parameter `summary`, which if set to `TRUE`, provides a set of summary statistics of the bias between IR and operative temperatures for each flight consider. Below is an example on how to run `eval_flights_correction` for diagnostic purposes: 
 
-```{r show eval_flights_correction with summary true}
+```{r show_eval_flights_correction_with_summary_true}
 correction_data_summary <- eval_flights_correction(flights_data, otms_splines, summary = TRUE)
 correction_data_summary
 ```
 
 Users can also use this summary statistics to visualize the bias within their flights. For instance, below is the mean, median, and mode of the bias for each of the flights in the example data set together with the maximum and minimum bias observed:
 
-```{r plot bias by mod depending on metric, message = FALSE, echo = FALSE, fig.align='center', fig.width = 6, fig.height = 4}
+```{r plot_bias_by_mod_depending_on_metric, message = FALSE, echo = FALSE, fig.align='center', fig.width = 6, fig.height = 4}
 correction_data_summary |> 
   pivot_longer(cols = c("mean_bias", "median_bias", "mode_bias"), 
                names_to = "metric", values_to = "bias") |> 
@@ -221,7 +224,7 @@ Where $\beta_1$ is the effect of $OT$, $\beta_2$ is the effect of $DOY$ and $\be
 $$OT = \frac{IRT - \alpha - \beta_2 DOY - \beta_3 MOD}{\beta_1} $$
 Below we run multiple linear models to show how each of the corrections influences the relationship between surface and operative temperatures:
 
-```{r run models assuming no correction vs time correction}
+```{r run_models_assuming_no_correction_vs_time_correction}
 # run linear model assuming no time correction or flight specific correction
 mod1 <- lm(surf_temp ~ op_temp, data = correction_data)
 summary(mod1)$coefficients
@@ -234,14 +237,14 @@ summary(mod2)$r.squared
 ```
 These corrections can be applied on top of the time correction performed earlier:
 
-```{r run linear model assuming time correction but no flight specific correction}
+```{r run_linear_model_assuming_time_correction_but_no_flight_specific_correction}
 # run linear model assuming time correction but no flight specific correction
 mod3 <- lm(surf_temp_corr ~ op_temp, data = correction_data)
 summary(mod3)$coefficients
 summary(mod3)$r.squared
 ```
 
-```{r run linear model assuming time correction and flight specific correction}
+```{r run_linear_model_assuming_time_correction_and_flight_specific_correction}
 # run linear model assuming time correction and flight specific correction
 mod4 <- lm(surf_temp_corr ~ op_temp + doy + mod_start, data = correction_data)
 summary(mod4)$coefficients
@@ -250,7 +253,7 @@ summary(mod4)$r.squared
 
 As seen above, the $R^2$ value of the models increases when both time and flight specific corrections are applied. We can also visualize this: 
 
-```{r plot correction comparisons, fig.width = 8, fig.height = 6, message = FALSE, fig.align = 'center'}
+```{r plot_correction_comparisons, fig.width = 8, fig.height = 6, message = FALSE, fig.align = 'center'}
 # re-run correction
 correction_data <- eval_flights_correction(flights_data, otms_splines)
 
@@ -303,7 +306,7 @@ As seen above, applying a temperature and time correction together is the approa
 
 The output of the `correct_flights_data` function is a `data.frame` of the same characteristics as the `flight_data` input but substituting the `surf_temp` for an `op_temp` column, corresponding to the surface temperatures now corrected to be equivalent to operative temperatures. Below we show the before and after effect of applying the correction correcting by both time (using the mean bias) and temperature:
 
-```{r plot before and after of correction, message = FALSE, fig.width = 6, fig.height = 7, fig.align = 'center'}
+```{r plot_before_and_after_of_correction, message = FALSE, fig.width = 6, fig.height = 7, fig.align = 'center'}
 # perform correction
 flights_data_corr <- correct_flights_data(flights_data, 
                                           otms_splines, 

@@ -1,13 +1,27 @@
 url: https://ggcostoya.github.io/throne
 template:
   bootstrap: 5
-  bootswatch: litera
+  bslib:
+    base_font: {google: "Assistant"}
+    heading_font: {google: "Assistant"}
+    code_font: {google: "JetBrains Mono"}
+    font-size-root: 17px
+    bg: "#fbf8f4"
+    fg: "#1d1730"
+    primary: "#8c2981"
+    secondary: "#6b6478"
+    link-color: "#a3307e"
+    headings-font-weight: 600
+    navbar-bg: "#f4eee8"
+    border-color: "rgba(59, 15, 112, 0.12)"
+    code-color: "#a3307e"
 toc:
   depth: 3
 navbar:
   left:
   - icon: fa-home fa-lg
     href: index.html
+    aria-label: Home
   - text: Overview
     href: articles/overview.html
   - text: Field workflow
@@ -33,6 +47,7 @@ navbar:
   right:
   - icon: fa-github
     href: https://github.com/ggcostoya/throne
+    aria-label: GitHub
 reference:
 - title: Functions
   desc: R functions of the throne package
@@ -44,6 +59,10 @@ reference:
   - eval_flights_correction
   - match_data
   - predict_thermal_landscape
+- title: Visualisation
+  desc: Draw the throne workflow
+  contents:
+  - plot_throne_workflow
 - title: Datasets
   desc: Example datasets included with the throne package
   contents:
@@ -53,4 +72,9 @@ reference:
   - otms_data
   - matches
 
-
+footer:
+  structure:
+    left: [developed_by, paper]
+    right: built_with
+  components:
+    paper: "· Described in [Alujević et al. (2025), *Methods in Ecology and Evolution*](https://doi.org/10.1111/2041-210X.70096)"

@@ -12,8 +12,9 @@ output:
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
-devtools::load_all()
+knitr::opts_chunk$set(echo = TRUE, dev = "ragg_png", dpi = 144,
+                      dev.args = list(bg = "transparent"))
+library(throne)
 library(dplyr)
 library(ggplot2)
 library(viridis)
@@ -23,8 +24,8 @@ library(viridis)
 
 In this vignette, our goal is to illustrate the process behind the final step of the `throne` workflow; the prediction of spatio-temporally complete thermal landscapes. To achieve this, `throne` uses two functions: `match_data` and `predict_thermal_landscpe`. The first allows the user to match the thermal dynamics of a given tile within their site (i.e., a unique `x` and `y` UTM coordinate combination) as measured across multiple flights with those of an **operative temperature model** (**OTM**). The second, uses this matches data set and combines it with information from date & OTM specific cubic spline models (obtained using the `gen_otm_splines` function) to predict the temperature of each tile in the area of interest at any moment in time while the OTMs were deployed in the field. In the context of the overall workflow of the package, this is the section that is covered in this vignette:
 
-```{r show workflow part, echo=FALSE, out.width = '100%', fig.align = 'center'}
-knitr::include_graphics("images/predict_thermal_landscape_workflow.png")
+```{r show_workflow_part, echo=FALSE, fig.align = 'center', out.width = '100%', fig.width = 9, fig.height = 7.5, fig.alt = "Flow chart of the throne workflow, highlighting the steps covered in this article"}
+throne::plot_throne_workflow(highlight = c("match_data", "predict_thermal_landscape"))
 ```
 
 # The `match_data` function
@@ -41,7 +42,7 @@ Te `match_data` function takes in the following inputs:
 
 3. `coverage_per`, a numeric value between 0 - 1 indicating the minimum coverage that a tile should have across all flights provided in order to be included in the matching process. The need for this input can be easily visualized by overlapping the area covered by multiple flights in the provided example `flights_data` (see below). Due to the unique conditions during each flight, the area covered is variable, specially when focusing around the edges of the area of interest. To circumvent this, we recommend that **the area covered by each flight should be much larger than the area of interest**. With the example data, our goal was to encompass the area where OTMs were deployed in the ground (black dots), and as seen below, we achieved that. **As a general guideline, we recommend setting `coverage_per >= 0.9`**, the value the function will default to if `coverage_per` is not specified. Nonetheless, the function output will also provide a `coverage` column for each tile to further inform the users. 
 
-```{r plot coverage across flights, fig.width = 6, fig.height = 4, fig.align='center', echo = FALSE, message = FALSE}
+```{r plot_coverage_across_flights, fig.width = 6, fig.height = 4, fig.align='center', echo = FALSE, message = FALSE}
 # get otm coordinates
 otm_coords <- otms_data |> dplyr::select(x, y) |> unique()
 
@@ -73,12 +74,12 @@ To match tiles with OTMs that best describe their thermal dynamics, the `match_d
 
 3.  Select the OTM that minimizes the error between the tile's and the OTMs measurements. In the figure below we illustrate the logic of this approach. The black dots indicate the temperature measurements associated with a given tile (note that these measurements are corrected using the `correct_flights_data` function) across all flights conducted in the days of the year (`doy`) 236, 237 and 238. The red and blue lines indicate the temperatures predicted by the spline model of 2 OTMs for those same `doy`. Between these two, the `match_data` function would choose `OTM25` to better represent the dynamics of that tile as the average difference between each of the tile's temperature measurements and those estimated by the cubic spline model for `OTM25` is smaller than for `OTM05`.
 
-```{r calculate OTM splines, echo=FALSE, message = FALSE,include = FALSE}
+```{r calculate_OTM_splines, echo=FALSE, message = FALSE,include = FALSE}
 # calculate otm splines
 otms_splines <- gen_otm_splines(otm_data = otms_data, knot_p = 0.1)
 ```
 
-```{r plot match between OTM and flight temperature, echo = FALSE, fig.align = 'center', fig.height = 3, fig.width = 8}
+```{r plot_match_between_OTM_and_flight_temperature, echo = FALSE, fig.align = 'center', fig.height = 3, fig.width = 8}
 # calculate otm splines
 otms_splines <- gen_otm_splines(otm_data = otms_data, knot_p = 0.1)
 
@@ -138,11 +139,13 @@ flights_data_corrected |>
 
 ```
 
-> **NOTE**: The distance between the tile and the OTM is **NOT** weighted for during this step. This is because an OTM that is not necessarily the closest to that tile might actually be able to represent its thermal dynamics much better than one that is closer. For example, a tile that contains a tree might be better represented by an OTM that is deployed inside of a tree at 100 m than one that is on a different facing slope only 2 m away. This approach extends even to a the same tile where an OTM is deployed. Imagine a tile that is mostly facing south but that has a small bush on it. If an OTM is placed precisely inside that bush, its thermal dynamics might not be representative of the average dynamics of that tile and an OTM placed elsewhere might actually represent that tile better. In the figure below we show the results of matching our example data set, where only in 5 cases the same OTM that was on a tile best described its thermal dynamics.
+::: {.callout .callout-note}
+The distance between the tile and the OTM is **NOT** weighted for during this step. This is because an OTM that is not necessarily the closest to that tile might actually be able to represent its thermal dynamics much better than one that is closer. For example, a tile that contains a tree might be better represented by an OTM that is deployed inside of a tree at 100 m than one that is on a different facing slope only 2 m away. This approach extends even to a the same tile where an OTM is deployed. Imagine a tile that is mostly facing south but that has a small bush on it. If an OTM is placed precisely inside that bush, its thermal dynamics might not be representative of the average dynamics of that tile and an OTM placed elsewhere might actually represent that tile better. In the figure below we show the results of matching our example data set, where only in 5 cases the same OTM that was on a tile best described its thermal dynamics.
+:::
 
 4.  If the minimum error is above a certain threshold indicated by the `error_max` parameter do not assign any OTM to a tile. In the figure below we show the results of implementing this step with the areas marked in dark blue indicating tiles for which no OTM could describe it without exceeding the threshold imposed by `error_max` (`error_max = 5` in this case). It is also important to note that these "problematic" tiles are far from the area of interest for this study (where the OTMs, indicated by black dots, where deployed) and that in this area the error is minimized.
 
-```{r plot matching error, fig.width = 6, fig.height = 4, fig.align = 'center', echo = FALSE}
+```{r plot_matching_error, fig.width = 6, fig.height = 4, fig.align = 'center', echo = FALSE}
 ggplot(data = throne::matches, aes(x = x, y = y)) +
   geom_tile(data = flights_data, fill = "lightgray") +
   geom_tile(aes(fill = error)) +
@@ -152,11 +155,13 @@ ggplot(data = throne::matches, aes(x = x, y = y)) +
   guides(fill = guide_colorbar(title = "Error (C)"))
 ```
 
-> **NOTE**: The figure above shows all tiles that were covered by at least 1 flights but that were not covered in at least 90% of flights shaded in light gray. As seen above, the high-coverage area is much smaller than the total area covered in flights.
+::: {.callout .callout-note}
+The figure above shows all tiles that were covered by at least 1 flights but that were not covered in at least 90% of flights shaded in light gray. As seen above, the high-coverage area is much smaller than the total area covered in flights.
+:::
 
 As seen above, `error` rarely exceeds 10 C. This is a good indication that the OTMs are well suited to describe the thermal dynamics of the area of interest. Below is the distribution of error to further illustrate this point.
 
-```{r plot error distribution, fig.width = 5, fig.height = 3, fig.align = 'center', echo = FALSE}
+```{r plot_error_distribution, fig.width = 5, fig.height = 3, fig.align = 'center', echo = FALSE}
 throne::matches |>
   ggplot(aes(x = error)) +
   geom_density(fill = "lightgray") +
@@ -168,7 +173,7 @@ throne::matches |>
 
 The resulting `matches` has the `otm_id` column indicating the OTM that best describes a given tile (i.e., a combination of `x` and `y` coordinates) as well as a columns for the matching `error` and the `coverage` across flights for the user to inspect if desired. In rows where `error > error_max` the `otm_id` will be specified as `NA`. Below we show how the function would be run and its output:
 
-```{r example of how match_data should be ran, eval = FALSE}
+```{r example_of_how_match_data_should_be_ran, eval = FALSE}
 # mock code to show how match_data would need to be ran
 matches <- match_data(flights_data = flights_data_corrected,
                       otm_splines = otms_splines,
@@ -176,17 +181,19 @@ matches <- match_data(flights_data = flights_data_corrected,
                       coverage_per = 0.9) # setting coverage across flights to 90%
 ```
 
-```{r show head of the matches object}
+```{r show_head_of_the_matches_object}
 head(throne::matches)
 ```
 
-> **NOTE**: The `matches` data set presented above was generated considering with `error_max = 100` that can be accessed by calling `matches`. Both data sets were generated by setting `coverage_per = 0.9`, the default setting. 
+::: {.callout .callout-note}
+The `matches` data set presented above was generated considering with `error_max = 100` that can be accessed by calling `matches`. Both data sets were generated by setting `coverage_per = 0.9`, the default setting.
+:::
 
 From this `matches` data we gather some interesting findings. Including that:
 
 1.  Very few OTMs are needed to explain the majority of the sites thermal dynamics. In the example data set, only `5` out of the `33` deployed OTMs deployed were needed to explain more than over 50% of the thermal variability of the site.
 
-```{r plot distribution of assignment by OTM, echo = FALSE, message = FALSE, fig.height = 4, fig.width = 6, fig.align='center'}
+```{r plot_distribution_of_assignment_by_OTM, echo = FALSE, message = FALSE, fig.height = 4, fig.width = 6, fig.align='center'}
 n_tile <- nrow(throne::matches)
 throne::matches |> 
   group_by(otm_id) |> 
@@ -209,7 +216,7 @@ throne::matches |>
 
 2.  The matching mechanism will automatically match tiles with a given orientation to OTMs deployed in a tile with the same orientation. As seen below and considering that the site is plotted in a N-S orientation, we can, for example, see that OTMs facing `W` best described tiles that were on a western slope and so on.
 
-```{r plot microclimate spatial distribution, echo = FALSE, fig.height = 4, fig.width = 6, fig.align='center'}
+```{r plot_microclimate_spatial_distribution, echo = FALSE, fig.height = 4, fig.width = 6, fig.align='center'}
 
 # get OTM id and orientation
 otms_splines_orient <- otms_splines |> dplyr::select(otm_id,orientation) |> unique()
@@ -257,7 +264,7 @@ Then, `predict_thermal_landscape` will go through the following general steps:
 
 The final output of the function will be a `data.frame` of predicted operative temperature values. Since all the necessary calculations have been carried out beforehand (i.e., generating the spline models, performing the matching between tiles and OTMs etc.) `predict_thermal_landscape` is relatively fast and allows the user to **predict the entire thermal landscape of their site at any moment while OTMs were deployed**. For example, below is how one would obtain a complete thermal landscape prediction every hour of the day for the `doy = 237` (i.e., August 24th): 
 
-```{r example of how predict_thermal_landscape should be ran}
+```{r example_of_how_predict_thermal_landscape_should_be_ran}
 # obtain prediction using system.time to show duration 
 system.time(prediction_237 <- predict_thermal_landscape(matches = throne::matches, 
                                                         otm_splines = otms_splines, 
@@ -267,11 +274,13 @@ system.time(prediction_237 <- predict_thermal_landscape(matches = throne::matche
 head(prediction_237)
 ```
 
-> **NOTE**: The `predict_thermal_landscape` function will not be able to predict thermal landscapes if the specified time falls outside of the range when OTMs were logging temperatures. To that end, the function will also provide a warning indicating what % of predictions were removed due to falling outside of the range when the OTMs were recording.
+::: {.callout .callout-note}
+The `predict_thermal_landscape` function will not be able to predict thermal landscapes if the specified time falls outside of the range when OTMs were logging temperatures. To that end, the function will also provide a warning indicating what % of predictions were removed due to falling outside of the range when the OTMs were recording.
+:::
 
 We can plot this prediction using regular `ggplot`:
 
-```{r plot resoluts of predicting thermal landscape, fig.align='center', fig.height=9, fig.width = 8}
+```{r plot_resoluts_of_predicting_thermal_landscape, fig.align='center', fig.height=9, fig.width = 8}
 prediction_237 |> 
   filter(mod %in% seq(6*60,21*60,by = 60)) |>
   filter(!is.na(mod)) |>

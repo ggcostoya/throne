@@ -4,7 +4,7 @@
 \alias{eval_flights_correction}
 \title{Evaluate flight correction}
 \usage{
-eval_flights_correction(flights_data, otm_splines, summary)
+eval_flights_correction(flights_data, otm_splines, summary = FALSE)
 }
 \arguments{
 \item{flights_data}{A data frame of flights data obtained through the \code{rnp_flights_data}
