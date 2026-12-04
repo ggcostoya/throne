@@ -1,0 +1,122 @@
+# `throne`: Using aerial thermography to map terrestrial thermal environments in unprecedented detail ![throne hex logo](reference/figures/throne_hex_logo.png)
+
+Accurately quantifying and mapping thermal environments is crucial to
+predict how environmental change is going to impact organisms. However,
+describing thermal environments is challenging due to the mismatch
+between the resolution of available data and the scale at which
+organisms experience thermal variation. Here, we present the `throne`
+package, which provides tools to combine spatially discrete but
+temporally complete measurements from temperature loggers with spatially
+complete but temporally discrete thermal maps obtained via TIR drone
+photogrammetry to produce spatio-temporally complete thermal landscapes.
+
+## Getting started
+
+The package is currently under development and not yet available on
+CRAN, but it can be downloaded directly from GitHub via:
+
+``` r
+
+ devtools::install_github("ggcostoya/throne")
+```
+
+For an overview of how the `throne` works please visit [this
+page](https://ggcostoya.github.io/throne/articles/overview.html)
+
+## How to cite the package
+
+This package accompanies a [study in *Methods in Ecology &
+Evolution*](https://besjournals.onlinelibrary.wiley.com/doi/10.1111/2041-210X.70096):
+
+Alujević, K., Garcia-Costoya, G., Ratia, N., Schmitz, E., Godkin, R. S.,
+Gopal, A. C., Bujan, J., & Logan, M. L. (2025). Using aerial
+thermography to map terrestrial thermal environments in unprecedented
+detail. Methods in Ecology and Evolution, 16, 1688–1702.
+<https://doi.org/10.1111/2041-210X.70096>
+
+If you use `throne` in your software, please cite the package as:
+
+Alujević K, Garcia-Costoya G, Ratia N, Schmitz E, Godkin R, Bujan J,
+Gopal A, Logan M (2024). throne: Using aerial thermography to map
+terrestrial thermal environments in unprecedented detail. R package
+version 1.0, <https://ggcostoya.github.io/throne/>.
+
+## Contact
+
+For questions, suggestions, or bug reports, please open an issue on
+GitHub or contact
+
+- [Guillermo Garcia Costoya](mailto:ggarciacosto@gmail.com)
+
+# Package index
+
+## Functions
+
+R functions of the throne package
+
+- [`rnp_flights_data()`](https://ggcostoya.github.io/throne/reference/rnp_flights_data.md)
+  :
+
+  Reads and processes data from multiple flights in `.tif` format and
+  adds metadata
+
+- [`rnp_otms_data()`](https://ggcostoya.github.io/throne/reference/rnp_otms_data.md)
+  : Read and process OTM data
+
+- [`gen_otm_splines()`](https://ggcostoya.github.io/throne/reference/gen_otm_splines.md)
+  : Generate OTM splines
+
+- [`correct_flights_data()`](https://ggcostoya.github.io/throne/reference/correct_flights_data.md)
+  : Correct flights data
+
+- [`eval_flights_correction()`](https://ggcostoya.github.io/throne/reference/eval_flights_correction.md)
+  : Evaluate flight correction
+
+- [`match_data()`](https://ggcostoya.github.io/throne/reference/match_data.md)
+  : Match flights to OTM data
+
+- [`predict_thermal_landscape()`](https://ggcostoya.github.io/throne/reference/predict_thermal_landscape.md)
+  : Predict thermal landscape
+
+## Visualisation
+
+Draw the throne workflow
+
+- [`plot_throne_workflow()`](https://ggcostoya.github.io/throne/reference/plot_throne_workflow.md)
+  : Plot the throne workflow
+
+## Datasets
+
+Example datasets included with the throne package
+
+- [`flights_metadata`](https://ggcostoya.github.io/throne/reference/flights_metadata.md)
+  : Metadata for example flights
+- [`flights_data`](https://ggcostoya.github.io/throne/reference/flights_data.md)
+  : Example flights data
+- [`otms_metadata`](https://ggcostoya.github.io/throne/reference/otms_metadata.md)
+  : Metadata for example OTMs
+- [`otms_data`](https://ggcostoya.github.io/throne/reference/otms_data.md)
+  : Example OTMs data
+- [`matches`](https://ggcostoya.github.io/throne/reference/matches.md) :
+  Example matches data
+
+# Articles
+
+### All vignettes
+
+- [Collect and process thermal
+  images](https://ggcostoya.github.io/throne/articles/collect_n_process_thermal_images.md):
+- [Collect and process OTM
+  data](https://ggcostoya.github.io/throne/articles/collect_otm_data.md):
+- [Correcting flight
+  data](https://ggcostoya.github.io/throne/articles/correct_flights_data.md):
+- [A worked out example: Thermoregulation in high elevation
+  lizards](https://ggcostoya.github.io/throne/articles/example.md):
+- [An overview of
+  throne](https://ggcostoya.github.io/throne/articles/overview.md):
+- [Matching flight to OTM data and Predicting Thermal
+  Landscapes](https://ggcostoya.github.io/throne/articles/predict_thermal_landscapes.md):
+- [Reading and processing flight
+  data](https://ggcostoya.github.io/throne/articles/rnp_flights_data.md):
+- [Reading and processing OTM data and Generating OTM spline
+  models](https://ggcostoya.github.io/throne/articles/rnp_otms_data_gen_otm_splines.md):
