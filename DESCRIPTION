@@ -44,6 +44,7 @@ Suggests:
   ragg,
   systemfonts
 Config/testthat/edition: 3
+Config/Needs/website: ggnewscale
 URL: https://ggcostoya.github.io/throne/, https://github.com/ggcostoya/throne
 BugReports: https://github.com/ggcostoya/throne/issues
 VignetteBuilder: knitr
