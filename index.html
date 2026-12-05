@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Predicting Thermal Landscapes in Spatio-Temporally Unprecedented Detail • throne</title>
+<title>Predict Thermal Landscapes with Drones and Operative Temperatures • throne</title>
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/Assistant-0.5.0/font.css" rel="stylesheet">
 <link href="deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Predicting Thermal Landscapes in Spatio-Temporally Unprecedented Detail">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Predict Thermal Landscapes with Drones and Operative Temperatures">
 <meta name="description" content="Integrates thermal imagery collected with drones (spatially complete but temporally discrete) with operative temperature model (OTM) measurements on the ground (temporally complete but spatially discrete) to predict spatio-temporally complete thermal landscapes. Flight orthomosaics are resampled onto a common grid, corrected to operative temperatures, and each tile is matched to the OTM whose thermal dynamics it best resembles, as described in Alujević et al. (2025) &lt;doi:10.1111/2041-210X.70096&gt;.">
 <meta property="og:description" content="Integrates thermal imagery collected with drones (spatially complete but temporally discrete) with operative temperature model (OTM) measurements on the ground (temporally complete but spatially discrete) to predict spatio-temporally complete thermal landscapes. Flight orthomosaics are resampled onto a common grid, corrected to operative temperatures, and each tile is matched to the OTM whose thermal dynamics it best resembles, as described in Alujević et al. (2025) &lt;doi:10.1111/2041-210X.70096&gt;.">
 </head>
@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">throne</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,18 +70,21 @@
 <div class="section level2">
 <h2 id="getting-started">Getting started<a class="anchor" aria-label="anchor" href="#getting-started"></a>
 </h2>
-<p>The package is currently under development and not yet available on CRAN, but it can be downloaded directly from GitHub via:</p>
+<p>Install the released version of <code>throne</code> from CRAN with:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span> <span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ggcostoya/throne"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"throne"</span><span class="op">)</span></span></code></pre></div>
+<p>or the development version from GitHub with:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ggcostoya/throne"</span><span class="op">)</span></span></code></pre></div>
 <p>For an overview of how <code>throne</code> works, please visit <a href="https://ggcostoya.github.io/throne/articles/overview.html">this page</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="how-to-cite-the-package">How to cite the package<a class="anchor" aria-label="anchor" href="#how-to-cite-the-package"></a>
 </h2>
-<p>This package accompanies a <a href="https://besjournals.onlinelibrary.wiley.com/doi/10.1111/2041-210X.70096" class="external-link">study in <em>Methods in Ecology &amp; Evolution</em></a>:</p>
+<p>This package accompanies a <a href="https://doi.org/10.1111/2041-210X.70096" class="external-link">study in <em>Methods in Ecology &amp; Evolution</em></a>:</p>
 <p>Alujević, K., Garcia-Costoya, G., Ratia, N., Schmitz, E., Godkin, R. S., Gopal, A. C., Bujan, J., &amp; Logan, M. L. (2025). Using aerial thermography to map terrestrial thermal environments in unprecedented detail. Methods in Ecology and Evolution, 16, 1688–1702. <a href="https://doi.org/10.1111/2041-210X.70096" class="external-link uri">https://doi.org/10.1111/2041-210X.70096</a></p>
-<p>If you use <code>throne</code> in your work, please also cite the package as:</p>
-<p>Alujević K, Garcia-Costoya G, Ratia N, Schmitz E, Godkin R, Bujan J, Gopal A, Logan M (2024). throne: Using aerial thermography to map terrestrial thermal environments in unprecedented detail. R package version 1.0, <a href="https://ggcostoya.github.io/throne/" class="uri">https://ggcostoya.github.io/throne/</a>.</p>
+<p>If you use <code>throne</code> in your work, please also cite the package. Run <code>citation("throne")</code> in <code>R</code> for both references, including the version of <code>throne</code> you used.</p>
 </div>
 <div class="section level2">
 <h2 id="contact">Contact<a class="anchor" aria-label="anchor" href="#contact"></a>
@@ -119,14 +122,14 @@
 <div class="developers">
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
-<li>Karla Alujević <br><small class="roles"> Author </small>   </li>
-<li>Guillermo Garcia-Costoya <br><small class="roles"> Author, maintainer </small>   </li>
-<li>Noa Ratia <br><small class="roles"> Author </small>   </li>
-<li>Emma Schmitz <br><small class="roles"> Author </small>   </li>
-<li>Russell D. Godkin <br><small class="roles"> Author </small>   </li>
-<li>Jelena Bujan <br><small class="roles"> Author </small>   </li>
-<li>Akhila C. Gopal <br><small class="roles"> Author </small>   </li>
-<li>Michael Logan <br><small class="roles"> Author </small>   </li>
+<li>Karla Alujević <br><small class="roles"> Author, copyright holder </small>   </li>
+<li>Guillermo Garcia-Costoya <br><small class="roles"> Author, maintainer, copyright holder </small>   </li>
+<li>Noa Ratia <br><small class="roles"> Author, copyright holder </small>   </li>
+<li>Emma Schmitz <br><small class="roles"> Author, copyright holder </small>   </li>
+<li>Russell S. Godkin <br><small class="roles"> Author, copyright holder </small>   </li>
+<li>Jelena Bujan <br><small class="roles"> Author, copyright holder </small>   </li>
+<li>Akhila C. Gopal <br><small class="roles"> Author, copyright holder </small>   </li>
+<li>Michael Logan <br><small class="roles"> Author, copyright holder </small>   </li>
 </ul>
 </div>
 
@@ -137,7 +140,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Karla Alujević, Guillermo Garcia-Costoya, Noa Ratia, Emma Schmitz, Russell D. Godkin, Jelena Bujan, Akhila C. Gopal, Michael Logan. · Described in <a href="https://doi.org/10.1111/2041-210X.70096" class="external-link">Alujević et al. (2025), <em>Methods in Ecology and Evolution</em></a></p>
+  <p>Developed by Karla Alujević, Guillermo Garcia-Costoya, Noa Ratia, Emma Schmitz, Russell S. Godkin, Jelena Bujan, Akhila C. Gopal, Michael Logan. · Described in <a href="https://doi.org/10.1111/2041-210X.70096" class="external-link">Alujević et al. (2025), <em>Methods in Ecology and Evolution</em></a></p>
 </div>
 
 <div class="pkgdown-footer-right">

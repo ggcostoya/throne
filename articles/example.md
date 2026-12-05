@@ -64,7 +64,7 @@ days later, at `16:05`. Below is the metadata of all flights:
 ``` r
 
 # specify folder where the package data is stored
-folder <- "../" # case_study_data/ sits at the root of the throne repository
+folder <- "../../" # case_study_data/ sits at the root of the throne repository
 
 # load the metadata file for all flights
 load(paste(folder, "case_study_data/c_flights_metadata.RData", sep = ""))

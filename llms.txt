@@ -13,12 +13,19 @@ complete thermal landscapes.
 
 ## Getting started
 
-The package is currently under development and not yet available on
-CRAN, but it can be downloaded directly from GitHub via:
+Install the released version of `throne` from CRAN with:
 
 ``` r
 
- devtools::install_github("ggcostoya/throne")
+install.packages("throne")
+```
+
+or the development version from GitHub with:
+
+``` r
+
+# install.packages("remotes")
+remotes::install_github("ggcostoya/throne")
 ```
 
 For an overview of how `throne` works, please visit [this
@@ -27,7 +34,7 @@ page](https://ggcostoya.github.io/throne/articles/overview.html).
 ## How to cite the package
 
 This package accompanies a [study in *Methods in Ecology &
-Evolution*](https://besjournals.onlinelibrary.wiley.com/doi/10.1111/2041-210X.70096):
+Evolution*](https://doi.org/10.1111/2041-210X.70096):
 
 Alujević, K., Garcia-Costoya, G., Ratia, N., Schmitz, E., Godkin, R. S.,
 Gopal, A. C., Bujan, J., & Logan, M. L. (2025). Using aerial
@@ -35,12 +42,9 @@ thermography to map terrestrial thermal environments in unprecedented
 detail. Methods in Ecology and Evolution, 16, 1688–1702.
 <https://doi.org/10.1111/2041-210X.70096>
 
-If you use `throne` in your work, please also cite the package as:
-
-Alujević K, Garcia-Costoya G, Ratia N, Schmitz E, Godkin R, Bujan J,
-Gopal A, Logan M (2024). throne: Using aerial thermography to map
-terrestrial thermal environments in unprecedented detail. R package
-version 1.0, <https://ggcostoya.github.io/throne/>.
+If you use `throne` in your work, please also cite the package. Run
+`citation("throne")` in `R` for both references, including the version
+of `throne` you used.
 
 ## Contact
 

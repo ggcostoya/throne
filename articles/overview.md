@@ -62,7 +62,7 @@ drone. To do this, users will need to:
     thermal orthomosaic (a `.tif` file) for each flight.
 
 Although this step is not done in `R`, we provide a [step-by-step
-guide](https://ggcostoya.github.io/throne/articles/collect_n_process_thermal_images.md)
+guide](https://ggcostoya.github.io/throne/articles/collect_n_process_thermal_images.html)
 on how to perform each of these tasks, with recommendations on the drone
 and photogrammetry software to use.
 
@@ -77,7 +77,7 @@ shape and radiative properties as the organism of interest. Measuring
 operative temperatures (as opposed to air or surface temperatures) is
 crucial to accurately characterize the thermal environment an organism
 actually experiences. We also provide a [step-by-step
-guide](https://ggcostoya.github.io/throne/articles/collect_otm_data.md)
+guide](https://ggcostoya.github.io/throne/articles/collect_otm_data.html)
 to collect OTM data, which covers how to:
 
 1.  Build OTMs.

@@ -11,7 +11,7 @@ day. All frames share one colour scale, so colours compare across time.
 ``` r
 plot_dynamic_thermal_landscape(
   prediction,
-  file = "thermal_landscape.gif",
+  file,
   fps = 6,
   width = 6,
   height = 6,

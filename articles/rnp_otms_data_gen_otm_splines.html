@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">throne</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -84,16 +84,17 @@
 (<strong>gen</strong>erate <strong>OTM</strong> <strong>spline</strong>
 model<strong>s</strong>) functions of <code>throne</code> work. The
 first function reads one or multiple raw <code>.csv</code> files (see
-the <a href="collect_otm_data.html">Collect OTM data vignette</a>) with
-the temperatures recorded by the logger inside each <strong>operative
-temperature model</strong> (<strong>OTM</strong>) into a data frame in
-<code>R</code>. The second function takes these processed OTM data and
-fits a cubic spline model to each OTM and day of the year
-(<code>doy</code>), describing the thermal dynamics of each OTM on each
-day. These spline models will later be used both to <a href="correct_flights_data.html">correct the flights data</a> and,
-ultimately, to <a href="predict_thermal_landscapes.html">predict thermal
-landscapes</a>. Below, we highlight the part of the workflow covered in
-this vignette:</p>
+the <a href="https://ggcostoya.github.io/throne/articles/collect_otm_data.html">Collect
+OTM data vignette</a>) with the temperatures recorded by the logger
+inside each <strong>operative temperature model</strong>
+(<strong>OTM</strong>) into a data frame in <code>R</code>. The second
+function takes these processed OTM data and fits a cubic spline model to
+each OTM and day of the year (<code>doy</code>), describing the thermal
+dynamics of each OTM on each day. These spline models will later be used
+both to <a href="correct_flights_data.html">correct the flights data</a>
+and, ultimately, to <a href="predict_thermal_landscapes.html">predict
+thermal landscapes</a>. Below, we highlight the part of the workflow
+covered in this vignette:</p>
 <div class="figure" style="text-align: center">
 <img src="rnp_otms_data_gen_otm_splines_files/figure-html/show_part_of_workflow_image-1.png" class="r-plt" alt="Flow chart of the throne workflow, highlighting the steps covered in this article" width="100%"><p class="caption">
 The part of the <code>throne</code> workflow covered in this article:
@@ -364,7 +365,7 @@ flights data</a>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Karla Alujević, Guillermo Garcia-Costoya, Noa Ratia, Emma Schmitz, Russell D. Godkin, Jelena Bujan, Akhila C. Gopal, Michael Logan. · Described in <a href="https://doi.org/10.1111/2041-210X.70096" class="external-link">Alujević et al. (2025), <em>Methods in Ecology and Evolution</em></a></p>
+  <p>Developed by Karla Alujević, Guillermo Garcia-Costoya, Noa Ratia, Emma Schmitz, Russell S. Godkin, Jelena Bujan, Akhila C. Gopal, Michael Logan. · Described in <a href="https://doi.org/10.1111/2041-210X.70096" class="external-link">Alujević et al. (2025), <em>Methods in Ecology and Evolution</em></a></p>
 </div>
 
 <div class="pkgdown-footer-right">

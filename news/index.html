@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">throne</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,9 +45,9 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="throne-development-version">throne (development version)<a class="anchor" aria-label="anchor" href="#throne-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.1.0" id="throne-110">throne 1.1.0<a class="anchor" aria-label="anchor" href="#throne-110"></a></h2>
 <div class="section level3">
-<h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<h3 id="new-features-1-1-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-1-0"></a></h3>
 <ul><li><p>New <code><a href="../reference/plot_throne_workflow.html">plot_throne_workflow()</a></code> draws the package workflow as a flow chart, with any step (e.g. <code>highlight = "match_data"</code>) highlighted and the rest faded. The vignettes now use it instead of static images.</p></li>
 <li><p>New <code><a href="../reference/plot_throne_logo.html">plot_throne_logo()</a></code> draws the new package logo (a drone capturing a thermal image of a Great Basin rocky outcrop at dawn) with <code>grid</code>, on screen or as a PNG file. <code>data-raw/logo.R</code> regenerates <code>man/figures/throne_hex_logo.png</code>.</p></li>
 <li><p>New <code><a href="../reference/plot_dynamic_thermal_landscape.html">plot_dynamic_thermal_landscape()</a></code> turns the output of <code><a href="../reference/predict_thermal_landscape.html">predict_thermal_landscape()</a></code> into a high-resolution animated GIF, one frame per moment, with a colour scale shared by all frames. Requires the <code>gifski</code> package.</p></li>
@@ -57,7 +57,7 @@
 <li><p>The package website has a new look: Assistant and JetBrains Mono fonts, a palette and accents based on the magma gradient of thermal images, and distinct callout boxes for notes and tips.</p></li>
 </ul></div>
 <div class="section level3">
-<h3 id="bug-fixes-that-change-results-development-version">Bug fixes that change results<a class="anchor" aria-label="anchor" href="#bug-fixes-that-change-results-development-version"></a></h3>
+<h3 id="bug-fixes-that-change-results-1-1-0">Bug fixes that change results<a class="anchor" aria-label="anchor" href="#bug-fixes-that-change-results-1-1-0"></a></h3>
 <ul><li><p>The example <code>matches</code> data set was regenerated with the current pipeline (direct calibration, the tile id and grid fixes below) and a script in <code>data-raw/matches.R</code>. It now has 6169 tiles instead of 4180, and the mean matching error dropped from 4.3 °C to 1.8 °C.</p></li>
 <li><p>Splines are no longer extrapolated outside the minutes an OTM recorded. A minute counts as recorded when the OTM took a measurement within one sampling interval of it. <code><a href="../reference/predict_thermal_landscape.html">predict_thermal_landscape()</a></code> previously trimmed only the start of the first day and the end of the last day, using the latest start and earliest end across all OTMs: gaps within a deployment were filled with extrapolated temperatures, and OTMs that started earlier lost their first predictions. <code><a href="../reference/match_data.html">match_data()</a></code>, <code><a href="../reference/eval_flights_correction.html">eval_flights_correction()</a></code> and <code><a href="../reference/correct_flights_data.html">correct_flights_data()</a></code> now leave out OTMs that were not recording during a flight instead of extrapolating their temperature.</p></li>
 <li><p><code><a href="../reference/match_data.html">match_data()</a></code> identified tiles by <code>(y - min(y) + 1) * (x - min(x) + 1)</code>, which is not unique. Tiles whose offsets multiply to the same number shared an id and were all matched, and given an error, using their pooled measurements. On whole-metre grids (e.g. <code>resolution = 1</code>, <code>4</code> or <code>9</code>) most tiles were affected, producing curved (hyperbolic) bands of identical matches, large uniform patches and inflated errors. At 1.2 m tiles about 3% of tiles were affected. Tiles are now identified by their coordinates and every tile is matched using only its own measurements. Results are unchanged for tiles whose old id was unique.</p></li>
@@ -72,7 +72,7 @@
 <li><p><code><a href="../reference/rnp_otms_data.html">rnp_otms_data()</a></code> projected OTM coordinates to the mean of their UTM zone numbers, which is not a valid zone when OTMs straddle a zone boundary, and ignored the southern hemisphere. It now uses the zone of the mean longitude and the southern UTM projection for sites south of the equator.</p></li>
 </ul></div>
 <div class="section level3">
-<h3 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h3>
+<h3 id="other-changes-1-1-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-1-1-0"></a></h3>
 <ul><li><p><code><a href="../reference/gen_otm_splines.html">gen_otm_splines()</a></code> no longer fails when an OTM recorded twice in the same minute and <code>knot_p</code> is high (the number of knots is capped at one per distinct minute), skips missing temperatures, and gives a clear error when <code>knot_p</code> is missing. It is also faster on large deployments.</p></li>
 <li><p><code><a href="../reference/rnp_otms_data.html">rnp_otms_data()</a></code> stops with the file name when a temperature is not a number (e.g. a comma decimal separator), instead of failing later in <code><a href="../reference/gen_otm_splines.html">gen_otm_splines()</a></code>.</p></li>
 <li><p><code><a href="../reference/rnp_flights_data.html">rnp_flights_data()</a></code> stops when an orthomosaic is in longitude/latitude, since tiles are measured in metres and OTMs are projected to UTM.</p></li>
@@ -90,6 +90,10 @@
 <li><p>The documentation of the example datasets now matches their contents.</p></li>
 <li><p>Vignettes load the installed package with <code><a href="https://ggcostoya.github.io/throne/">library(throne)</a></code> instead of <code>devtools::load_all()</code>.</p></li>
 <li><p>DESCRIPTION: title in title case, a new Description citing the accompanying paper, <code>BugReports</code>, removed placeholder author emails and the misspelled <code>Manteiner</code> field.</p></li>
+<li><p><code><a href="../reference/plot_dynamic_thermal_landscape.html">plot_dynamic_thermal_landscape()</a></code> no longer has a default <code>file</code>, so it never writes to the working directory unless asked to.</p></li>
+<li><p>The field-workflow tutorials and the worked example are now articles on the package website only, and the vignettes use the lightweight <code><a href="https://pkgs.rstudio.com/rmarkdown/reference/html_vignette.html" class="external-link">rmarkdown::html_vignette</a></code> format, so the package is much smaller. Vignettes only run their code when the suggested packages they use are installed.</p></li>
+<li><p><code>citation("throne")</code> now returns the accompanying paper and the package.</p></li>
+<li><p><code><a href="https://ggcostoya.github.io/throne/">library(throne)</a></code> shows a short banner in interactive sessions, with the version, a link to the guide and how to cite the package. Hide it with <code>suppressPackageStartupMessages(library(throne))</code>.</p></li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -101,7 +105,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Karla Alujević, Guillermo Garcia-Costoya, Noa Ratia, Emma Schmitz, Russell D. Godkin, Jelena Bujan, Akhila C. Gopal, Michael Logan. · Described in <a href="https://doi.org/10.1111/2041-210X.70096" class="external-link">Alujević et al. (2025), <em>Methods in Ecology and Evolution</em></a></p>
+  <p>Developed by Karla Alujević, Guillermo Garcia-Costoya, Noa Ratia, Emma Schmitz, Russell S. Godkin, Jelena Bujan, Akhila C. Gopal, Michael Logan. · Described in <a href="https://doi.org/10.1111/2041-210X.70096" class="external-link">Alujević et al. (2025), <em>Methods in Ecology and Evolution</em></a></p>
 </div>
 
 <div class="pkgdown-footer-right">

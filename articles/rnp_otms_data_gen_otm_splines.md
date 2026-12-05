@@ -7,7 +7,7 @@ The goal of this vignette is to illustrate how the `rnp_otms_data`
 (**gen**erate **OTM** **spline** model**s**) functions of `throne` work.
 The first function reads one or multiple raw `.csv` files (see the
 [Collect OTM data
-vignette](https://ggcostoya.github.io/throne/articles/collect_otm_data.md))
+vignette](https://ggcostoya.github.io/throne/articles/collect_otm_data.html))
 with the temperatures recorded by the logger inside each **operative
 temperature model** (**OTM**) into a data frame in `R`. The second
 function takes these processed OTM data and fits a cubic spline model to

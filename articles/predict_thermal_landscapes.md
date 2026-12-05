@@ -267,7 +267,7 @@ system.time(prediction_237 <- predict_thermal_landscape(matches = throne::matche
 ```
 
     ##    user  system elapsed 
-    ##   0.381   0.000   0.381
+    ##   0.421   0.000   0.421
 
 ``` r
 

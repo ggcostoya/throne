@@ -36,8 +36,7 @@ temperature logger inside a structure with a similar size, surface and
 overall thermal properties to the organism of interest. This method has
 been used extensively in thermal ecology, and recent advances have
 minimized the cost of building OTMs while maximizing their accuracy (see
-[Alujević et
-al. 2024](https://www.sciencedirect.com/science/article/pii/S0306456523003030)).
+[Alujević et al. 2024](https://doi.org/10.1016/j.jtherbio.2023.103762)).
 
 As a result, the IR camera of the drone and the OTMs record
 fundamentally different temperatures. For the temperatures measured by

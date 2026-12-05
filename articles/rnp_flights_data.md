@@ -7,7 +7,7 @@ The goal of this vignette is to illustrate how the `rnp_flights_data`
 This function turns the raw `.tif` files obtained by combining the
 images collected during each drone flight (see the [Collect and process
 thermal images
-vignette](https://ggcostoya.github.io/throne/articles/collect_n_process_thermal_images.md))
+vignette](https://ggcostoya.github.io/throne/articles/collect_n_process_thermal_images.html))
 into a data frame that is easy to handle in `R`. These data will later
 be related to operative temperature model (**OTM**) data to predict
 thermal landscapes. Below, we highlight the part of the workflow covered
@@ -179,7 +179,7 @@ like drone flights, although each cell will have a much coarser spatial
 resolution. While this approach is possible, it brings a new logistical
 challenge: the deployment of OTMs. The recommendations in the [Collect
 OTM
-data](https://ggcostoya.github.io/throne/articles/collect_otm_data.md)
+data](https://ggcostoya.github.io/throne/articles/collect_otm_data.html)
 vignette would need to be adapted to a much larger study area, deploying
 OTMs over a large geographical region and making sure that they capture
 representative microhabitats as well as any latitudinal, elevational or

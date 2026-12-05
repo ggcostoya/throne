@@ -43,8 +43,7 @@ commonly used), copper pipes were historically considered an accurate
 analogue of many organisms. However, in a separate study, we showed that
 3D printing can outperform copper pipes at a fraction of the cost. We
 therefore strongly recommend 3D printing OTM bodies, as we detail in
-[Alujević et
-al. 2024](https://www.sciencedirect.com/science/article/pii/S0306456523003030).
+[Alujević et al. 2024](https://doi.org/10.1016/j.jtherbio.2023.103762).
 As an example, below is one of the OTMs we used in this study:
 
 ![One of the operative temperature models (OTMs) used in this study,

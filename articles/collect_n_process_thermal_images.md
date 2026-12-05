@@ -81,7 +81,7 @@ software to set up missions (i.e., flight plans). In our case, we used
 [DJI Pilot](https://www.dji.com/downloads/djiapp/dji-pilot), which comes
 with our drone model, together with an online training course on [how to
 set up
-flights](https://www.youtube.com/playlist?list=PLQMMtJkQxywvYliYTEjdrgv8NTrXARiAblink).
+flights](https://www.youtube.com/playlist?list=PLQMMtJkQxywvYliYTEjdrgv8NTrXARiAb).
 Since each software is different, we won’t provide a tutorial for each;
 instead, we give some general guidelines on how to plan missions so that
 they work as well as possible with `throne`. Naturally, the details of a
