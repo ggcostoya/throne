@@ -25,7 +25,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-r-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">R Workflow</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-r-workflow"><li><a class="dropdown-item" href="../articles/rnp_flights_data.html">Reading and processing flight data</a></li>
-    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + Generating OTM splines</a></li>
+    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + generating OTM splines</a></li>
     <li><a class="dropdown-item" href="../articles/correct_flights_data.html">Correct flight data</a></li>
     <li><a class="dropdown-item" href="../articles/predict_thermal_landscapes.html">Match data and predict thermal landscapes</a></li>
   </ul></li>
@@ -79,9 +79,58 @@ process. If set to <code>FALSE</code> (default), the function returns a raw corr
    for every flight considered. If <code>summary = FALSE</code>, the function returns
    a raw correction dataset with all observations of surface temperature
    (<code>surf_temp</code>) and operative temperature (<code>op_temp</code>) for all tiles
-   where OTMs were deployed for all flights considered.</p>
+   where OTMs were deployed for all flights considered. OTMs more than one tile
+   away from the flights are dropped with a warning, and OTMs that were not
+   recording during a flight are left out of that flight.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">otm_splines</span> <span class="op">&lt;-</span> <span class="fu"><a href="gen_otm_splines.html">gen_otm_splines</a></span><span class="op">(</span><span class="va">otms_data</span>, knot_p <span class="op">=</span> <span class="fl">0.1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># surface and operative temperature of every OTM tile in every flight</span></span></span>
+<span class="r-in"><span><span class="va">correction_data</span> <span class="op">&lt;-</span> <span class="fu">eval_flights_correction</span><span class="op">(</span><span class="va">flights_data</span>, <span class="va">otm_splines</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">correction_data</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        x       y year doy mod_start mod_end surf_temp  op_temp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 275285 4416482 2023 236       515     519  20.36518 19.57310</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 275285 4416485 2023 236       515     519  21.53136 30.49951</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 275285 4416491 2023 236       515     519  17.11944 17.94577</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 275286 4416495 2023 236       515     519  21.85653 23.94903</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 275287 4416498 2023 236       515     519  23.37091 31.22353</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 275288 4416486 2023 236       515     519  25.09869 21.16127</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># summary of the bias of each flight</span></span></span>
+<span class="r-in"><span><span class="fu">eval_flights_correction</span><span class="op">(</span><span class="va">flights_data</span>, <span class="va">otm_splines</span>, summary <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Summary statistics of bias between op_temp and surf_temp provided</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 10 × 13</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     year   doy mod_start mod_end mean_bias median_bias mode_bias sd_bias</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span>  <span style="text-decoration: underline;">2</span>023   236       515     519     4.35        5.32      4.9      4.42</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span>  <span style="text-decoration: underline;">2</span>023   236       638     642     1.46        2.47      5.6      5.09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span>  <span style="text-decoration: underline;">2</span>023   236       657     661     1.09        0.537    -<span style="color: #BB0000;">0.7</span>      4.60</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span>  <span style="text-decoration: underline;">2</span>023   236       680     684     1.63        2.31      5.2      4.59</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span>  <span style="text-decoration: underline;">2</span>023   236       741     745     3.95        3.59      3.7      3.17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span>  <span style="text-decoration: underline;">2</span>023   237       627     631     0.772       0.742     1.11     4.35</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span>  <span style="text-decoration: underline;">2</span>023   237       649     653     0.934       1.26      0.933    4.73</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span>  <span style="text-decoration: underline;">2</span>023   238       926     930     3.81        5.36      3.32     5.29</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span>  <span style="text-decoration: underline;">2</span>023   238       976     980     3.30        3.53      4.8      4.18</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span>  <span style="text-decoration: underline;">2</span>023   238      <span style="text-decoration: underline;">1</span>051    <span style="text-decoration: underline;">1</span>055     6.42        5.62      5.1      4.49</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: skewness_bias &lt;dbl&gt;, max_bias &lt;dbl&gt;, min_bias &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   max_abs_bias &lt;dbl&gt;, min_abs_bias &lt;dbl&gt;</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># surface against operative temperature, with the 1:1 line</span></span></span>
+<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">correction_data</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">op_temp</span>, y <span class="op">=</span> <span class="va">surf_temp</span>,</span></span>
+<span class="r-in"><span>                                                colour <span class="op">=</span> <span class="va">mod_start</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html" class="external-link">geom_abline</a></span><span class="op">(</span>intercept <span class="op">=</span> <span class="fl">0</span>, slope <span class="op">=</span> <span class="fl">1</span>, linetype <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Operative temperature (\u00b0C)"</span>,</span></span>
+<span class="r-in"><span>                  y <span class="op">=</span> <span class="st">"Surface temperature (\u00b0C)"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-plt img"><img src="eval_flights_correction-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

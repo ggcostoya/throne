@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>A worked out example: Thermoregulation in high elevation lizards • throne</title>
+<title>A worked example: thermoregulation in high-elevation lizards • throne</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Assistant-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="A worked out example: Thermoregulation in high elevation lizards">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="A worked example: thermoregulation in high-elevation lizards">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -43,7 +43,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-r-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">R Workflow</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-r-workflow">
 <li><a class="dropdown-item" href="../articles/rnp_flights_data.html">Reading and processing flight data</a></li>
-    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + Generating OTM splines</a></li>
+    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + generating OTM splines</a></li>
     <li><a class="dropdown-item" href="../articles/correct_flights_data.html">Correct flight data</a></li>
     <li><a class="dropdown-item" href="../articles/predict_thermal_landscapes.html">Match data and predict thermal landscapes</a></li>
   </ul>
@@ -66,7 +66,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>A worked out example: Thermoregulation in high elevation lizards</h1>
+      <h1>A worked example: thermoregulation in high-elevation lizards</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/ggcostoya/throne/blob/main/vignettes/example.Rmd" class="external-link"><code>vignettes/example.Rmd</code></a></small>
@@ -75,59 +75,54 @@
 
     
     
-<style>
-p.caption {
-  font-size: 1em;
-}
-</style>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>In this vignette we illustrate a case study to serve as a worked out
-example on how to implement the <code>throne</code> method. In this
-example, we will be looking at the thermal environment experienced by a
-population of western fence lizards (<em>Sceloporus occidentalis</em>)
-living at approximately 2400 m of elevation in the Great Basin of
-Northern Nevada and undergoing mark-recapture. Following the
-<code>throne</code> method, we will first describe our field methodology
-(i.e., flights conducted, operative temperature model deployment etc.),
-then describe the analysis ran in <code>R</code> using the
-<code>throne</code> package and finally offer some insights on how the
-<code>throne</code> method could be used in ecological studies.</p>
+<p>In this vignette, we present a case study as a worked example of how
+to apply the <code>throne</code> method. In this example, we look at the
+thermal environment experienced by a population of western fence lizards
+(<em>Sceloporus occidentalis</em>) living at approximately 2,400 m of
+elevation in the Great Basin of northern Nevada, which was being studied
+through mark–recapture. Following the <code>throne</code> method, we
+first describe our field methods (the flights conducted, the deployment
+of operative temperature models, etc.), then the analysis run in
+<code>R</code> with the <code>throne</code> package, and finally offer
+some insights on how the <code>throne</code> method could be used in
+ecological studies.</p>
 </div>
 <div class="section level2">
 <h2 id="study-area-and-organism">Study area and organism<a class="anchor" aria-label="anchor" href="#study-area-and-organism"></a>
 </h2>
-<p>The population of western fence lizards discussed in this example
-inhabits a high elevation outcrop in the Great Basin of Northern Nevada.
-The site is characterized by a mosaic of sagebrush and pinyon-juniper
-woodlands interrupted by rocky outcrops of varying sizes. The area of
-interest also has a remarked degree of topographic heterogeneity with a
-ridge along the north-south axis dividing into two slopes:</p>
+<p>The population of western fence lizards in this example inhabits a
+high-elevation outcrop in the Great Basin of northern Nevada. The site
+is a mosaic of sagebrush and pinyon–juniper woodland interrupted by
+rocky outcrops of varying sizes. The area of interest also has a marked
+topographic heterogeneity, with a ridge along the north–south axis that
+divides it into two slopes:</p>
 <div class="figure" style="text-align: center">
-<img src="images/c_study_area.png" class="r-plt" alt="Study area within the Great Basin of Northern Nevada, the red rectangle indicates the specific area of interest we will be focusing on." width="60%"><p class="caption">
-Study area within the Great Basin of Northern Nevada, the red rectangle
-indicates the specific area of interest we will be focusing on.
+<img src="images/c_study_area.png" class="r-plt" alt="Location of the study area in the Great Basin of northern Nevada. The red rectangle marks the area of interest of this case study." width="60%"><p class="caption">
+Location of the study area in the Great Basin of northern Nevada. The
+red rectangle marks the area of interest of this case study.
 </p>
 </div>
 <div class="figure" style="text-align: center">
-<img src="images/c_study_area_terrain.png" class="r-plt" alt="Topography of the area of study. A ridge divides the area between an eastern-facing side a relatively gentle slope and a western-facing side with a steep slope even becoming a precipice in some spots" width="60%"><p class="caption">
-Topography of the area of study. A ridge divides the area between an
-eastern-facing side a relatively gentle slope and a western-facing side
-with a steep slope even becoming a precipice in some spots
+<img src="images/c_study_area_terrain.png" class="r-plt" alt="Topography of the study area. A ridge divides it into an east-facing side with a gentle slope and a west-facing side with a steep slope that becomes a cliff in places." width="60%"><p class="caption">
+Topography of the study area. A ridge divides it into an east-facing
+side with a gentle slope and a west-facing side with a steep slope that
+becomes a cliff in places.
 </p>
 </div>
-<p>The study organism for this example is the western fence lizard
-(<em>Sceloporus occidentalis</em>), a species native the western US that
-is locally abundant in the study area. This lizard is predominately
-spotted in the rocky outcrops that interrupt the landscape which it uses
-to bask during day-time hours. This example focuses on 10 adult lizards
-that underwent mark-recapture during the month August of 2022.</p>
+<p>The study organism is the western fence lizard (<em>Sceloporus
+occidentalis</em>), a species native to the western US that is locally
+abundant in the study area. This lizard is mostly seen on the rocky
+outcrops that interrupt the landscape, which it uses to bask during the
+day. This example focuses on 10 adult lizards that were followed through
+mark–recapture during August 2022.</p>
 <div class="figure" style="text-align: center">
-<img src="images/c_study_organism.png" class="r-plt" alt="A western fence lizard basking on a rock in the study area. Note that this individual is marked through a color combination painted on its side (Blue - Silver - Pink) used to identify it in the field." width="60%"><p class="caption">
-A western fence lizard basking on a rock in the study area. Note that
-this individual is marked through a color combination painted on its
-side (Blue - Silver - Pink) used to identify it in the field.
+<img src="images/c_study_organism.png" class="r-plt" alt="A western fence lizard basking on a rock in the study area. The colour combination painted on its side (blue–silver–pink) identifies the individual in the field." width="60%"><p class="caption">
+A western fence lizard basking on a rock in the study area. The colour
+combination painted on its side (blue–silver–pink) identifies the
+individual in the field.
 </p>
 </div>
 </div>
@@ -135,16 +130,13 @@ side (Blue - Silver - Pink) used to identify it in the field.
 <h2 id="field-workflow">Field workflow<a class="anchor" aria-label="anchor" href="#field-workflow"></a>
 </h2>
 <div class="section level3">
-<h3 id="collect-and-process-thermal-images-">Collect and process thermal images.<a class="anchor" aria-label="anchor" href="#collect-and-process-thermal-images-"></a>
+<h3 id="collect-and-process-thermal-images">Collect and process thermal images<a class="anchor" aria-label="anchor" href="#collect-and-process-thermal-images"></a>
 </h3>
-<p>We flew 3 flights over an ~ 95000
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>m</mi><mn>2</mn></msup><annotation encoding="application/x-tex">m^2</annotation></semantics></math>
-area overlapping with the areas that we surveyed as part of the lizard
-mark-recapture. Two flights were conducted on the same day
-(<code>08/04/2022</code>) at <code>07:55</code> and <code>11:21</code>
-and a third flight was conducted 2 days later at <code>16:05</code>.
-Here’s the metadata file for flights conducted. Below is the metadata
-for all flights</p>
+<p>We flew 3 flights over an area of ~95,000 m², overlapping with the
+areas surveyed as part of the lizard mark–recapture. Two flights took
+place on the same day (<code>08/04/2022</code>), at <code>07:55</code>
+and <code>11:21</code>, and a third one 2 days later, at
+<code>16:05</code>. Below is the metadata of all flights:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># specify folder where the package data is stored</span></span>
 <span><span class="va">folder</span> <span class="op">&lt;-</span> <span class="st">"../"</span> <span class="co"># case_study_data/ sits at the root of the throne repository</span></span>
@@ -158,29 +150,28 @@ for all flights</p>
 <span><span class="co">## 1 c_flight_1 8/6/2022      16:05    16:28</span></span>
 <span><span class="co">## 2 c_flight_2 8/4/2022      11:21    11:45</span></span>
 <span><span class="co">## 3 c_flight_3 8/4/2022       7:55     8:19</span></span></code></pre>
-<p>All flights were processed using the software <code>Pix4D</code>
-following the steps we present in the <a href="https://ggcostoya.github.io/throne/articles/collect_n_process_thermal_images.html">Collecting
-and process thermal images vignette</a> included as part of the
-<code>throne</code> documentation to obtain 3 thermal orthomosaics
-(i.e., <code>.tif</code> files).</p>
+<p>All flights were processed with <code>Pix4D</code>, following the
+steps presented in the <a href="collect_n_process_thermal_images.html">Collect and process thermal
+images vignette</a>, to obtain 3 thermal orthomosaics (<code>.tif</code>
+files).</p>
 </div>
 <div class="section level3">
 <h3 id="collect-and-process-operative-temperature-data">Collect and process operative temperature data<a class="anchor" aria-label="anchor" href="#collect-and-process-operative-temperature-data"></a>
 </h3>
-<p>We 3D printed 150 operative temperature models using ABS plastic of
-the same shape, size and painted them to match the reflective properties
-of the western fence lizard. Inside of each model, we placed a
-Thermocron iButton logger set to record temperature every 60 minutes. We
-deployed these OTMs randomly throughout the site as, at the time, we did
-not have the expertise necessary for a more informed deployment.
-Fortunately, the sheer number of OTMs enabled us to capture a wide
-enough range of micro habitats.</p>
+<p>We 3D printed 150 operative temperature models in ABS plastic with
+the same shape and size as the western fence lizard, and painted them to
+match its reflective properties. Inside each model, we placed a
+Thermochron iButton logger set to record the temperature every 60
+minutes. We deployed these OTMs randomly across the site since, at the
+time, we did not have the expertise needed for a more informed
+deployment. Fortunately, the sheer number of OTMs allowed us to capture
+a wide enough range of microhabitats.</p>
 <div class="figure" style="text-align: center">
-<img src="images/otm_model.png" class="r-plt" alt="An operative temperature model of the type used for this study." width="60%"><p class="caption">
-An operative temperature model of the type used for this study.
+<img src="images/otm_model.png" class="r-plt" alt="One of the 150 operative temperature models used in this study." width="60%"><p class="caption">
+One of the 150 operative temperature models used in this study.
 </p>
 </div>
-<p>The OTM metadata file we assembled looked like:</p>
+<p>The OTM metadata file we assembled looked like this:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># load metadata file </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/load.html" class="external-link">load</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">folder</span>, <span class="st">"case_study_data/c_otms_metadata.RData"</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span><span class="op">)</span></span>
@@ -209,15 +200,14 @@ An operative temperature model of the type used for this study.
 <div class="section level3">
 <h3 id="reading-and-processing-flights-data">Reading and processing flights data<a class="anchor" aria-label="anchor" href="#reading-and-processing-flights-data"></a>
 </h3>
-<p>Following the <code>R</code> workflow specified in the
-<code>throne</code> package, the first step is to read and process the
-flights data. An important part of this step is to specify the
-<code>resolution</code> argument which will set the spatial resolution
-of each of the tiles in the final thermal landscape prediction. For this
-example, we choose to set <code>resolution = 1.5</code>, which is
-representative of a micro habitat a lizard might be experiencing. We
-read and process the flights data using the
-<code>rnp_flights_data</code> function as follows:</p>
+<p>Following the <code>R</code> workflow of <code>throne</code>, the
+first step is to read and process the flights data. An important part of
+this step is the <code>resolution</code> argument, which sets the
+spatial resolution of the tiles of the final thermal landscape
+prediction. In this example, we set <code>resolution = 1.5</code>, which
+is representative of the microhabitat a lizard might experience. We read
+and process the flights data with the <code>rnp_flights_data</code>
+function as follows:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## The code below is an example of how to read and process the flights data, DO NOT RUN ##</span></span>
 <span></span>
@@ -228,9 +218,9 @@ read and process the flights data using the
 <span><span class="va">c_flights_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rnp_flights_data.html">rnp_flights_data</a></span><span class="op">(</span>path <span class="op">=</span> <span class="va">flight_files_path</span>,</span>
 <span>                                   metadata <span class="op">=</span> <span class="va">c_flights_metadata</span>,</span>
 <span>                                   resolution <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span></code></pre></div>
-<p>The outcome will be a flights data <code>tibble</code> storing all of
-surface temperature (<code>surf_temp</code>) measurements collected
-across all flights:</p>
+<p>The result is a flights data <code>tibble</code> with all the surface
+temperature (<code>surf_temp</code>) measurements collected across all
+flights:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">c_flights_data</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##            x       y surf_temp year doy mod_start mod_end</span></span>
@@ -240,30 +230,37 @@ across all flights:</p>
 <span><span class="co">## 166 289240.8 4402770 19.866348 2022 218       965     988</span></span>
 <span><span class="co">## 167 289242.0 4402770 20.161145 2022 218       965     988</span></span>
 <span><span class="co">## 168 289243.2 4402770 20.978074 2022 218       965     988</span></span></code></pre>
-<p>We can plot this data using <code>ggplot2</code> tools to already get
-a sense of the thermal characteristics of the study area:</p>
+<p>We can plot these data with <code>ggplot2</code> to already get a
+sense of the thermal characteristics of the study area:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c_flights_data</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>hour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">mod_start</span><span class="op">/</span><span class="fl">60</span><span class="op">)</span>,<span class="st">":"</span>, <span class="va">mod_start</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">mod_start</span><span class="op">/</span><span class="fl">60</span><span class="op">)</span> <span class="op">*</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>hour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%02d:%02d"</span>, <span class="va">mod_start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">60</span>, <span class="va">mod_start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>hour <span class="op">=</span> <span class="fu">fct_reorder</span><span class="op">(</span><span class="va">hour</span>, <span class="va">mod_start</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, fill <span class="op">=</span> <span class="va">surf_temp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_raster</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_fill_viridis</span><span class="op">(</span>option <span class="op">=</span> <span class="st">"magma"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_grid</span><span class="op">(</span>cols <span class="op">=</span> <span class="fu">vars</span><span class="op">(</span><span class="va">hour</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_void</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme</span><span class="op">(</span>strip.text <span class="op">=</span> <span class="fu">element_text</span><span class="op">(</span>size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span>,</span>
-<span>        legend.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Surface temperature (°C)"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="example_files/figure-html/plot_c_flights_data-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
+<span>  <span class="fu">coord_equal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span>axis.title <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.text <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        axis.line <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        panel.grid <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, legend.position <span class="op">=</span> <span class="st">"top"</span>,</span>
+<span>        legend.key.width <span class="op">=</span> <span class="fu">unit</span><span class="op">(</span><span class="fl">2.5</span>, <span class="st">"lines"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Surface temperature (°C)"</span>,</span>
+<span>                               title.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img src="example_files/figure-html/plot_c_flights_data-1.png" class="r-plt" alt="Surface temperature of the study area in the three flights; panel titles are the time of each flight." width="1152"><p class="caption">
+Surface temperature of the study area in the three flights; panel titles
+are the time of each flight.
+</p>
+</div>
 </div>
 <div class="section level3">
 <h3 id="reading-and-processing-otms-data">Reading and processing OTMs data<a class="anchor" aria-label="anchor" href="#reading-and-processing-otms-data"></a>
 </h3>
-<p>The next step would be to read and process the data collected via the
-OTMs. We can do this through the <code>rnp_otms_data</code> function
-from the <code>throne</code> package. Before we do that, we should check
-the structure of our raw OTM <code>.csv</code> files. In this example
-they look like this:</p>
+<p>The next step is to read and process the data collected by the OTMs,
+with the <code>rnp_otms_data</code> function. Before doing so, we should
+check the structure of the raw OTM <code>.csv</code> files. In this
+example, they look like this:</p>
 <pre><code><span><span class="co">##     raw_date_time temp otm</span></span>
 <span><span class="co">## 1 6/13/2022 14:18 27.0 H22</span></span>
 <span><span class="co">## 2 6/13/2022 15:18 18.0 H22</span></span>
@@ -271,19 +268,17 @@ they look like this:</p>
 <span><span class="co">## 4 6/13/2022 17:18 16.0 H22</span></span>
 <span><span class="co">## 5 6/13/2022 18:18 10.0 H22</span></span>
 <span><span class="co">## 6 6/13/2022 19:18  8.0 H22</span></span></code></pre>
-<p>By taking a look at this (and other files) we can tell that there is
-no need to skip any rows when reading them as <code>.csv</code> which
-means that we can set the <code>rows_skip</code> argument of
-<code>rnp_otms_data</code> to <code>0</code>, such that it can start
-reading from the first row. We can also see that the column
-<code>raw_data_time</code> contains information on both the date and the
-time of each measurement and thus, that we should set the
-<code>date_col</code> argument to <code>1</code>. We could also specify
-<code>time_col = 1</code>, but that’s not necessary as if no
-<code>time_col</code> is specified, <code>rnp_flights_data</code> will
-assume that <code>date_col = time_col</code>. Lastly, we can see from
-this file that the operative temperature measurements are stored in the
-second column and that, as a result, we should set the
+<p>Looking at this (and other) files, we can tell that there is no need
+to skip any rows when reading them, so we can set the
+<code>rows_skip</code> argument of <code>rnp_otms_data</code> to
+<code>0</code> to start reading from the first row. We can also see that
+the <code>raw_data_time</code> column contains both the date and the
+time of each measurement, so we should set the <code>date_col</code>
+argument to <code>1</code>. We could also specify
+<code>time_col = 1</code>, but that is not necessary: if no
+<code>time_col</code> is specified, <code>rnp_otms_data</code> assumes
+that <code>time_col = date_col</code>. Lastly, the operative
+temperatures are stored in the second column, so we should set the
 <code>op_temp_col</code> argument to <code>2</code>. With this in mind,
 we can read and process the OTM data as follows:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -298,8 +293,8 @@ we can read and process the OTM data as follows:</p>
 <span>                             rows_skip <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>                             date_col <span class="op">=</span> <span class="fl">1</span>, <span class="co"># same as time_col</span></span>
 <span>                             op_temp_col <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<p>The outcome will be an OTM data <code>tibble</code> containing all
-the observations made by all OTMs:</p>
+<p>The result is an OTM data <code>tibble</code> with all the
+observations made by all OTMs:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">c_otms_data</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##   otm_id year doy  mod op_temp latitude longitude        x       y</span></span>
@@ -313,28 +308,27 @@ the observations made by all OTMs:</p>
 <div class="section level3">
 <h3 id="generate-otm-spline-models">Generate OTM spline models<a class="anchor" aria-label="anchor" href="#generate-otm-spline-models"></a>
 </h3>
-<p>Having read the OTMs data, the next step is to define <strong>cubic
-splines models</strong> to describe the thermal dynamics of each OTM on
-each <code>doy</code> during its deployment. To do this, we can use the
-<code>gen_otm_splines</code> function of the <code>throne</code>
-package. For this step, a crucial user input is the <code>knot_p</code>
-parameter which will determine the “wiggliness” of the spline model. <a href="https://ggcostoya.github.io/throne/articles/rnp_otms_data_gen_otm_splines.html#choosing-the-appropriate-knot_p-value">Choosing
-th appropriate <code>knot_p</code> value</a> is dependent on the
-recording frequency at which we set our OTMs and the thermal properties
-of the organism of interest itself. Based on the thermal properties of
-our organism of interest (<em>Sceloporus occidentalis</em>), we would
-ideally a spline model with 1 knot for every 15 minutes, which is the
-typical time this lizard takes to acclimate to a new temperature.
-However, OTMs recorded at a frequency of 1 observation / hour. At this
-low frequency, we want to preserve as much information on the thermal
-fluctuations of the OTM as possible which is why setting
-<code>knot_p = 1</code> works fine. To obtain the spline models, we can
+<p>Having read the OTM data, the next step is to fit <strong>cubic
+spline models</strong> that describe the thermal dynamics of each OTM on
+each <code>doy</code> of its deployment, with the
+<code>gen_otm_splines</code> function. A crucial input in this step is
+the <code>knot_p</code> argument, which determines the “wiggliness” of
+the spline models. <a href="rnp_otms_data_gen_otm_splines.html#choosing-the-appropriate-knot_p-value">Choosing
+the appropriate <code>knot_p</code> value</a> depends on the recording
+frequency of the OTMs and on the thermal properties of the organism of
+interest. Based on the thermal properties of <em>Sceloporus
+occidentalis</em>, we would ideally want a spline model with 1 knot
+every 15 minutes, the typical time this lizard takes to acclimate to a
+new temperature. However, our OTMs recorded only 1 observation per hour.
+At such a low frequency, we want to preserve as much information on the
+thermal fluctuations of the OTMs as possible, which is why setting
+<code>knot_p = 1</code> works fine. To obtain the spline models, we
 simply run:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c_otms_splines</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gen_otm_splines.html">gen_otm_splines</a></span><span class="op">(</span>otm_data <span class="op">=</span> <span class="va">c_otms_data</span>, knot_p <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
-<p>Which returns a nested <code>tibble</code> with all
-<code>otm_id</code> &amp; <code>doy</code> specific models (in the
-column <code>spline</code>):</p>
+<p>This returns a nested <code>tibble</code> with the model of each
+<code>otm_id</code> and <code>doy</code> (in the <code>spline</code>
+column):</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c_otms_splines</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 11,008 × 8</span></span></span>
@@ -355,68 +349,67 @@ column <code>spline</code>):</p>
 <div class="section level3">
 <h3 id="correcting-flight-data">Correcting flight data<a class="anchor" aria-label="anchor" href="#correcting-flight-data"></a>
 </h3>
-<p>The next step in the <code>throne</code> package workflow is to
-correct the data obtained via flights using OTM flights data. To achieve
-this, we will use the <code>correct_flighs_data</code> function. To use
-the function, we will specify that we want a time correction
-(<code>time_correction = TRUE</code>), that we want the mean to be the
-metric used for the time correction
-(<code>time_correction_metric = "mean"</code>) but that we do not want a
+<p>The next step of the <code>throne</code> workflow is to correct the
+flights data with the OTM data, using the
+<code>correct_flights_data</code> function. We specify that we want a
+time correction (<code>time_correction = TRUE</code>) using the mean
+bias (<code>time_correction_metric = "mean"</code>), but no
 flight-specific correction
-(<code>flight_specific_correction = FALSE</code>, the default
-parameter):</p>
+(<code>flight_specific_correction = FALSE</code>):</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c_flights_data_corr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/correct_flights_data.html">correct_flights_data</a></span><span class="op">(</span>flights_data <span class="op">=</span> <span class="va">c_flights_data</span>, </span>
 <span>                                            otm_splines <span class="op">=</span> <span class="va">c_otms_splines</span>,</span>
 <span>                                            time_correction <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                                            time_correction_metric <span class="op">=</span> <span class="st">"mean"</span>,</span>
 <span>                                            flight_specific_correction <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p>We can visualize below the effects of the correction process
-(<code>Post-correction</code>) with respect to the data from the
-original flights (<code>Pre-correction</code>).</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># plot the flights pre-correction</span></span>
-<span><span class="va">pre_corr</span> <span class="op">&lt;-</span> <span class="va">c_flights_data</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>hour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">mod_start</span><span class="op">/</span><span class="fl">60</span><span class="op">)</span>,<span class="st">":"</span>, <span class="va">mod_start</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">mod_start</span><span class="op">/</span><span class="fl">60</span><span class="op">)</span> <span class="op">*</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<pre><code><span><span class="co">## Warning: OTM(s) more than one tile away from the flights were dropped: H104,</span></span>
+<span><span class="co">## H105, H107, H108, H109, H111, H112, H113, H114, H115, H116, H117, H118, H120,</span></span>
+<span><span class="co">## H121, H123, H127, H129, H13, H130, H131, H134, H14, H140, H141, H143, H146,</span></span>
+<span><span class="co">## H147, H148, H149, H15, H16, H18, H2, H22, H27, H35, H38, H44, H52, H56, H60,</span></span>
+<span><span class="co">## H62, H66, H82, H85, H9</span></span></code></pre>
+<p>We can visualize the effect of the correction by comparing the
+corrected flights with the original ones:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># combine the flights before and after correction</span></span>
+<span><span class="fu">bind_rows</span><span class="op">(</span></span>
+<span>  <span class="va">c_flights_data</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>stage <span class="op">=</span> <span class="st">"Before correction"</span>,</span>
+<span>                           temp <span class="op">=</span> <span class="va">surf_temp</span><span class="op">)</span>,</span>
+<span>  <span class="va">c_flights_data_corr</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>stage <span class="op">=</span> <span class="st">"After correction"</span>,</span>
+<span>                                temp <span class="op">=</span> <span class="va">op_temp</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>stage <span class="op">=</span> <span class="fu">fct_inorder</span><span class="op">(</span><span class="va">stage</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>hour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%02d:%02d"</span>, <span class="va">mod_start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">60</span>, <span class="va">mod_start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>hour <span class="op">=</span> <span class="fu">fct_reorder</span><span class="op">(</span><span class="va">hour</span>, <span class="va">mod_start</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, fill <span class="op">=</span> <span class="va">surf_temp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, fill <span class="op">=</span> <span class="va">temp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_raster</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_fill_viridis</span><span class="op">(</span>option <span class="op">=</span> <span class="st">"magma"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">facet_grid</span><span class="op">(</span>cols <span class="op">=</span> <span class="fu">vars</span><span class="op">(</span><span class="va">hour</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggtitle</span><span class="op">(</span><span class="st">"Pre-correction (Surface Temperature)"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_void</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu">theme</span><span class="op">(</span>strip.text <span class="op">=</span> <span class="fu">element_text</span><span class="op">(</span>size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Temperature (°C)"</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># plot the flights post-correction</span></span>
-<span><span class="va">post_corr</span> <span class="op">&lt;-</span> <span class="va">c_flights_data_corr</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>hour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">mod_start</span><span class="op">/</span><span class="fl">60</span><span class="op">)</span>,<span class="st">":"</span>, <span class="va">mod_start</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">floor</a></span><span class="op">(</span><span class="va">mod_start</span><span class="op">/</span><span class="fl">60</span><span class="op">)</span> <span class="op">*</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>hour <span class="op">=</span> <span class="fu">fct_reorder</span><span class="op">(</span><span class="va">hour</span>, <span class="va">mod_start</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, fill <span class="op">=</span> <span class="va">op_temp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_raster</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">scale_fill_viridis</span><span class="op">(</span>option <span class="op">=</span> <span class="st">"magma"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">facet_grid</span><span class="op">(</span>cols <span class="op">=</span> <span class="fu">vars</span><span class="op">(</span><span class="va">hour</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ggtitle</span><span class="op">(</span><span class="st">"Post-correction (Operative Temperature)"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_void</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu">theme</span><span class="op">(</span>strip.text <span class="op">=</span> <span class="fu">element_text</span><span class="op">(</span>size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Temperature (°C)"</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu">ggarrange</span><span class="op">(</span><span class="va">pre_corr</span>, <span class="va">post_corr</span>, nrow <span class="op">=</span> <span class="fl">2</span>, ncol <span class="op">=</span> <span class="fl">1</span>, common.legend <span class="op">=</span> <span class="cn">TRUE</span>, legend <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="example_files/figure-html/plot_comparison_pre-post_flight_correction-1.png" class="r-plt" alt="" width="768" style="display: block; margin: auto;"></p>
+<span>  <span class="fu">facet_grid</span><span class="op">(</span>rows <span class="op">=</span> <span class="fu">vars</span><span class="op">(</span><span class="va">stage</span><span class="op">)</span>, cols <span class="op">=</span> <span class="fu">vars</span><span class="op">(</span><span class="va">hour</span><span class="op">)</span>, switch <span class="op">=</span> <span class="st">"y"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">coord_equal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span>axis.title <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.text <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        axis.line <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        panel.grid <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, legend.position <span class="op">=</span> <span class="st">"top"</span>,</span>
+<span>        legend.key.width <span class="op">=</span> <span class="fu">unit</span><span class="op">(</span><span class="fl">2.5</span>, <span class="st">"lines"</span><span class="op">)</span>,</span>
+<span>        strip.placement <span class="op">=</span> <span class="st">"outside"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Temperature (°C)"</span>, title.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img src="example_files/figure-html/plot_comparison_pre-post_flight_correction-1.png" class="r-plt" alt="The three flights before (top: surface temperature) and after (bottom: operative temperature) correction with correct_flights_data(), using the time correction with the mean bias and no flight-specific correction." width="1152"><p class="caption">
+The three flights before (top: surface temperature) and after (bottom:
+operative temperature) correction with
+<code><a href="../reference/correct_flights_data.html">correct_flights_data()</a></code>, using the time correction with the
+mean bias and no flight-specific correction.
+</p>
+</div>
 </div>
 <div class="section level3">
 <h3 id="match-flight-to-otm-data">Match flight to OTM data<a class="anchor" aria-label="anchor" href="#match-flight-to-otm-data"></a>
 </h3>
-<p>The last step before being able to predict thermal landscapes is to
-match the thermal dynamics of each of the tiles within our corrected
-flights data to the dynamics of a given OTM. To achieve this, we can use
-the <code>match_data</code> function from the <code>throne</code>
-package. To use this function, two user-specific inputs are needed:
-<code>coverage_per</code> and <code>error_max</code>. The first one
-determines the degree of coverage across multiple flights that a tile
-needs to have in order to be considered in the matching process. As seen
-below, our flights had a particularly good overlap:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<p>The last step before predicting thermal landscapes is to match the
+thermal dynamics of each tile of the corrected flights data to those of
+an OTM, with the <code>match_data</code> function. This function needs
+two user-specific inputs: <code>coverage_per</code> and
+<code>error_max</code>. The first one sets the share of flights in which
+a tile must be covered to be considered in the matching. Our flights
+overlapped particularly well:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c_flights_data_corr</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">summarise</span><span class="op">(</span>coverage_per <span class="op">=</span> <span class="fl">100</span><span class="op">*</span><span class="op">(</span><span class="fu">n</span><span class="op">(</span><span class="op">)</span><span class="op">/</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -424,27 +417,32 @@ below, our flights had a particularly good overlap:</p>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_raster</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>fill <span class="op">=</span> <span class="va">coverage_per</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Coverage (%)"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_void</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="example_files/figure-html/plot_coverage_across_flights-1.png" class="r-plt" alt="" width="432" style="display: block; margin: auto;"></p>
-<p>In our case, we can set <code>coverage_per = 1</code> to ensure that
-only areas covered across all flights are considered although, for a
-greater number of flights we would recommend setting
+<span>  <span class="fu">coord_equal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span>axis.title <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.text <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        axis.line <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        panel.grid <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img src="example_files/figure-html/plot_coverage_across_flights-1.png" class="r-plt" alt="Coverage of each tile across the three flights. Most of the site was covered by all three flights." width="720"><p class="caption">
+Coverage of each tile across the three flights. Most of the site was
+covered by all three flights.
+</p>
+</div>
+<p>In our case, we can set <code>coverage_per = 1</code> to make sure
+that only the areas covered by all flights are considered, although with
+a larger number of flights we would recommend
 <code>coverage_per = 0.9</code>. The second input
-(<code>error_max</code>) determines the maximum average absolute error
-between a tile and OTM dynamics that should be specified as a threshold
-for the matching. If the average absolute difference between a tile’s
-thermal dynamics and the OTM that best describes it is &gt;
-<code>error_max</code>, that tile is not matched to any OTM and thus
-should not be considered. In this case, we will follow our own
-specifications and set <code>error_max = 5</code>. Now, we can run the
-<code>match_data</code> function as follows:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">c_matches</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/match_data.html">match_data</a></span><span class="op">(</span>flights_data <span class="op">=</span> <span class="va">c_flights_data_corr</span>, otm_splines <span class="op">=</span> <span class="va">c_otms_splines</span>, coverage_per <span class="op">=</span> <span class="fl">1</span>, error_max <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
-<p>The result will be a matches <code>tibble</code> with the OTM that
-best describes the dynamics of each tile in the site. In the figure
-below, each tile is colored according to the <code>otm_id</code> that
-best represents it’s thermal dynamics.</p>
+(<code>error_max</code>) sets the maximum mean absolute error allowed
+between the thermal dynamics of a tile and those of its OTM. If the mean
+absolute difference between a tile and the OTM that best describes it is
+larger than <code>error_max</code>, the tile is not matched to any OTM
+and is left out. Here, we follow our own recommendations and set
+<code>error_max = 5</code>. We can now run <code>match_data</code> as
+follows:</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">c_matches</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/match_data.html">match_data</a></span><span class="op">(</span>flights_data <span class="op">=</span> <span class="va">c_flights_data_corr</span>, otm_splines <span class="op">=</span> <span class="va">c_otms_splines</span>, coverage_per <span class="op">=</span> <span class="fl">1</span>, error_max <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
+<p>The result is a matches <code>tibble</code> with the OTM that best
+describes the dynamics of each tile of the site:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">c_matches</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##            x       y coverage      error otm_id</span></span>
 <span><span class="co">## 63  289065.6 4402654        1 11.8962132   H129</span></span>
@@ -453,36 +451,41 @@ best represents it’s thermal dynamics.</p>
 <span><span class="co">## 220 289068.0 4402686        1 10.3619358    H93</span></span>
 <span><span class="co">## 279 289069.2 4402654        1  0.2772866    H49</span></span>
 <span><span class="co">## 328 289069.2 4402686        1  2.7483973    H32</span></span></code></pre>
-<p>We can visualize the results of the matching step as shown below:</p>
-<p><img src="example_files/figure-html/plot_assigned_OTM_id_map-1.png" class="r-plt" alt="" width="336" style="display: block; margin: auto;"></p>
-<p>In the plot above, each tile is color coded to match the ID of the
-OTM that best described it (each color is a unique OTM). Without need
-for user-specified input, the matching process identified the topography
-of the terrain, assigning different OTMs to the eastern and western
-facing sides of the ridge that divides the site.</p>
-<p><img src="example_files/figure-html/plot_matching_error-1.png" class="r-plt" alt="" width="384" style="display: block; margin: auto;"></p>
-<p>The matching bias (<code>error</code>) was generally very low (a good
-thing) and the number of tiles that could not be assigned to any OTM
-when setting <code>error_max = 5</code> was minimal (tiles highlighted
-in black).</p>
+<p>We can visualize the results of the matching as shown below:</p>
+<div class="figure" style="text-align: center">
+<img src="example_files/figure-html/plot_assigned_OTM_id_map-1.png" class="r-plt" alt="OTM assigned to each tile by match_data(); each colour is a different OTM. Without any user input, the matching picked up the topography of the site, assigning different OTMs to the east- and west-facing sides of the ridge that divides it." width="504"><p class="caption">
+OTM assigned to each tile by <code><a href="../reference/match_data.html">match_data()</a></code>; each colour is a
+different OTM. Without any user input, the matching picked up the
+topography of the site, assigning different OTMs to the east- and
+west-facing sides of the ridge that divides it.
+</p>
+</div>
+<div class="figure" style="text-align: center">
+<img src="example_files/figure-html/plot_matching_error-1.png" class="r-plt" alt="Matching error of each tile: the mean absolute difference between its temperatures and those of its OTM (tiles with errors of 10 °C or more are not shown). The error was generally low, and very few tiles exceeded error_max = 5 and were left without an OTM." width="648"><p class="caption">
+Matching error of each tile: the mean absolute difference between its
+temperatures and those of its OTM (tiles with errors of 10 °C or more
+are not shown). The error was generally low, and very few tiles exceeded
+<code>error_max = 5</code> and were left without an OTM.
+</p>
+</div>
 </div>
 <div class="section level3">
 <h3 id="predicting-thermal-landscapes">Predicting thermal landscapes<a class="anchor" aria-label="anchor" href="#predicting-thermal-landscapes"></a>
 </h3>
 <p>Using all the above, we can finally predict the thermal landscapes of
-the site using the <code>predict_thermal_landscape</code> function of
-the <code>throne</code> package. As an example, below we predict the
-thermal landscape every hour between 6 AM (<code>mod = 360</code>) and 9
-PM (<code>mod = 1260</code>) on August 10th (<code>doy = 222</code>). To
-obtain this prediction we’d simply run:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+the site with the <code>predict_thermal_landscape</code> function. As an
+example, below we predict the thermal landscape every hour between 06:00
+(<code>mod = 360</code>) and 21:00 (<code>mod = 1260</code>) on 10
+August (<code>doy = 222</code>). To obtain this prediction, we simply
+run:</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example_prediction</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/predict_thermal_landscape.html">predict_thermal_landscape</a></span><span class="op">(</span></span>
 <span>  matches <span class="op">=</span> <span class="va">c_matches</span>, </span>
 <span>  otm_splines <span class="op">=</span> <span class="va">c_otms_splines</span>,</span>
 <span>  doy <span class="op">=</span> <span class="fl">222</span>,</span>
 <span>  mod <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">360</span>,<span class="fl">1260</span>, by <span class="op">=</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>We can visualize some predictions as follows:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<p>We can visualize some of these predictions as follows:</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example_prediction</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">mod</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span><span class="op">*</span><span class="fl">60</span>, <span class="fl">9</span><span class="op">*</span><span class="fl">60</span>, <span class="fl">13</span><span class="op">*</span><span class="fl">60</span>, <span class="fl">19</span><span class="op">*</span><span class="fl">60</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -490,25 +493,31 @@ obtain this prediction we’d simply run:</p>
 <span>  <span class="fu">geom_raster</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_fill_viridis</span><span class="op">(</span>option <span class="op">=</span> <span class="st">"magma"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">mod</span><span class="op">/</span><span class="fl">60</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_void</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Predicted Operative Temperature (°C)"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="example_files/figure-html/visualize_thermal_landscape_prediction-1.png" class="r-plt" alt="" width="480" style="display: block; margin: auto;">
-Each panel above shows the predicted thermal landscape of the entire
-site at a given hour of the day. Tiles colored in white are tiles for
-which no OTM could be assigned during the matching process.</p>
+<span>  <span class="fu">coord_equal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span>axis.title <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.text <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        axis.line <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        panel.grid <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, legend.position <span class="op">=</span> <span class="st">"top"</span>,</span>
+<span>        legend.key.width <span class="op">=</span> <span class="fu">unit</span><span class="op">(</span><span class="fl">2.5</span>, <span class="st">"lines"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Predicted operative temperature (°C)"</span>,</span>
+<span>                               title.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img src="example_files/figure-html/visualize_thermal_landscape_prediction-1.png" class="r-plt" alt="Predicted operative temperature of the site on 10 August (doy = 222) at 06:00, 09:00, 13:00 and 19:00 (panel titles are hours of the day). Blank tiles could not be matched to any OTM." width="792"><p class="caption">
+Predicted operative temperature of the site on 10 August (<code>doy =
+222</code>) at 06:00, 09:00, 13:00 and 19:00 (panel titles are hours of
+the day). Blank tiles could not be matched to any OTM.
+</p>
+</div>
 </div>
 </div>
 <div class="section level2">
 <h2 id="ecological-application-of-the-method">Ecological application of the method<a class="anchor" aria-label="anchor" href="#ecological-application-of-the-method"></a>
 </h2>
-<p>Once we obtain the prediction of the thermal landscape we can use it
-to infer characteristics of the thermal environments experienced by the
-organism of interest. As an example, here we integrate the thermal
-landscape prediction with the spatial distribution of the home ranges of
-10 individual lizards of our population of interest. Below is the
-mark-recapture example data set we will use:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<p>Once we have predicted the thermal landscape, we can use it to infer
+characteristics of the thermal environment experienced by the organism
+of interest. As an example, here we combine the thermal landscape
+prediction with the home ranges of 10 lizards of our population. Below
+is the mark–recapture data set we use:</p>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lizard_mr</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 36 × 7</span></span></span>
 <span><span class="co">##    id    sex    year   doy   mod        y       x</span></span>
@@ -524,99 +533,153 @@ mark-recapture example data set we will use:</p>
 <span><span class="co">## <span style="color: #BCBCBC;"> 9</span> H020  M      <span style="text-decoration: underline;">2</span>023   166   765 4<span style="text-decoration: underline;">402</span>683. <span style="text-decoration: underline;">289</span>237.</span></span>
 <span><span class="co">## <span style="color: #BCBCBC;">10</span> H020  M      <span style="text-decoration: underline;">2</span>022   195   774 4<span style="text-decoration: underline;">402</span>683. <span style="text-decoration: underline;">289</span>234.</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 26 more rows</span></span></span></code></pre>
-<p>Our spatially explicit mark-recapture data set allows us to estimate
-each individual’s territory as an individual-specific minimum convex
-polygon. We can plot each individual’s home range on top of the
-predicted thermal landscape at 10 AM as an example:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># load necessary package to add a second fill scale</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://eliocamp.github.io/ggnewscale/" class="external-link">ggnewscale</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># plotting</span></span>
-<span><span class="fu">ggplot</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_raster</span><span class="op">(</span>data <span class="op">=</span> <span class="va">example_prediction</span> <span class="op">|&gt;</span><span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">mod</span> <span class="op">==</span> <span class="fl">10</span><span class="op">*</span><span class="fl">60</span><span class="op">)</span>,</span>
+<p>Our spatially explicit mark–recapture data allow us to estimate the
+home range of each individual as a minimum convex polygon. As an
+example, we can plot the home range of each individual on top of the
+thermal landscape predicted for 10:00:</p>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_raster</span><span class="op">(</span>data <span class="op">=</span> <span class="va">example_prediction</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">mod</span> <span class="op">==</span> <span class="fl">10</span><span class="op">*</span><span class="fl">60</span><span class="op">)</span>,</span>
 <span>              <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, fill <span class="op">=</span> <span class="va">pred_op_temp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_fill_viridis</span><span class="op">(</span>option <span class="op">=</span> <span class="st">"magma"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://eliocamp.github.io/ggnewscale/reference/new_scale.html" class="external-link">new_scale_fill</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_polygon</span><span class="op">(</span>data <span class="op">=</span> <span class="va">lizard_mr</span>,</span>
-<span>               <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, fill <span class="op">=</span> <span class="va">id</span><span class="op">)</span>,</span>
-<span>               alpha <span class="op">=</span> <span class="fl">0.75</span>, col <span class="op">=</span> <span class="st">"black"</span>, linewidth <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="example_files/figure-html/plot_lizard_territories_on_top_of_thermal_landscape-1.png" class="r-plt" alt="" width="576" style="display: block; margin: auto;"></p>
-<p>We can hen calculate the average predicted operative temperature
-experience by each individual within their home range as:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># holder object</span></span>
-<span><span class="va">example_pred_lizards</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span>, mod <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span>, pred_op_temp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span>               <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, group <span class="op">=</span> <span class="va">id</span><span class="op">)</span>,</span>
+<span>               fill <span class="op">=</span> <span class="cn">NA</span>, col <span class="op">=</span> <span class="st">"white"</span>, linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">coord_equal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span>axis.title <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.text <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        axis.line <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        panel.grid <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Predicted operative\ntemperature (°C)"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img src="example_files/figure-html/plot_lizard_territories_on_top_of_thermal_landscape-1.png" class="r-plt" alt="Home ranges of the 10 lizards (white outlines; minimum convex polygons from the mark–recapture data) on top of the thermal landscape predicted for 10:00." width="864"><p class="caption">
+Home ranges of the 10 lizards (white outlines; minimum convex polygons
+from the mark–recapture data) on top of the thermal landscape predicted
+for 10:00.
+</p>
+</div>
+<p>We can then calculate the predicted operative temperatures
+experienced by each individual within its home range. To do so, we keep
+the tiles whose centre falls inside the minimum convex polygon of each
+lizard, using the <code>terra</code> package (which <code>throne</code>
+already depends on):</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># tile centres of the prediction as spatial points</span></span>
+<span><span class="va">tiles</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">example_prediction</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">tiles_points</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">tiles</span><span class="op">)</span>, geom <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># get unique lizard id list</span></span>
 <span><span class="va">lizard_list</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">lizard_mr</span><span class="op">$</span><span class="va">id</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># loop to filter the prediction for each unique lizard's home range</span></span>
-<span><span class="kw">for</span><span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">lizard_list</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span>
+<span><span class="co"># filter the prediction for the tiles within each lizard's home range</span></span>
+<span><span class="va">example_pred_lizards</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">lizard_list</span>, <span class="kw">function</span><span class="op">(</span><span class="va">lizard</span><span class="op">)</span><span class="op">{</span></span>
 <span></span>
-<span>  <span class="co"># select polygon for the lizard</span></span>
-<span>  <span class="va">lizard_polygon</span> <span class="op">&lt;-</span> <span class="va">lizard_mr</span> <span class="op">|&gt;</span><span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="va">lizard_list</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="co"># home range polygon of the lizard (vertices of its minimum convex polygon)</span></span>
+<span>  <span class="va">lizard_polygon</span> <span class="op">&lt;-</span> <span class="va">lizard_mr</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">id</span> <span class="op">==</span> <span class="va">lizard</span><span class="op">)</span></span>
+<span>  <span class="va">home_range</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="va">lizard_polygon</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"polygons"</span><span class="op">)</span></span>
 <span></span>
-<span>  <span class="co"># filter thermal landscape for rough home-range for each lizard</span></span>
-<span>  <span class="va">rough_home_range</span> <span class="op">&lt;-</span> <span class="va">example_prediction</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">x</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">lizard_polygon</span><span class="op">$</span><span class="va">x</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">x</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">lizard_polygon</span><span class="op">$</span><span class="va">x</span><span class="op">)</span> <span class="op">&amp;</span></span>
-<span>             <span class="va">y</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">lizard_polygon</span><span class="op">$</span><span class="va">y</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">y</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">lizard_polygon</span><span class="op">$</span><span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>    <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="va">lizard_list</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="co"># tiles whose centre falls inside the home range</span></span>
+<span>  <span class="va">inside</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/relate.html" class="external-link">is.related</a></span><span class="op">(</span><span class="va">tiles_points</span>, <span class="va">home_range</span>, <span class="st">"intersects"</span><span class="op">)</span></span>
+<span>  <span class="va">home_range_tiles</span> <span class="op">&lt;-</span> <span class="va">tiles</span><span class="op">[</span><span class="va">inside</span>, <span class="op">]</span></span>
+<span></span>
+<span>  <span class="co"># thermal landscape prediction for those tiles</span></span>
+<span>  <span class="va">example_prediction</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">inner_join</span><span class="op">(</span><span class="va">home_range_tiles</span>, by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>    <span class="fu">mutate</span><span class="op">(</span>id <span class="op">=</span> <span class="va">lizard</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>    <span class="fu">select</span><span class="op">(</span><span class="va">id</span>, <span class="va">y</span>, <span class="va">x</span>, <span class="va">mod</span>, <span class="va">pred_op_temp</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="va">example_pred_lizards</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">example_pred_lizards</span><span class="op">)</span></span></code></pre></div>
+<p>Each tile is 1.2 × 1.2 m, so the area of the tiles selected for each
+lizard (<code>tiles_area_m2</code>) closely matches the area of its home
+range polygon (<code>mcp_area_m2</code>, calculated with the shoelace
+formula from its vertices):</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># area of each home range polygon</span></span>
+<span><span class="va">mcp_areas</span> <span class="op">&lt;-</span> <span class="va">lizard_mr</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>mcp_area_m2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">x</span> <span class="op">*</span> <span class="fu">lead</span><span class="op">(</span><span class="va">y</span>, default <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span></span>
+<span>                                    <span class="fu">lead</span><span class="op">(</span><span class="va">x</span>, default <span class="op">=</span> <span class="fu">first</span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
 <span></span>
-<span>  <span class="co"># bind to holder object</span></span>
-<span>  <span class="va">example_pred_lizards</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">example_pred_lizards</span>, <span class="va">rough_home_range</span><span class="op">)</span></span>
-<span></span>
-<span><span class="op">}</span></span></code></pre></div>
-<blockquote>
-<p><strong>NOTE</strong>: The above is an approximation, for more
-detailed (and accurate) method to estimate individual home ranges please
-consider checking <a href="https://cengel.github.io/R-spatial/" class="external-link">“Using
-spatial data with R”</a></p>
-</blockquote>
-<p>We can visualize the average predicted operative temperature
-experienced by each individual within their home range as follows:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">example_pred_lizards</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">pred_op_temp</span>, y <span class="op">=</span> <span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">stat_summary</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>col <span class="op">=</span> <span class="va">id</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span>, size <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ylab</span><span class="op">(</span><span class="st">"Lizard ID"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">xlab</span><span class="op">(</span><span class="st">"Mean day-time operative temperature within home range (C)"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## No summary function supplied, defaulting to `mean_se()`</span></span></code></pre>
-<p><img src="example_files/figure-html/plot_average_daytime_op_temp_in_each_lizard_territory-1.png" class="r-plt" alt="" width="576" style="display: block; margin: auto;"></p>
-<p>As seen above, individuals experience substantially different thermal
-environments on average, but how does this translate by hour of the
-day?:</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">example_pred_lizards</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">mod</span><span class="op">/</span><span class="fl">60</span>, y <span class="op">=</span> <span class="va">pred_op_temp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">stat_summary</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>col <span class="op">=</span> <span class="va">id</span><span class="op">)</span>, geom <span class="op">=</span> <span class="st">"line"</span>, linewidth <span class="op">=</span> <span class="fl">2</span>, alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">stat_summary</span><span class="op">(</span>geom <span class="op">=</span> <span class="st">"line"</span>, linewidth <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ylab</span><span class="op">(</span><span class="st">"Mean day-time operative temperature within home range (C)"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">"Hour of the day"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="example_files/figure-html/plot_mean_operative_temp_in_lizard_territory_by_hour_of_the_day-1.png" class="r-plt" alt="" width="576" style="display: block; margin: auto;"></p>
-<p>Lastly, we can consider what is the ecological relevance of the
-different conditions experienced by each individual by examining the
-percentage of their home range that falls within their <strong>preferred
-temperature</strong>
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>p</mi><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><annotation encoding="application/x-tex">T_{pref}</annotation></semantics></math>),
-which for this species falls between 30 and 35 C. We can visualize this
-percentage by hour of the day as follows:</p>
+<span><span class="co"># area covered by the tiles selected within each home range</span></span>
+<span><span class="va">example_pred_lizards</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">distinct</span><span class="op">(</span><span class="va">id</span>, <span class="va">x</span>, <span class="va">y</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">count</span><span class="op">(</span><span class="va">id</span>, name <span class="op">=</span> <span class="st">"tiles"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>tiles_area_m2 <span class="op">=</span> <span class="va">tiles</span> <span class="op">*</span> <span class="fl">1.2</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">mcp_areas</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##      id tiles tiles_area_m2 mcp_area_m2</span></span>
+<span><span class="co">## 1  H005   214        308.16   308.42017</span></span>
+<span><span class="co">## 2  H009  1833       2639.52  2641.04968</span></span>
+<span><span class="co">## 3  H020   374        538.56   536.86450</span></span>
+<span><span class="co">## 4  H026    40         57.60    59.01868</span></span>
+<span><span class="co">## 5  H032   155        223.20   224.64185</span></span>
+<span><span class="co">## 6  H065   878       1264.32  1253.17151</span></span>
+<span><span class="co">## 7  H097   141        203.04   203.70740</span></span>
+<span><span class="co">## 8  H117    80        115.20   116.13318</span></span>
+<span><span class="co">## 9  H134   117        168.48   168.96130</span></span>
+<span><span class="co">## 10 H137    73        105.12    99.94897</span></span></code></pre>
+<div class="callout callout-note">
+<p>Here, home ranges are estimated as minimum convex polygons, the
+simplest home-range estimator. Other estimators (e.g., kernel density or
+local convex hulls) can be used in the same way: once the home range is
+a polygon, the tiles within it are selected as above. For more on these
+methods, see <a href="https://cengel.github.io/R-spatial/" class="external-link">“Using
+Spatial Data with R”</a>.</p>
+</div>
+<p>We can visualize the mean predicted operative temperature experienced
+by each individual within its home range as follows:</p>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example_pred_lizards</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>at_tpref <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">pred_op_temp</span> <span class="op">&gt;=</span> <span class="fl">30</span> <span class="op">&amp;</span> <span class="va">pred_op_temp</span> <span class="op">&lt;=</span> <span class="fl">35</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">mod</span>, <span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span><span class="fu">summarise</span><span class="op">(</span>at_tpref <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">at_tpref</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">mod</span> <span class="op">/</span> <span class="fl">60</span>, y <span class="op">=</span> <span class="va">at_tpref</span> <span class="op">*</span> <span class="fl">100</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>col <span class="op">=</span> <span class="va">id</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">2</span>, alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">stat_summary</span><span class="op">(</span>geom <span class="op">=</span> <span class="st">"line"</span>, col <span class="op">=</span> <span class="st">"black"</span>, linewidth <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ylab</span><span class="op">(</span><span class="st">"% of home range within 30 - 35 C"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">pred_op_temp</span>, y <span class="op">=</span> <span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">stat_summary</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>col <span class="op">=</span> <span class="va">id</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span>, size <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ylab</span><span class="op">(</span><span class="st">"Lizard ID"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">xlab</span><span class="op">(</span><span class="st">"Mean daytime operative temperature within home range (°C)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img src="example_files/figure-html/plot_average_daytime_op_temp_in_each_lizard_territory-1.png" class="r-plt" alt="Mean daytime operative temperature (± standard error) within the home range of each lizard." width="936"><p class="caption">
+Mean daytime operative temperature (± standard error) within the home
+range of each lizard.
+</p>
+</div>
+<p>As seen above, individuals experience substantially different thermal
+environments on average, but how does this change over the day?</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">example_pred_lizards</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">mod</span><span class="op">/</span><span class="fl">60</span>, y <span class="op">=</span> <span class="va">pred_op_temp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">stat_summary</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>col <span class="op">=</span> <span class="va">id</span><span class="op">)</span>, geom <span class="op">=</span> <span class="st">"line"</span>, linewidth <span class="op">=</span> <span class="fl">1.2</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">stat_summary</span><span class="op">(</span>geom <span class="op">=</span> <span class="st">"line"</span>, col <span class="op">=</span> <span class="st">"black"</span>, linewidth <span class="op">=</span> <span class="fl">1.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ylab</span><span class="op">(</span><span class="st">"Mean operative temperature\nwithin home range (°C)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">"Hour of the day"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="example_files/figure-html/plot_percentage_of_home_range_within_thermal_optima_range-1.png" class="r-plt" alt="" width="576" style="display: block; margin: auto;"></p>
-<p>Individuals differ substantially on the percentage of their home
+<span>  <span class="fu">labs</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"Lizard ID"</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img src="example_files/figure-html/plot_mean_operative_temp_in_lizard_territory_by_hour_of_the_day-1.png" class="r-plt" alt="Mean operative temperature within the home range of each lizard (coloured lines) and across all lizards (black line), by hour of the day." width="936"><p class="caption">
+Mean operative temperature within the home range of each lizard
+(coloured lines) and across all lizards (black line), by hour of the
+day.
+</p>
+</div>
+<p>Lastly, we can consider the ecological relevance of the different
+conditions experienced by each individual by looking at the percentage
+of its home range within the <strong>preferred temperature
+range</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>p</mi><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><annotation encoding="application/x-tex">T_{pref}</annotation></semantics></math>)
+of the species, between 30 and 35 °C. We can visualize this percentage
+by hour of the day as follows:</p>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">example_pred_lizards</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>at_tpref <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">pred_op_temp</span> <span class="op">&gt;=</span> <span class="fl">30</span> <span class="op">&amp;</span> <span class="va">pred_op_temp</span> <span class="op">&lt;=</span> <span class="fl">35</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">mod</span>, <span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">summarise</span><span class="op">(</span>at_tpref <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">at_tpref</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">mod</span> <span class="op">/</span> <span class="fl">60</span>, y <span class="op">=</span> <span class="va">at_tpref</span> <span class="op">*</span> <span class="fl">100</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">geom_line</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>col <span class="op">=</span> <span class="va">id</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1.2</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">stat_summary</span><span class="op">(</span>geom <span class="op">=</span> <span class="st">"line"</span>, col <span class="op">=</span> <span class="st">"black"</span>, linewidth <span class="op">=</span> <span class="fl">1.6</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ylab</span><span class="op">(</span><span class="st">"% of home range within 30–35 °C"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">"Hour of the day"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">labs</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"Lizard ID"</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img src="example_files/figure-html/plot_percentage_of_home_range_within_thermal_optima_range-1.png" class="r-plt" alt="Percentage of the home range of each lizard (coloured lines) within the preferred temperature range of the species (30–35 °C), and the mean across lizards (black line), by hour of the day." width="936"><p class="caption">
+Percentage of the home range of each lizard (coloured lines) within the
+preferred temperature range of the species (30–35 °C), and the mean
+across lizards (black line), by hour of the day.
+</p>
+</div>
+<p>Individuals differ substantially in the percentage of their home
 range that falls within their preferred temperature range. This
 information can be used to infer the potential impact of the thermal
 landscape on the fitness of each individual.</p>

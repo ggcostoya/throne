@@ -30,10 +30,14 @@ R functions of the throne package
 
 ## Visualisation
 
-Draw the throne workflow
+Draw the throne workflow and animate thermal landscapes
 
 - [`plot_throne_workflow()`](https://ggcostoya.github.io/throne/reference/plot_throne_workflow.md)
   : Plot the throne workflow
+- [`plot_throne_logo()`](https://ggcostoya.github.io/throne/reference/plot_throne_logo.md)
+  : Draw the throne logo
+- [`plot_dynamic_thermal_landscape()`](https://ggcostoya.github.io/throne/reference/plot_dynamic_thermal_landscape.md)
+  : Animate a predicted thermal landscape as a GIF
 
 ## Datasets
 

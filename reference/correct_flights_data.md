@@ -11,7 +11,8 @@ correct_flights_data(
   otm_splines,
   time_correction,
   time_correction_metric,
-  flight_specific_correction
+  flight_specific_correction,
+  calibration = "direct"
 )
 ```
 
@@ -57,8 +58,66 @@ correct_flights_data(
   incorporate the effects of day of the year and minute of day into the
   linear model from which the correction will be performed.
 
+- calibration:
+
+  How the second correction step converts surface into operative
+  temperatures. With `"direct"` (default), operative temperature is
+  modelled as a function of surface temperature and predicted from it.
+  With `"inverse"` (the method of Alujević et al. 2025), surface
+  temperature is modelled as a function of operative temperature and the
+  model is inverted. The direct calibration minimizes the error of each
+  corrected temperature, but it pulls extreme temperatures towards the
+  mean when the relationship is weak; the inverse calibration preserves
+  the range of temperatures, but amplifies noise when the relationship
+  is weak.
+
 ## Value
 
 A processed `flights_data` `tibble` where IR-measured surface
 temperatures (`surf_temp`) has been corrected to operative temperatures
-(`op_temp`).
+(`op_temp`). The linear model used for the correction is kept in its
+`"correction_model"` attribute. If the time correction is applied,
+flights without tiles where OTMs were recording cannot be corrected and
+get `NA`, with a warning.
+
+## Examples
+
+``` r
+otm_splines <- gen_otm_splines(otms_data, knot_p = 0.1, verbose = FALSE)
+
+# correct the example flights by time (mean bias) and temperature
+flights_data_corr <- correct_flights_data(flights_data, otm_splines,
+                                          time_correction = TRUE,
+                                          time_correction_metric = "mean",
+                                          flight_specific_correction = FALSE)
+head(flights_data_corr)
+#>        x       y year doy mod_start mod_end  op_temp
+#> 1 275330 4416550 2023 236       515     519 30.64833
+#> 2 275331 4416550 2023 236       515     519 29.95080
+#> 3 275332 4416550 2023 236       515     519 28.71789
+#> 4 275333 4416550 2023 236       515     519 29.39103
+#> 5 275334 4416550 2023 236       515     519 25.05821
+#> 6 275335 4416550 2023 236       515     519 16.16238
+
+# model used for the correction
+summary(attr(flights_data_corr, "correction_model"))$r.squared
+#> [1] 0.5754244
+
+# map one flight before and after the correction
+if(requireNamespace("ggplot2", quietly = TRUE)){
+  before <- flights_data[flights_data$mod_start == 741, ]
+  after <- flights_data_corr[flights_data_corr$mod_start == 741, ]
+  both <- rbind(data.frame(before[, c("x", "y")], temp = before$surf_temp,
+                           stage = "Surface temperature"),
+                data.frame(after[, c("x", "y")], temp = after$op_temp,
+                           stage = "Operative temperature"))
+  both$stage <- factor(both$stage, levels = c("Surface temperature",
+                                              "Operative temperature"))
+  ggplot2::ggplot(both, ggplot2::aes(x = x, y = y, fill = temp)) +
+    ggplot2::geom_raster() +
+    ggplot2::scale_fill_viridis_c(option = "magma") +
+    ggplot2::facet_wrap(~ stage) +
+    ggplot2::coord_equal()
+}
+
+```

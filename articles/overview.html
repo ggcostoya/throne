@@ -43,7 +43,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-r-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">R Workflow</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-r-workflow">
 <li><a class="dropdown-item" href="../articles/rnp_flights_data.html">Reading and processing flight data</a></li>
-    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + Generating OTM splines</a></li>
+    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + generating OTM splines</a></li>
     <li><a class="dropdown-item" href="../articles/correct_flights_data.html">Correct flight data</a></li>
     <li><a class="dropdown-item" href="../articles/predict_thermal_landscapes.html">Match data and predict thermal landscapes</a></li>
   </ul>
@@ -75,166 +75,164 @@
 
     
     
-<p>Welcome to <code>throne</code>! This vignette provides a general
-overview of the aims and functionality of this package as well as links
-to subsequent vignettes including details on each of the steps of the
-process.</p>
+<p>Welcome to <code>throne</code>! This vignette gives a general
+overview of the aims and functionality of the package, with links to the
+vignettes that detail each step of the process.</p>
 <div class="section level2">
-<h2 id="the-aim-of-throne-">The aim of <code>throne</code>.<a class="anchor" aria-label="anchor" href="#the-aim-of-throne-"></a>
+<h2 id="the-aim-of-throne">The aim of <code>throne</code><a class="anchor" aria-label="anchor" href="#the-aim-of-throne"></a>
 </h2>
-<p>The overall aim when using the <code>throne</code> package is to
-obtain a <strong>spatio-temporally complete prediction of the thermal
-landscape of an area of interest</strong>. By thermal landscape, we
-refer to a data set that includes operative temperature measurements in
-a specified area across multiple moments in time. To generate these
-predictions, <code>throne</code> integrates spatially complete but
-temporally discrete thermal data collected via aerial photogrammetry
-using <strong>th</strong>ermal imaging dr<strong>one</strong>s (hence
-<code>throne</code>), with spatially discrete but temporally complete
-operative temperature data collected via <strong>operative temperature
-models</strong> (OTMs). Generating spatio-temporally complete thermal
-landscapes allows users to obtain a characterization of the thermal
-properties of study area at an unprecedented level of detail. Below is
-an example of the final output of the <code>throne</code> package, a
-predicted thermal landscape over an area of study across all times for
-an entire day:</p>
-<p><img src="images/case_dynamic_thermal_landscape.gif" class="r-plt" alt="" width="70%" height="90%" style="display: block; margin: auto;"></p>
+<p>The overall aim of the <code>throne</code> package is to obtain a
+<strong>spatio-temporally complete prediction of the thermal landscape
+of an area of interest</strong>. By thermal landscape, we mean a data
+set of operative temperatures across a specified area at multiple
+moments in time. To generate these predictions, <code>throne</code>
+integrates spatially complete but temporally discrete thermal data,
+collected via aerial photogrammetry using <strong>th</strong>ermal
+imaging dr<strong>one</strong>s (hence <code>throne</code>), with
+spatially discrete but temporally complete operative temperature data,
+collected via <strong>operative temperature models</strong> (OTMs). The
+resulting thermal landscapes characterize the thermal properties of a
+study area at an unprecedented level of detail. Below is an example of
+the final output of the <code>throne</code> package:</p>
+<div class="figure" style="text-align: center">
+<img src="overview_files/figure-html/final_product_gif-1.gif" class="r-plt" alt="The final output of throne: the predicted operative temperature of every tile of the example study site, every 20 minutes from 05:00 to 21:00 on day 237. Drawn from the example data shipped with the package by plot_dynamic_thermal_landscape()." width="75%"><p class="caption">
+The final output of <code>throne</code>: the predicted operative
+temperature of every tile of the example study site, every 20 minutes
+from 05:00 to 21:00 on day 237. Drawn from the example data shipped with
+the package by <code><a href="../reference/plot_dynamic_thermal_landscape.html">plot_dynamic_thermal_landscape()</a></code>.
+</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="the-throne-workflow">The <code>throne</code> workflow<a class="anchor" aria-label="anchor" href="#the-throne-workflow"></a>
 </h2>
-<p>Below is a diagram of the entire workflow of the <code>throne</code>
-package. The entire process is divided into <code>8</code> steps that
-are performed in external processing software and in <code>R</code>:</p>
-<p><img src="overview_files/figure-html/workflow_overview_image-1.png" class="r-plt" alt="Flow chart of the throne workflow, highlighting the steps covered in this article" width="100%" style="display: block; margin: auto;"></p>
-<p>The steps of the workflow are discussed in the following
-sections:</p>
+<p>Below is a diagram of the entire <code>throne</code> workflow. The
+process is divided into 8 steps, performed partly in external software
+and partly in <code>R</code>:</p>
+<div class="figure" style="text-align: center">
+<img src="overview_files/figure-html/workflow_overview_image-1.png" class="r-plt" alt="Flow chart of the throne workflow, highlighting the steps covered in this article" width="100%"><p class="caption">
+The <code>throne</code> workflow. Field data (cylinders) are processed
+in external software (pills) and read into <code>R</code>, where the
+package’s functions (dark boxes) take data (parallelograms) and
+arguments (light boxes) to produce, step by step, a predicted thermal
+landscape. Thermal imagery follows the right branch and OTM data the
+left one; the two meet when flights are corrected and matched to OTMs.
+</p>
+</div>
+<p>Each step is introduced below and covered in detail in its own
+vignette.</p>
+<div class="section level3">
+<h3 id="field-workflow">Field workflow<a class="anchor" aria-label="anchor" href="#field-workflow"></a>
+</h3>
 <div class="section level4">
-<h4 id="collect-process-thermal-images">
-<strong>1. Collect &amp; process thermal images</strong><a class="anchor" aria-label="anchor" href="#collect-process-thermal-images"></a>
+<h4 id="collect-and-process-thermal-images">1. Collect and process thermal images<a class="anchor" aria-label="anchor" href="#collect-and-process-thermal-images"></a>
 </h4>
-<p>The first step is to collect thermal images using a thermal imaging
-drone. To achieve this, the users will need to:</p>
+<p>The first step is to collect thermal images with a thermal imaging
+drone. To do this, users will need to:</p>
 <ol style="list-style-type: decimal">
 <li>Acquire a thermal imaging drone.</li>
-<li>Plan and conduct flights with the drone multiple times over an area
-of interest.</li>
-<li>Process the thermal imagery using a photogrammetry software to
-obtain a thermal orthomosaic (i.e., a <code>.tif</code> file) for each
-flight.</li>
+<li>Plan and fly multiple flights over the area of interest.</li>
+<li>Process the thermal images with photogrammetry software to obtain a
+thermal orthomosaic (a <code>.tif</code> file) for each flight.</li>
 </ol>
-<p>Although this step is not done in <code>R</code>, the
-<code>throne</code> package documentation includes a <a href="https://ggcostoya.github.io/throne/articles/collect_n_process_thermal_images.html">step-by-step
-guide</a> on how to perform each of these steps with recommendations on
-the kind of drone and photogrammetry software to use.</p>
+<p>Although this step is not done in <code>R</code>, we provide a <a href="collect_n_process_thermal_images.html">step-by-step guide</a> on
+how to perform each of these tasks, with recommendations on the drone
+and photogrammetry software to use.</p>
 </div>
 <div class="section level4">
-<h4 id="collect-otm-data">
-<strong>2. Collect OTM data</strong><a class="anchor" aria-label="anchor" href="#collect-otm-data"></a>
+<h4 id="collect-otm-data">2. Collect OTM data<a class="anchor" aria-label="anchor" href="#collect-otm-data"></a>
 </h4>
 <p>The second step is to collect operative temperature model
-(<strong>OTM</strong>) data. We elaborate on this <a href="https://ggcostoya.github.io/throne/articles/collect_otm_data.html#building-otms">here</a>
-but in short, an operative temperature is a measurement of temperature
-performed inside of an object (i.e., a model) with zero heat capacity,
-the same size, shape and radiation properties as an organism of
-interest. Measuring operative temperatures (as opposed to air or surface
-temperatures) is crucial to accurately characterize the thermal
-environment an organism of interest is actually experiencing. To collect
-operative temperature model data we also provide a <a href="https://ggcostoya.github.io/throne/articles/collect_otm_data.html">step-by-step
-guide</a> that goes through the following steps:</p>
+(<strong>OTM</strong>) data. We elaborate on this <a href="collect_otm_data.html#building-otms">here</a> but, in short, an
+operative temperature is the temperature measured inside an object (a
+model) with zero heat capacity and the same size, shape and radiative
+properties as the organism of interest. Measuring operative temperatures
+(as opposed to air or surface temperatures) is crucial to accurately
+characterize the thermal environment an organism actually experiences.
+We also provide a <a href="collect_otm_data.html">step-by-step guide</a>
+to collect OTM data, which covers how to:</p>
 <ol style="list-style-type: decimal">
-<li>Build OTMs</li>
-<li>Program temperature loggers that will be contained inside of the
-OTM.</li>
-<li>Plan and conduct the deployment of OTMs in the field.</li>
-<li>Recover the OTMs and download the stored data into <code>.csv</code>
+<li>Build OTMs.</li>
+<li>Program the temperature loggers that go inside the OTMs.</li>
+<li>Plan and carry out the deployment of OTMs in the field.</li>
+<li>Recover the OTMs and download their data into <code>.csv</code>
 files.</li>
 </ol>
 </div>
+</div>
+<div class="section level3">
+<h3 id="r-workflow">
+<code>R</code> workflow<a class="anchor" aria-label="anchor" href="#r-workflow"></a>
+</h3>
 <div class="section level4">
-<h4 id="read-process-flight-data">
-<strong>3. Read &amp; process flight data</strong><a class="anchor" aria-label="anchor" href="#read-process-flight-data"></a>
+<h4 id="read-and-process-flight-data">3. Read and process flight data<a class="anchor" aria-label="anchor" href="#read-and-process-flight-data"></a>
 </h4>
-<p>The third step is the reading and processing of thermal orthomosaics
+<p>The third step is to read and process the thermal orthomosaics
 (<code>.tif</code> files that we call “flight data” for simplicity) into
-a data frame <code>R</code> environment. This process is achieved
-through the <a href="https://ggcostoya.github.io/throne/reference/rnp_flights_data.html"><code>rnp_flights_data</code></a>
-function. In <a href="https://ggcostoya.github.io/throne/articles/rnp_flights_data.html">this
-vignette</a> we present how to use this function in detail.</p>
+a data frame in <code>R</code>. This is done with the <a href="../reference/rnp_flights_data.html"><code>rnp_flights_data</code></a>
+function, which we present in detail in <a href="rnp_flights_data.html">this vignette</a>.</p>
 </div>
 <div class="section level4">
-<h4 id="read-process-otm-data">
-<strong>4. Read &amp; process OTM data</strong><a class="anchor" aria-label="anchor" href="#read-process-otm-data"></a>
+<h4 id="read-and-process-otm-data">4. Read and process OTM data<a class="anchor" aria-label="anchor" href="#read-and-process-otm-data"></a>
 </h4>
-<p>The fourth step is reading and processing of the data (in
-<code>.csv</code> format) collected by OTMs deployed in the field. To
-achieve this, the <code>throne</code> package includes the <a href="https://ggcostoya.github.io/throne/reference/rnp_otms_data.html"><code>rnp_otms_data</code></a>
-function. More details on how this function works can be found <a href="https://ggcostoya.github.io/throne/articles/rnp_otms_data_gen_otm_splines.html#how-the-rnp_otms_data-function-works">here</a>.</p>
+<p>The fourth step is to read and process the data (in <code>.csv</code>
+format) collected by the OTMs deployed in the field. To do this,
+<code>throne</code> includes the <a href="../reference/rnp_otms_data.html"><code>rnp_otms_data</code></a>
+function. More details on how this function works can be found <a href="rnp_otms_data_gen_otm_splines.html#reading-and-processing-otm-data">here</a>.</p>
 </div>
 <div class="section level4">
-<h4 id="generate-otm-spline-models">
-<strong>5. Generate OTM spline models</strong><a class="anchor" aria-label="anchor" href="#generate-otm-spline-models"></a>
+<h4 id="generate-otm-spline-models">5. Generate OTM spline models<a class="anchor" aria-label="anchor" href="#generate-otm-spline-models"></a>
 </h4>
-<p>The fifth step is the generation of cubic spline models from OTM
-data. This step is performed using <a href="https://ggcostoya.github.io/throne/reference/gen_otm_splines.html"><code>gen_otm_splines</code></a>
-function. In short, this function will fit a unique cubic spline model
-to each OTM for each day it was deployed in the field as a way to obtain
-a continuous characterization of its temperature fluctuation. In <a href="https://ggcostoya.github.io/throne/articles/rnp_otms_data_gen_otm_splines.html#how-the-rnp_otms_data-function-works">this
-vignette</a> we detail how this function works and we provide some
-guidelines on how to choose the appropriate “wiggliness” of the
-resulting model through the <a href="https://ggcostoya.github.io/throne/articles/rnp_otms_data_gen_otm_splines.html#choosing-the-appropriate-knot_p-value-"><code>knot_p</code>
-argument</a></p>
+<p>The fifth step is to fit cubic spline models to the OTM data with the
+<a href="../reference/gen_otm_splines.html"><code>gen_otm_splines</code></a>
+function. In short, this function fits a separate cubic spline model to
+each OTM for each day it was deployed, to obtain a continuous
+description of its temperature fluctuations. In <a href="rnp_otms_data_gen_otm_splines.html#generating-otm-cubic-spline-models">this
+vignette</a> we detail how the function works and give some guidelines
+on how to choose the “wiggliness” of the models through the <a href="rnp_otms_data_gen_otm_splines.html#choosing-the-appropriate-knot_p-value"><code>knot_p</code>
+argument</a>.</p>
 </div>
 <div class="section level4">
-<h4 id="correct-flight-data">
-<strong>6. Correct flight data</strong><a class="anchor" aria-label="anchor" href="#correct-flight-data"></a>
+<h4 id="correct-flight-data">6. Correct flight data<a class="anchor" aria-label="anchor" href="#correct-flight-data"></a>
 </h4>
-<p>The sixth step will be the correction of flights data using the newly
-created spline models using the <a href="https://ggcostoya.github.io/throne/reference/correct_flights_data.html"><code>correct_flights_data</code></a>
-function. The need for this correction stems from the fundamental
-difference in the physical properties of the temperature measurements
-collected using an IR thermal imaging camera mounted on a drone and
-those collected using OTMs. The goal of this correction step is to
-transform thermal maps obtained from the flights into operative
-temperature maps. The logic of this process and details on how the
-<code>correct_flights_data</code> function works are described
-extensively in <a href="https://ggcostoya.github.io/throne/articles/correct_flights_data.html#overview">this
-vignette</a></p>
+<p>The sixth step is to correct the flight data with the newly created
+spline models, using the <a href="../reference/correct_flights_data.html"><code>correct_flights_data</code></a>
+function. This correction is needed because the temperatures measured by
+an IR thermal imaging camera mounted on a drone are physically different
+from those measured by OTMs. Its goal is to transform the thermal maps
+obtained from the flights into operative temperature maps. The logic of
+this process, and how the <code>correct_flights_data</code> function
+works, are described extensively in <a href="correct_flights_data.html">this vignette</a>.</p>
 </div>
 <div class="section level4">
-<h4 id="match-flight-and-otm-data">
-<strong>7. Match flight and OTM data</strong><a class="anchor" aria-label="anchor" href="#match-flight-and-otm-data"></a>
+<h4 id="match-flight-and-otm-data">7. Match flight and OTM data<a class="anchor" aria-label="anchor" href="#match-flight-and-otm-data"></a>
 </h4>
-<p>The seventh step of the <code>throne</code> workflow is the matching
-of flights and OTM data. The goal of this step, which can be performed
-using the <a href="https://ggcostoya.github.io/throne/reference/match_data.html"><code>match_data</code></a>
-function, is to link the thermal dynamics of each of the tiles (i.e.,
-unique combination of x and and longitude values) of the study area to
-the thermal dynamics of an OTM. More details on how the matching process
-is performed can be found <a href="https://ggcostoya.github.io/throne/articles/predict_thermal_landscapes.html#the-match_data-function">here</a>.</p>
+<p>The seventh step is to match the flight and OTM data with the <a href="../reference/match_data.html"><code>match_data</code></a>
+function. The goal of this step is to link the thermal dynamics of each
+tile of the study area (i.e., each unique combination of <code>x</code>
+and <code>y</code> coordinates) to those of an OTM. More details on how
+the matching works can be found <a href="predict_thermal_landscapes.html#the-match_data-function">here</a>.</p>
 </div>
 <div class="section level4">
-<h4 id="predict-thermal-landscapes">
-<strong>8. Predict thermal landscapes</strong><a class="anchor" aria-label="anchor" href="#predict-thermal-landscapes"></a>
+<h4 id="predict-thermal-landscapes">8. Predict thermal landscapes<a class="anchor" aria-label="anchor" href="#predict-thermal-landscapes"></a>
 </h4>
-<p>The last step is the prediction of thermal landscapes which can be
-done using the <a href="https://ggcostoya.github.io/throne/reference/predict_thermal_landscapes.html"><code>predict_thermal_landscape</code></a>
-function. Combining the OTM spline models with the “matches” data sets,
-the <code>predict_thermal_landscape</code> function is able to produce a
-thermal landscape of the area of interest for any date and time of day
-for as long as the OTMs were deployed and recording in the field. We
-discuss the exact process to predict thermal landscapes <a href="https://ggcostoya.github.io/throne/articles/predicting_thermal_landscapes.html#predicting-thermal-landscapes">here</a>
-together with some insight on the high predictive accuracy of this
-method which we also discuss in the accompanying manuscript.</p>
-<p>To start, in the next we introduce the field part of the
-<code>throne</code> workflow focusing on how to collect thermal imagery
-using a drone.</p>
+<p>The last step is to predict thermal landscapes with the <a href="../reference/predict_thermal_landscape.html"><code>predict_thermal_landscape</code></a>
+function. By combining the OTM spline models with the tile–OTM matches,
+<code>predict_thermal_landscape</code> can predict the thermal landscape
+of the area of interest at any date and time while the OTMs were
+deployed and recording in the field. We discuss this process <a href="predict_thermal_landscapes.html#predicting-thermal-landscapes">here</a>,
+together with the high predictive accuracy of the method, which we also
+discuss in the accompanying manuscript.</p>
+<p>To start, the next vignette introduces the field part of the
+<code>throne</code> workflow, focusing on how to collect thermal imagery
+with a drone.</p>
 <nav aria-label="Page navigation"><ul class="pagination justify-content-end">
 <li class="page-item">
 <a class="page-link" href="collect_n_process_thermal_images.html">Next:
-Collect and process thermal imagery </a>
+Collect and process thermal imagery</a>
 </li>
 </ul></nav>
+</div>
 </div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -7,7 +7,13 @@ an operative temperature model (OTM).
 ## Usage
 
 ``` r
-match_data(flights_data, otm_splines, coverage_per, error_max, verbose = TRUE)
+match_data(
+  flights_data,
+  otm_splines,
+  coverage_per = 0.9,
+  error_max = 100,
+  verbose = TRUE
+)
 ```
 
 ## Arguments
@@ -30,17 +36,17 @@ match_data(flights_data, otm_splines, coverage_per, error_max, verbose = TRUE)
   matching. Coverage is calculated as the number of times temperature
   was measured in a given tile divided by the total number of flights.
   Values \>= 0.9 are recommended. The function warns if fewer than 50%
-  of tiles meet this coverage. If missing, it defaults to 0.9.
+  of tiles meet this coverage. Defaults to 0.9.
 
 - error_max:
 
   The maximum average absolute error between temperature measurements of
   a tile and an OTM that makes a match between a tile and OTM valid.
   Error is calculated as the average absolute value between the OTM
-  prediction and the temperature measurements of the tile. If missing,
-  it defaults to 100, a sufficiently large number so all tiles are
-  assigned regardless of error. The function warns if more than 10% of
-  tiles cannot be assigned.
+  prediction and the temperature measurements of the tile. Defaults to
+  100, a sufficiently large number so all tiles are assigned regardless
+  of error. The function warns if more than 10% of tiles cannot be
+  assigned.
 
 - verbose:
 
@@ -62,3 +68,38 @@ mean absolute difference between the tile's temperature in each flight
 and the OTM's mean predicted temperature during that flight. The tile is
 assigned the OTM with the lowest error. If several OTMs tie, the first
 in alphabetical order of `otm_id` is assigned.
+
+## Examples
+
+``` r
+otm_splines <- gen_otm_splines(otms_data, knot_p = 0.1, verbose = FALSE)
+flights_data_corr <- correct_flights_data(flights_data, otm_splines,
+                                          time_correction = TRUE,
+                                          time_correction_metric = "mean",
+                                          flight_specific_correction = FALSE)
+
+# match every tile to the OTM that best describes it
+matches <- match_data(flights_data_corr, otm_splines, coverage_per = 0.9)
+#> Coverage was >= 90% in 69.24% of tiles
+#> Matching tiles to OTMs...
+#> 0% of tiles could not be assigned to any OTM
+#> Done!
+head(matches)
+#>        x       y coverage    error otm_id
+#> 1 275257 4416488      0.9 1.167375  OTM11
+#> 2 275257 4416489      0.9 1.498939  OTM37
+#> 3 275257 4416490      0.9 3.235628  OTM02
+#> 4 275257 4416494      0.9 1.830365  OTM02
+#> 5 275257 4416495      0.9 2.325566  OTM02
+#> 6 275257 4416496      0.9 3.681446  OTM02
+
+# map the matching error
+if(requireNamespace("ggplot2", quietly = TRUE)){
+  ggplot2::ggplot(matches, ggplot2::aes(x = x, y = y, fill = error)) +
+    ggplot2::geom_raster() +
+    ggplot2::scale_fill_viridis_c(option = "magma") +
+    ggplot2::coord_equal() +
+    ggplot2::labs(fill = "Error (\u00b0C)")
+}
+
+```

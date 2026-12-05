@@ -50,3 +50,42 @@ combination of `x` and `y` UTM coordinates), with an associated surface
 temperature measurement (`surf_temp`) for a unique flight. It also
 provides columns with the `year`, day of the year `doy`, and the minute
 of the day when the flight started (`mod_start`) and ended (`mod_end`).
+
+## Examples
+
+``` r
+# write two of the example flights as orthomosaics (.tif) in UTM zone 11N
+path <- file.path(tempdir(), "flights")
+dir.create(path, showWarnings = FALSE)
+for(id in c("VAL2_01", "VAL2_11")){
+  mod <- c(VAL2_01 = 515, VAL2_11 = 741)[[id]]
+  flight <- flights_data[flights_data$mod_start == mod, c("x", "y", "surf_temp")]
+  flight_raster <- terra::rast(flight, type = "xyz", crs = "EPSG:32611")
+  terra::writeRaster(flight_raster, file.path(path, paste0(id, ".tif")),
+                     overwrite = TRUE)
+}
+
+# read them back at a resolution of 4 m^2 (2 m tiles)
+flights <- rnp_flights_data(path, flights_metadata, resolution = 4)
+#> Using square tiles of 2 m side length
+#> Reading and processing flights data...
+#> Flight data reading and processing complete!
+head(flights)
+#>        x       y surf_temp year doy mod_start mod_end
+#> 1 275328 4416550  25.30276 2023 236       515     519
+#> 2 275330 4416550  26.09783 2023 236       515     519
+#> 3 275332 4416550  25.60577 2023 236       515     519
+#> 4 275334 4416550  20.51649 2023 236       515     519
+#> 5 275336 4416550  17.54263 2023 236       515     519
+#> 6 275338 4416550  16.62783 2023 236       515     519
+
+# map the surface temperature of each flight
+if(requireNamespace("ggplot2", quietly = TRUE)){
+  ggplot2::ggplot(flights, ggplot2::aes(x = x, y = y, fill = surf_temp)) +
+    ggplot2::geom_raster() +
+    ggplot2::scale_fill_viridis_c(option = "magma") +
+    ggplot2::facet_wrap(~ mod_start) +
+    ggplot2::coord_equal()
+}
+
+```

@@ -10,11 +10,61 @@
   (e.g. `highlight = "match_data"`) highlighted and the rest faded. The
   vignettes now use it instead of static images.
 
+- New
+  [`plot_throne_logo()`](https://ggcostoya.github.io/throne/reference/plot_throne_logo.md)
+  draws the new package logo (a drone capturing a thermal image of a
+  Great Basin rocky outcrop at dawn) with `grid`, on screen or as a PNG
+  file. `data-raw/logo.R` regenerates `man/figures/throne_hex_logo.png`.
+
+- New
+  [`plot_dynamic_thermal_landscape()`](https://ggcostoya.github.io/throne/reference/plot_dynamic_thermal_landscape.md)
+  turns the output of
+  [`predict_thermal_landscape()`](https://ggcostoya.github.io/throne/reference/predict_thermal_landscape.md)
+  into a high-resolution animated GIF, one frame per moment, with a
+  colour scale shared by all frames. Requires the `gifski` package.
+
+- [`correct_flights_data()`](https://ggcostoya.github.io/throne/reference/correct_flights_data.md)
+  gains a `calibration` argument and now uses a direct calibration by
+  default (`"direct"`): operative temperature is modelled as a function
+  of surface temperature and predicted from it, which minimizes the
+  error of each corrected temperature but pulls extremes towards the
+  mean when the relationship is weak. Use `calibration = "inverse"` to
+  reproduce the published method (model surface from operative
+  temperature, then invert). The fitted model is now kept in the
+  `"correction_model"` attribute of the output.
+
+- Every pipeline function has a runnable example built from the example
+  data, ending with a figure.
+
+- [`rnp_otms_data()`](https://ggcostoya.github.io/throne/reference/rnp_otms_data.md)
+  now also reads day-first (DD/MM/YYYY) and year-first (YYYY/MM/DD)
+  dates, used only when month-first dates fail to parse.
+
 - The package website has a new look: Assistant and JetBrains Mono
   fonts, a palette and accents based on the magma gradient of thermal
   images, and distinct callout boxes for notes and tips.
 
 ### Bug fixes that change results
+
+- The example `matches` data set was regenerated with the current
+  pipeline (direct calibration, the tile id and grid fixes below) and a
+  script in `data-raw/matches.R`. It now has 6169 tiles instead of 4180,
+  and the mean matching error dropped from 4.3 °C to 1.8 °C.
+
+- Splines are no longer extrapolated outside the minutes an OTM
+  recorded. A minute counts as recorded when the OTM took a measurement
+  within one sampling interval of it.
+  [`predict_thermal_landscape()`](https://ggcostoya.github.io/throne/reference/predict_thermal_landscape.md)
+  previously trimmed only the start of the first day and the end of the
+  last day, using the latest start and earliest end across all OTMs:
+  gaps within a deployment were filled with extrapolated temperatures,
+  and OTMs that started earlier lost their first predictions.
+  [`match_data()`](https://ggcostoya.github.io/throne/reference/match_data.md),
+  [`eval_flights_correction()`](https://ggcostoya.github.io/throne/reference/eval_flights_correction.md)
+  and
+  [`correct_flights_data()`](https://ggcostoya.github.io/throne/reference/correct_flights_data.md)
+  now leave out OTMs that were not recording during a flight instead of
+  extrapolating their temperature.
 
 - [`match_data()`](https://ggcostoya.github.io/throne/reference/match_data.md)
   identified tiles by `(y - min(y) + 1) * (x - min(x) + 1)`, which is
@@ -85,6 +135,36 @@
   and the southern UTM projection for sites south of the equator.
 
 ### Other changes
+
+- [`gen_otm_splines()`](https://ggcostoya.github.io/throne/reference/gen_otm_splines.md)
+  no longer fails when an OTM recorded twice in the same minute and
+  `knot_p` is high (the number of knots is capped at one per distinct
+  minute), skips missing temperatures, and gives a clear error when
+  `knot_p` is missing. It is also faster on large deployments.
+
+- [`rnp_otms_data()`](https://ggcostoya.github.io/throne/reference/rnp_otms_data.md)
+  stops with the file name when a temperature is not a number (e.g. a
+  comma decimal separator), instead of failing later in
+  [`gen_otm_splines()`](https://ggcostoya.github.io/throne/reference/gen_otm_splines.md).
+
+- [`rnp_flights_data()`](https://ggcostoya.github.io/throne/reference/rnp_flights_data.md)
+  stops when an orthomosaic is in longitude/latitude, since tiles are
+  measured in metres and OTMs are projected to UTM.
+
+- [`eval_flights_correction()`](https://ggcostoya.github.io/throne/reference/eval_flights_correction.md)
+  and
+  [`correct_flights_data()`](https://ggcostoya.github.io/throne/reference/correct_flights_data.md)
+  drop OTMs more than one tile away from the flights, with a warning,
+  instead of pairing them with an edge tile.
+
+- [`correct_flights_data()`](https://ggcostoya.github.io/throne/reference/correct_flights_data.md)
+  warns about flights that could not be time corrected (no tiles with
+  recording OTMs); their `op_temp` was silently `NA`.
+
+- The defaults of
+  [`match_data()`](https://ggcostoya.github.io/throne/reference/match_data.md)
+  (`coverage_per = 0.9`, `error_max = 100`) are now in its signature, so
+  they are shown in its help page.
 
 - [`match_data()`](https://ggcostoya.github.io/throne/reference/match_data.md)
   is vectorised and runs in seconds instead of hours on large

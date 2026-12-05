@@ -1,82 +1,81 @@
-# Reading and processing OTM data and Generating OTM spline models
+# Reading and processing OTM data and generating OTM spline models
 
 ## Overview
 
-The goal of this vignette is to illustrate the process behind the
-`rnp_otms_data` (**r**ead a**n**d **p**rocess OTMs data) and
-`gen_otm_splines` (**gen**erate **OTM** **spline** model**s**) functions
-of the `throne` package. The first function allows the user to read one
-or multiple raw `.csv` (see [“Collecting OTM data
-vignette”](https://ggcostoya.github.io/throne/articles/collect_otm_data.html))
-with temperature measurements recorded by a temperature logger inside of
-an **operative temperature model** (**OTM**) to a data frame in `R`. The
-second function takes this processed OTM data and generates an OTM & day
-of year (`doy`) specific cubic spline model that describes the thermal
-dynamics of each unique OTM each day. These spline models will later be
-used to both [correct the flights
-data](https://ggcostoya.github.io/throne/articles/correct_flights_data.html)
-and to ultimately [predict thermal
-landscapes](https://ggcostoya.github.io/throne/articles/predict_thermal_landscapes.html).
-Below, we highlight the section of the package’s workflow that is
-covered in this vignette:
+The goal of this vignette is to illustrate how the `rnp_otms_data`
+(**r**ead a**n**d **p**rocess OTMs data) and `gen_otm_splines`
+(**gen**erate **OTM** **spline** model**s**) functions of `throne` work.
+The first function reads one or multiple raw `.csv` files (see the
+[Collect OTM data
+vignette](https://ggcostoya.github.io/throne/articles/collect_otm_data.md))
+with the temperatures recorded by the logger inside each **operative
+temperature model** (**OTM**) into a data frame in `R`. The second
+function takes these processed OTM data and fits a cubic spline model to
+each OTM and day of the year (`doy`), describing the thermal dynamics of
+each OTM on each day. These spline models will later be used both to
+[correct the flights
+data](https://ggcostoya.github.io/throne/articles/correct_flights_data.md)
+and, ultimately, to [predict thermal
+landscapes](https://ggcostoya.github.io/throne/articles/predict_thermal_landscapes.md).
+Below, we highlight the part of the workflow covered in this vignette:
 
 ![Flow chart of the throne workflow, highlighting the steps covered in
 this
 article](rnp_otms_data_gen_otm_splines_files/figure-html/show_part_of_workflow_image-1.png)
 
-Next, we will discuss each function in detail.
+The part of the `throne` workflow covered in this article: reading OTM
+temperature files and their metadata with
+[`rnp_otms_data()`](https://ggcostoya.github.io/throne/reference/rnp_otms_data.md),
+then fitting a spline to each OTM and day with
+[`gen_otm_splines()`](https://ggcostoya.github.io/throne/reference/gen_otm_splines.md).
+Highlighted boxes are the steps covered in this article; faded boxes are
+covered in other articles.
+
+Next, we discuss each function in detail.
 
 ## Reading and processing OTM data
 
-The `rnp_otms_data` function reads a database of `.csv` files,
-manipulates and ultimately combines them into a large `data.frame` in
-`R`. Below we detail the function’s inputs, processes and output
+The `rnp_otms_data` function reads a set of `.csv` files, processes them
+and combines them into a single `data.frame` in `R`. Below, we detail
+the function’s inputs, processes and output.
 
 ### Inputs
 
-The `rnp_otms_data` function takes the following inputs:
+`rnp_otms_data` takes the following inputs:
 
-1.  **`path`**, the directory where one or multiple `.csv` files are
-    stored. Each of these `.csv` files is assumed to have at least:
+1.  **`path`**: the folder where one or multiple `.csv` files are
+    stored. Each `.csv` file is assumed to have at least:
+    - **A column with the operative temperature measurements.** Since
+      different logger software structure their `.csv` files
+      differently, `throne` requires users to specify the column of the
+      OTM measurements in the `op_temp_col` argument. We used
+      [OneWireViewer](https://www.analog.com/en/resources/evaluation-hardware-and-software/1-wire-sdks/viewer.html),
+      which returns the operative temperature in the 3rd column.
+    - **A column with dates.** As with operative temperatures, users
+      must specify the `date_col` of their `.csv` files. OneWireViewer
+      returns the date in the first column, in `MM/DD/YY HH:MM:SS AM/PM`
+      format. By default, dates and times are extracted from this
+      column, but other software return dates and times in separate
+      columns. If that is the case, users can specify the `time_col`
+      argument.
 
-&nbsp;
-
-1.  A column for operative temperature measurements. Since different
-    temperature logger processing software structure the outputs
-    differently in the resulting `.csv` file, `throne` requires the user
-    to specify the column where the OTM measurements can be found in the
-    `op_temp_col` argument of the function. We used [OneWire
-    Viewer](https://www.analog.com/en/resources/evaluation-hardware-and-software/1-wire-sdks/viewer.html)
-    which returns the operative temperature in the `3`rd column.
-
-2.  A column for dates. As with the operative temperature values,
-    `throne` also requires the user to specify the `date_col` in their
-    `.csv` files. OneWireViewer returns the date in the first column in
-    `MM/DD/YY HH:MM:SS AM/PM` format. By default dates and times will be
-    extracted from this column but other software return date and time
-    in separate columns. If that is the case, the user can specify the
-    `time_col` as an argument of the function.
-
-Users of `throne` should become very familiar with the formatting of the
-`.csv` files containing OTM data. In some software options, the
-resulting `.csv` file will contain several rows of metadata that might
-lead to an incorrect reading of the file (see example below). While the
-`rnp_otms_data` will provide warnings we also recommend the users to
-specify how many rows should be skipped when reading each file file via
-the `rows_skip` argument. Specifying the `rows_skip` argument correctly
+Users of `throne` should become very familiar with the format of the
+`.csv` files containing their OTM data. Some software add several rows
+of metadata at the top of the `.csv` file, which can lead to the file
+being read incorrectly. While `rnp_otms_data` will warn about this, we
+also recommend specifying how many rows should be skipped when reading
+each file with the `rows_skip` argument. Setting `rows_skip` correctly
 is crucial for the rest of the package’s functions to work properly down
-the line. For more information, see the function’s documentation
-[here](https://ggcostoya.github.io/throne/reference/rnp_otms_data.html)
+the line. For more information, see the [function’s
+documentation](https://ggcostoya.github.io/throne/reference/rnp_otms_data.md).
 
-2.  An OTM **`metadata`** `data.frame` or `tibble` containing
-    information related to each specific OTM (identified by a unique
-    `otm_id`). The user can include any metadata for the OTM but we
-    require that an `otm_id` column is present and we strongly recommend
-    that the metadata also contains columns for the `latitude` and
-    `longitude` at which the OTM was deployed. In the example metadata
-    shipped with `throne` we also incorporate information on the
-    `microhabitat`, `orientation` and `elevation` at which the OTM was
-    deployed.
+2.  **`metadata`**: a `data.frame` or `tibble` with information on each
+    OTM (identified by a unique `otm_id`). Users can include any
+    metadata, but an `otm_id` column is required, and we strongly
+    recommend including the `latitude` and `longitude` at which each OTM
+    was deployed. The example metadata shipped with `throne` also
+    includes the `microhabitat`, `orientation` and `elevation` of each
+    OTM.
 
 ``` r
 
@@ -95,38 +94,35 @@ head(otms_metadata)
 
 ### Processes
 
-To transform the raw `.csv` data into a `data.frame` the `rnp_otm_data`
-function will go through the following general steps:
+To transform the raw `.csv` data into a `data.frame`, `rnp_otms_data`
+goes through the following general steps:
 
-1.  Read each `.csv` file while skipping as many rows as specified
-    within the `rows_skip` argument.
-2.  Select the columns for time and operative temperature as specified
-    by the `date_col` (and/or `time_col`) and `op_temp_col` arguments.
-3.  Re-project `latitude` and `longitude` coordinates to `x` and `y` UTM
-    coordinates to enable compatibility with the rest of the package’s
-    functionality using tools from the [`terra`
-    package](https://rspatial.org/pkg/)
-4.  Using tools from the `lubridate` package, extract the `year`, day of
-    the year (`doy)` and minute of the day (`mod`) at which each
-    operative temperature measurement (`op_temp`) was made.
+1.  **Read** each `.csv` file, skipping as many rows as specified in
+    `rows_skip`.
+2.  **Select** the time and operative temperature columns specified by
+    the `date_col` (and/or `time_col`) and `op_temp_col` arguments.
+3.  **Reproject** the `latitude` and `longitude` coordinates to `x` and
+    `y` UTM coordinates, for compatibility with the rest of the package,
+    using tools from the [`terra`](https://rspatial.org/pkg/) package.
+4.  **Extract** the `year`, day of the year (`doy`) and minute of the
+    day (`mod`) of each operative temperature measurement (`op_temp`),
+    using tools from the `lubridate` package.
 
-Working `doy` and `mod` allows the user to work with numeric colums.
-This simplifies the management of the data, as dates and times have
-unique data formats in the `R` environment that are often difficult to
-handle and may lead unintended errors. Nonetheless, these formats can be
-transformed back into more interpretable temporal scales for
-visualization purposes, [by using the `as.Date` function to transform
-`doy` (also known as Julian date) back into a YYYY-MM-DD
-format](https://stackoverflow.com/questions/24200014/convert-day-of-year-to-date)
-and dividing by 60 for `mod` to get hours.
+Working with `doy` and `mod` means working with numeric columns. This
+simplifies data management, as dates and times have their own formats in
+`R` that are often difficult to handle and may lead to unintended
+errors. Nonetheless, they can easily be transformed back into more
+interpretable scales for visualization: [use the `as.Date` function to
+transform `doy` (also known as Julian day) back into a YYYY-MM-DD
+date](https://stackoverflow.com/questions/24200014/convert-day-of-year-to-date),
+and divide `mod` by 60 to get hours.
 
-4.  Merge the processed data for each OTM with its corresponding
-    metadata and, if more than one file is specified, bind the outputs
-    together.
+5.  **Merge** the processed data of each OTM with its metadata and, if
+    more than one file is read, bind all of them together.
 
 ### Output
 
-The final output is a `data.frame` like this:
+The output is a `data.frame` like this one:
 
 ``` r
 
@@ -148,26 +144,24 @@ head(otms_data)
     ## 5   1311.73 275314.9 4416490
     ## 6   1311.73 275314.9 4416490
 
-Each row will corresponds to a unique operative temperature (`op_temp`)
-measurement by a given `otm_id` in a given `year`, `doy` and `mod`. Our
-example data set contains measurements of 33 OTMs over 4 days recording
-at a rate of 720 observations / day (30 observations / h, 0.5
-observations / min).
+Each row is an operative temperature (`op_temp`) measurement by a given
+`otm_id` in a given `year`, `doy` and `mod`. Our example data set
+contains the measurements of 33 OTMs over 4 days, recording 720 times
+per day (30 measurements per hour, or one every 2 minutes).
 
 ## Generating OTM cubic spline models
 
-The next step in the `throne` workflow will be to fit a **cubic
-smoothing spline model** to each OTM each `doy` during it’s deployment
-in the field. This model will capture the thermal dynamics of the OTM in
-a given `doy` enabling a temporally continuous prediction of operative
-temperature from discrete measurements. To achieve this, `throne`
-includes the `gen_otm_splines` function, which takes as input the output
-generated via `rnp_otms_data`. The function will then calculate OTM and
-`doy` specific splines and return a nested `tibble` with an OTM
-identifier column, associated metadata, together with a [nested
-column](https://tidyr.tidyverse.org/articles/nest.html) containing the
-model generated via the native `R` function `smooth.spline`. Below we
-show how to use the `gen_otm_splines` function:
+The next step of the `throne` workflow is to fit a **cubic smoothing
+spline model** to each OTM on each `doy` of its deployment in the field.
+Each model captures the thermal dynamics of an OTM on a given `doy`,
+turning its discrete measurements into a temporally continuous
+prediction of operative temperature. To do this, `throne` includes the
+`gen_otm_splines` function, which takes the output of `rnp_otms_data` as
+input. It fits a spline to each OTM and `doy` and returns a nested
+`tibble` with an OTM identifier column, the associated metadata and a
+[nested column](https://tidyr.tidyverse.org/articles/nest.html) with the
+model fitted by the base `R` function `smooth.spline`. Below, we show
+how to use `gen_otm_splines`:
 
 ``` r
 
@@ -195,68 +189,76 @@ otm_splines_ex
     ## 10 OTM03   2023   237     39.9     -120. 275291. 4416498. <smth.spl>
     ## # ℹ 122 more rows
 
-> **Why splines?**: Using a smoothing function as opposed to modelling
-> OTM thermal fluctuations using biophysical principles offers, in this
-> case, a more flexible approach. Smoothing minimizes noise from
-> short-term, stochastic shifts in operative temperature while capturing
-> fluctuations caused by conditions unique to each day (e.g., sustained
-> changes in cloud cover or wind) that may be ecologically relevant.
-> This approach eliminates the need to collect additional metadata
-> during OTM deployment (e.g., aspect or shade cover) and removes the
-> assumption that within-day thermal fluctuations follow a fixed
-> sinusoidal curve in order to inform the resulting models. Nonetheless,
-> as the level of smoothing may be important in certain systems and may
-> influence the ability of `throne` to match OTMs with orthomosaic
-> tiles, the `gen_otm_splines` function incorporates the parameter
-> `knot_p` which allows users to determine their desired level of
-> smoothness
+**Why splines?** In this case, using a smoothing function, rather than
+modelling OTM thermal fluctuations from biophysical principles, offers a
+more flexible approach. Smoothing minimizes the noise from short-term,
+stochastic shifts in operative temperature, while capturing the
+fluctuations caused by conditions unique to each day (e.g., sustained
+changes in cloud cover or wind) that may be ecologically relevant. This
+approach removes the need to collect additional metadata when deploying
+OTMs (e.g., aspect or shade cover), and the assumption that within-day
+thermal fluctuations follow a fixed sinusoidal curve. Nonetheless, as
+the level of smoothing may be important in some systems and may
+influence how well `throne` matches OTMs with orthomosaic tiles,
+`gen_otm_splines` includes the `knot_p` argument, which lets users set
+the level of smoothness they want.
 
 ## Choosing the appropriate `knot_p` value
 
-A critical point for the `gen_otm_splines` function to work correctly is
-determining the appropriate value for the `knot_p` argument. This
-argument determines the percentage of observations recorded by an OTM in
-a given day that are used to determine the number of knots of the
-smoothing spline model. The number of knots will ultimately determine
-the degrees of freedom of the model as $`df = degree + k`$ and
-$`degree = 3`$ for cubic splines (see
-[here](https://stats.stackexchange.com/questions/517375/splines-relationship-of-knots-degree-and-degrees-of-freedom#:~:text=In%20essence%2C%20splines%20are%20piecewise,degree%203%20and%20so%20on.)
-for further details). The number of degrees of freedom will then
-determine the “wiggliness” of the resulting model, i.e. the number of
-times the resulting curve will change direction. As an example, below we
-plot different spline models for the same data using different `knot_p`
-parameter values.
+A critical point for `gen_otm_splines` to work correctly is choosing an
+appropriate value for the `knot_p` argument. This argument sets the
+proportion of the observations recorded by an OTM on a given day that
+are used as knots of the smoothing spline model. The number of knots
+($`k`$) in turn determines the degrees of freedom of the model, as
+$`df = degree + k`$, with $`degree = 3`$ for cubic splines (see
+[here](https://stats.stackexchange.com/questions/517375/splines-relationship-of-knots-degree-and-degrees-of-freedom)
+for further details). The degrees of freedom then determine the
+“wiggliness” of the model, i.e., how many times the curve can change
+direction. Note that `smooth.spline` still chooses how smooth each
+spline is by generalized cross-validation, so `knot_p` sets how wiggly a
+spline *can* be rather than exactly how wiggly it is. The number of
+knots is also capped at one per distinct minute measured. As an example,
+below we plot the spline models fitted to the same data with different
+`knot_p` values.
 
-![](rnp_otms_data_gen_otm_splines_files/figure-html/plot_splines_with_different_knot_p_combinations-1.png)
+![Spline models fitted by gen_otm_splines() to the temperatures recorded
+by OTM01 on day 237 (dots), with four knot_p values (lines). Higher
+values give the spline more knots, so it follows short fluctuations more
+closely; lower values give smoother
+curves.](rnp_otms_data_gen_otm_splines_files/figure-html/plot_splines_with_different_knot_p_combinations-1.png)
 
-The first factor to consider is the **frequency at which the OTM itself
-is recording**. We can extrapolate how many knots/day (or knots/h) we
-would get based on the frequency of recordings and the `knot_p` value
-according to the formula:
+Spline models fitted by
+[`gen_otm_splines()`](https://ggcostoya.github.io/throne/reference/gen_otm_splines.md)
+to the temperatures recorded by OTM01 on day 237 (dots), with four
+`knot_p` values (lines). Higher values give the spline more knots, so it
+follows short fluctuations more closely; lower values give smoother
+curves.
+
+The first factor to consider is the **frequency at which the OTM records
+temperatures**. The number of knots per day (or per hour) follows from
+that frequency and the `knot_p` value:
 
 ``` math
- Knot/h = Recordings/h \cdot knot_p
+ Knots/h = Recordings/h \cdot knot_p
 ```
 
-For instance, the OTMs we use as an example in this package were
-programmed to record a temperature measurement every 2 minutes, leading
-to a total of 30 observations / hour. Assuming a `knot_p = 0.1` that
-would indicate that our model has 3 knots / h. We recommend setting
-`knot_p` to a higher value if the frequency of observations is low, but
-the decision ultimately comes to the user of the methodology. Feel free
-to reach out to the package maintainer for recommendations.
+For instance, the example OTMs in this package were programmed to record
+a temperature every 2 minutes, i.e., 30 recordings per hour. With
+`knot_p = 0.1`, the model would therefore have 3 knots per hour. We
+recommend a higher `knot_p` when recordings are infrequent, but the
+decision is ultimately up to the user. Feel free to reach out to the
+package maintainer for recommendations.
 
-The second issue that determines the value of `knot_p` is the study
-organism. Generally, OTMs will equilibrate to the environmental
-temperature much faster than the organism they represent with this
-difference in equilibration time being positively correlated to the mass
-of the organism due to thermal inertia. We recommend understanding the
-thermal properties of the organism of interest when choosing the
-appropriate `knot_p` value as we did in our pilot study.
+The second factor is the **study organism**. OTMs generally equilibrate
+with the environmental temperature much faster than the organism they
+represent, and this difference grows with the mass of the organism
+because of thermal inertia. We recommend understanding the thermal
+properties of the organism of interest when choosing `knot_p`, as we did
+in our pilot study.
 
-Having shown how to read and process both flights and OTM data the next
-step will be to correct the flights data to transform surface
-temperature to operative temperature temperature measurements.
+Having shown how to read and process both flight and OTM data, the next
+step is to correct the flights data, transforming surface temperatures
+into operative temperatures.
 
 - [Previous: Read and process flights
   data](https://ggcostoya.github.io/throne/articles/rnp_flights_data.md)

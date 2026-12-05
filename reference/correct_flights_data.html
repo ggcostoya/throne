@@ -25,7 +25,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-r-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">R Workflow</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-r-workflow"><li><a class="dropdown-item" href="../articles/rnp_flights_data.html">Reading and processing flight data</a></li>
-    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + Generating OTM splines</a></li>
+    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + generating OTM splines</a></li>
     <li><a class="dropdown-item" href="../articles/correct_flights_data.html">Correct flight data</a></li>
     <li><a class="dropdown-item" href="../articles/predict_thermal_landscapes.html">Match data and predict thermal landscapes</a></li>
   </ul></li>
@@ -56,7 +56,8 @@
 <span>  <span class="va">otm_splines</span>,</span>
 <span>  <span class="va">time_correction</span>,</span>
 <span>  <span class="va">time_correction_metric</span>,</span>
-<span>  <span class="va">flight_specific_correction</span></span>
+<span>  <span class="va">flight_specific_correction</span>,</span>
+<span>  calibration <span class="op">=</span> <span class="st">"direct"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -104,14 +105,71 @@ or each flight specifically. If set to <code>TRUE</code> the second correction
 step will also incorporate the effects of day of the year and minute of day
 into the linear model from which the correction will be performed.</p></dd>
 
+
+<dt id="arg-calibration">calibration<a class="anchor" aria-label="anchor" href="#arg-calibration"></a></dt>
+<dd><p>How the second correction step converts surface into
+operative temperatures. With <code>"direct"</code> (default), operative
+temperature is modelled as a function of surface temperature and predicted
+from it. With <code>"inverse"</code> (the method of Alujević et al. 2025),
+surface temperature is modelled as a function of operative temperature and
+the model is inverted. The direct calibration minimizes the error of each
+corrected temperature, but it pulls extreme temperatures towards the mean
+when the relationship is weak; the inverse calibration preserves the range
+of temperatures, but amplifies noise when the relationship is weak.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A processed <code>flights_data</code> <code>tibble</code> where IR-measured surface
    temperatures (<code>surf_temp</code>) has been corrected to operative
-   temperatures (<code>op_temp</code>).</p>
+   temperatures (<code>op_temp</code>). The linear model used for the correction
+   is kept in its <code>"correction_model"</code> attribute. If the time correction
+   is applied, flights without tiles where OTMs were recording cannot be
+   corrected and get <code>NA</code>, with a warning.</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">otm_splines</span> <span class="op">&lt;-</span> <span class="fu"><a href="gen_otm_splines.html">gen_otm_splines</a></span><span class="op">(</span><span class="va">otms_data</span>, knot_p <span class="op">=</span> <span class="fl">0.1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># correct the example flights by time (mean bias) and temperature</span></span></span>
+<span class="r-in"><span><span class="va">flights_data_corr</span> <span class="op">&lt;-</span> <span class="fu">correct_flights_data</span><span class="op">(</span><span class="va">flights_data</span>, <span class="va">otm_splines</span>,</span></span>
+<span class="r-in"><span>                                          time_correction <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>                                          time_correction_metric <span class="op">=</span> <span class="st">"mean"</span>,</span></span>
+<span class="r-in"><span>                                          flight_specific_correction <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">flights_data_corr</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        x       y year doy mod_start mod_end  op_temp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 275330 4416550 2023 236       515     519 30.64833</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 275331 4416550 2023 236       515     519 29.95080</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 275332 4416550 2023 236       515     519 28.71789</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 275333 4416550 2023 236       515     519 29.39103</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 275334 4416550 2023 236       515     519 25.05821</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 275335 4416550 2023 236       515     519 16.16238</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># model used for the correction</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">flights_data_corr</span>, <span class="st">"correction_model"</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.5754244</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># map one flight before and after the correction</span></span></span>
+<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">before</span> <span class="op">&lt;-</span> <span class="va">flights_data</span><span class="op">[</span><span class="va">flights_data</span><span class="op">$</span><span class="va">mod_start</span> <span class="op">==</span> <span class="fl">741</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span>  <span class="va">after</span> <span class="op">&lt;-</span> <span class="va">flights_data_corr</span><span class="op">[</span><span class="va">flights_data_corr</span><span class="op">$</span><span class="va">mod_start</span> <span class="op">==</span> <span class="fl">741</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span>  <span class="va">both</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">before</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span><span class="op">]</span>, temp <span class="op">=</span> <span class="va">before</span><span class="op">$</span><span class="va">surf_temp</span>,</span></span>
+<span class="r-in"><span>                           stage <span class="op">=</span> <span class="st">"Surface temperature"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">after</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span><span class="op">]</span>, temp <span class="op">=</span> <span class="va">after</span><span class="op">$</span><span class="va">op_temp</span>,</span></span>
+<span class="r-in"><span>                           stage <span class="op">=</span> <span class="st">"Operative temperature"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">both</span><span class="op">$</span><span class="va">stage</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">both</span><span class="op">$</span><span class="va">stage</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Surface temperature"</span>,</span></span>
+<span class="r-in"><span>                                              <span class="st">"Operative temperature"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">both</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, fill <span class="op">=</span> <span class="va">temp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_tile.html" class="external-link">geom_raster</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_c</a></span><span class="op">(</span>option <span class="op">=</span> <span class="st">"magma"</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="va">stage</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal</a></span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-plt img"><img src="correct_flights_data-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

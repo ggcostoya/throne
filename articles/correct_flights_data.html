@@ -43,7 +43,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-r-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">R Workflow</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-r-workflow">
 <li><a class="dropdown-item" href="../articles/rnp_flights_data.html">Reading and processing flight data</a></li>
-    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + Generating OTM splines</a></li>
+    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + generating OTM splines</a></li>
     <li><a class="dropdown-item" href="../articles/correct_flights_data.html">Correct flight data</a></li>
     <li><a class="dropdown-item" href="../articles/predict_thermal_landscapes.html">Match data and predict thermal landscapes</a></li>
   </ul>
@@ -78,57 +78,64 @@
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>The goal of this vignette is to illustrate how to correct temperature
-data obtained using thermal photogrammetry. By correcting, we are
-referring to the process of transforming the surface temperature
-measurements made via the IR cameras mounted on a drone into
-<strong>operative temperatures</strong> as measured using an
-<strong>operative temperature model</strong> (OTM). Below we highlight
-the section of the package’s workflow that is covered in this
+<p>The goal of this vignette is to illustrate how to correct the
+temperature data obtained through thermal photogrammetry. By correcting,
+we mean transforming the surface temperatures measured by the IR camera
+mounted on a drone into <strong>operative temperatures</strong>, as
+measured by an <strong>operative temperature model</strong> (OTM).
+Below, we highlight the part of the workflow covered in this
 vignette:</p>
-<p><img src="correct_flights_data_files/figure-html/show_workflow_part_image-1.png" class="r-plt" alt="Flow chart of the throne workflow, highlighting the steps covered in this article" width="100%" style="display: block; margin: auto;"></p>
-<p>The need for this correction stems from the fundamental difference
-between temperature estimates made using an IR camera and an OTM. This
-is because the IR camera measurement is influenced by a wide range of
-factors including the object’s emissivity, the conditions in which the
-image is taken (ambient temperature, amount of light etc. see <a href="https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.13563" class="external-link">Playà-Montmany
+<div class="figure" style="text-align: center">
+<img src="correct_flights_data_files/figure-html/show_workflow_part_image-1.png" class="r-plt" alt="Flow chart of the throne workflow, highlighting the steps covered in this article" width="100%"><p class="caption">
+The part of the <code>throne</code> workflow covered in this article:
+correcting flight data to operative temperatures with
+<code><a href="../reference/correct_flights_data.html">correct_flights_data()</a></code>, and evaluating the correction with
+<code><a href="../reference/eval_flights_correction.html">eval_flights_correction()</a></code>. Highlighted boxes are the
+inputs, arguments and outputs of these steps; faded boxes are covered in
+other articles.
+</p>
+</div>
+<p>This correction is needed because of the fundamental difference
+between the temperatures measured by an IR camera and by an OTM. The
+measurements of an IR camera are influenced by a wide range of factors,
+including the emissivity of the object and the conditions in which the
+image is taken (ambient temperature, amount of light, etc.; see <a href="https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.13563" class="external-link">Playà-Montmany
 &amp; Tattersall 2021</a> for further details).</p>
-<p>In contrast, OTMs are designed to match the internal body temperature
-of an organism as closely as possible. This is achieved by enclosing a
-temperature logger inside of a structure of a similar size, surface and
-overall thermal properties to the the organism of interest. This
-methodology has been used extensively in the field of thermal ecology
-and recent advances have minimized the costs of production and maximized
-the accuracy of OTMs (see <a href="https://www.sciencedirect.com/science/article/pii/S0306456523003030%5D" class="external-link">Alujević
+<p>In contrast, OTMs are designed to match the body temperature of an
+organism as closely as possible. This is achieved by enclosing a
+temperature logger inside a structure with a similar size, surface and
+overall thermal properties to the organism of interest. This method has
+been used extensively in thermal ecology, and recent advances have
+minimized the cost of building OTMs while maximizing their accuracy (see
+<a href="https://www.sciencedirect.com/science/article/pii/S0306456523003030" class="external-link">Alujević
 et al. 2024</a>).</p>
-<p>Due to the above, the IR camera of the drone and the OTM will
-ultimately record fundamentally different temperature values For the
-thermal measurements estimated using the drone to be representative of
-what the organism is experiencing, they must be corrected such that they
-instead describe operative temperatures.</p>
+<p>As a result, the IR camera of the drone and the OTMs record
+fundamentally different temperatures. For the temperatures measured by
+the drone to represent what the organism experiences, they must be
+corrected so that they describe operative temperatures instead.</p>
 </div>
 <div class="section level2">
 <h2 id="correcting-flights-data">Correcting flights data<a class="anchor" aria-label="anchor" href="#correcting-flights-data"></a>
 </h2>
-<p>To transform surface temperature measurements obtained using a
-drone-mounted IR camera into operative temperature measurements, the
-<code>throne</code> package includes the
-<code>correct_flights_data</code> function. This function will correct
-the IR temperature measurements obtained during a flight into operative
-temperature measurements. Next, we present the inputs, processes and
-outputs of the correct flights data function.</p>
+<p>To transform the surface temperatures measured by a drone-mounted IR
+camera into operative temperatures, <code>throne</code> includes the
+<code>correct_flights_data</code> function. Next, we present its inputs,
+processes and output.</p>
 <div class="section level3">
 <h3 id="inputs">Inputs<a class="anchor" aria-label="anchor" href="#inputs"></a>
 </h3>
-<p>To perform such correction, the function will take 2 inputs:</p>
+<p>The function takes 2 inputs:</p>
 <ol style="list-style-type: decimal">
-<li><p>A <code>flights_data</code> <code>data.frame</code> obtained
-through the <code>rnp_flights_data</code>.</p></li>
-<li><p>An <code>otm_splines</code> nested <code>tibble</code> obtained
-through the <code>gen_otm_splines</code> function.</p></li>
+<li>
+<strong><code>flights_data</code></strong>: a
+<code>data.frame</code> obtained with
+<code>rnp_flights_data</code>.</li>
+<li>
+<strong><code>otm_splines</code></strong>: a nested
+<code>tibble</code> obtained with <code>gen_otm_splines</code>.</li>
 </ol>
 <p>Both data sets contain positional information (<code>x</code> and
-<code>y</code> UTM coordinates), which will be crucial to perform the
+<code>y</code> UTM coordinates), which is crucial to perform the
 correction.</p>
 </div>
 <div class="section level3">
@@ -138,20 +145,18 @@ correction.</p>
 <h4 id="obtaining-correction-data-and-the-eval_flights_correction-function">Obtaining correction data and the
 <code>eval_flights_correction</code> function<a class="anchor" aria-label="anchor" href="#obtaining-correction-data-and-the-eval_flights_correction-function"></a>
 </h4>
-<p>The first step when correcting flight data is to filter it to contain
-only tiles (i.e., unique <code>x</code> and <code>y</code> coordinate
-combinations) where OTMs were actually deployed. Once these tiles are
-filtered, the function will use the day and OTM specific spline models
-to estimate the temperature of each OTM at the exact <code>year</code>,
-day of the year (<code>doy</code>) and minute of the day
-(<code>mod</code>) at which each of the flights took place. The result
-will be a <code>data.frame</code> where each unique <code>x</code> &amp;
-<code>y</code> combination in each unique <code>year</code>,
-<code>doy</code> and <code>mod</code> has a surface temperature
-measurement (<code>surf_temp</code>, from the drone) associated with an
-operative temperature measurement (<code>op_temp</code>, from the OTM).
-The <code>throne</code> package also contains a function to obtain this
-data called <code>eval_flights_correction</code>.</p>
+<p>The first step to correct flight data is to keep only the tiles
+(i.e., unique combinations of <code>x</code> and <code>y</code>
+coordinates) where OTMs were deployed. The function then uses the spline
+model of each OTM and day to estimate the temperature of each OTM at the
+exact <code>year</code>, day of the year (<code>doy</code>) and minute
+of the day (<code>mod</code>) of each flight. The result is a
+<code>data.frame</code> in which each <code>x</code> and <code>y</code>
+combination, in each <code>year</code>, <code>doy</code> and
+<code>mod</code>, has a surface temperature measured by the drone
+(<code>surf_temp</code>) paired with an operative temperature from the
+OTM (<code>op_temp</code>). <code>throne</code> also includes a function
+to obtain these data, <code>eval_flights_correction</code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># calculate OTM splines</span></span>
 <span><span class="va">otms_splines</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gen_otm_splines.html">gen_otm_splines</a></span><span class="op">(</span>otm_data <span class="op">=</span> <span class="va">otms_data</span>, knot_p <span class="op">=</span> <span class="fl">0.02</span><span class="op">)</span></span></code></pre></div>
@@ -170,22 +175,28 @@ data called <code>eval_flights_correction</code>.</p>
 <span><span class="co">## 6 275288 4416486 2023 236       515     519  25.09869 21.50428</span></span></code></pre>
 <div class="callout callout-note">
 <p>The <code>data.frame</code> above contains the <code>mod_start</code>
-and <code>mod_end</code> columns. These are the <code>mod</code> when
-the flight started and when the flight ended. In the example data, all
-flights were relatively fast (~ 4 minutes) but to cover larger areas
-flights are going to be longer. In that case, the predicted operative
-temperature (<code>op_temp</code>) for that OTM on that tile is the
-average temperature for the duration of the flight.</p>
+and <code>mod_end</code> columns, the <code>mod</code> at which each
+flight started and ended. In the example data, all flights were fairly
+quick (~4 minutes), but flights covering larger areas will take longer.
+In that case, the predicted operative temperature (<code>op_temp</code>)
+of each OTM tile is its average temperature over the duration of the
+flight.</p>
 </div>
-<p>Using this data we can visualize the need for a correction:</p>
-<p><img src="correct_flights_data_files/figure-html/plot_output_of_eval_flights_correction%20-1.png" class="r-plt" alt="" width="864" style="display: block; margin: auto;"></p>
-<p>As shown above, there is a consistent bias between measurements, with
-IR temperatures being generally cooler than operative temperatures when
-both have high values and the opposite holding true when both have low
-values. Note that the line of best linear fit is substantially different
-from the dashed line that indicates the ideal 1:1 relationship. This can
-be appreciated when running a simple linear regression between
-<code>surf_temp</code> and <code>op_temp</code>.</p>
+<p>With these data, we can visualize the need for a correction:</p>
+<div class="figure" style="text-align: center">
+<img src="correct_flights_data_files/figure-html/plot_output_of_eval_flights_correction%20-1.png" class="r-plt" alt="Surface temperature measured by the drone's IR camera against the operative temperature of the OTM in the same tile at the time of each flight, coloured by the minute of the day of the flight. The dashed line is the ideal 1:1 relationship and the solid line the linear fit: IR temperatures are cooler than operative temperatures when both are high, and warmer when both are low." width="936"><p class="caption">
+Surface temperature measured by the drone’s IR camera against the
+operative temperature of the OTM in the same tile at the time of each
+flight, coloured by the minute of the day of the flight. The dashed line
+is the ideal 1:1 relationship and the solid line the linear fit: IR
+temperatures are cooler than operative temperatures when both are high,
+and warmer when both are low.
+</p>
+</div>
+<p>The bias between the two measurements, and how far the line of best
+fit is from the ideal 1:1 relationship, can be quantified with a simple
+linear regression between <code>surf_temp</code> and
+<code>op_temp</code>:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># define correction data</span></span>
 <span><span class="va">correction_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/eval_flights_correction.html">eval_flights_correction</a></span><span class="op">(</span><span class="va">flights_data</span>, <span class="va">otms_splines</span><span class="op">)</span></span>
@@ -201,44 +212,60 @@ be appreciated when running a simple linear regression between
 <pre><code><span><span class="co">## [1] 0.4517634</span></span></code></pre>
 <p>The <code>(Intercept)</code> and the slope (i.e., the
 <code>Estimate</code> of <code>op_temp</code> above) are
-<code>12.15</code> and <code>0.6</code> when, ideally, they should be at
-<code>0</code> and <code>1</code> respectively. Further the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>of
-this relationship is <code>0.45</code>. For a good match between these
-two measurements we would also want the
+<code>12.15</code> and <code>0.6</code>, when ideally they should be
+<code>0</code> and <code>1</code>. Furthermore, the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
-to be closer to <code>1</code>. To solve this
-<code>correct_flights_data</code> implements a two-step correction
-approach allowing users to correct the data as they see most appropriate
-for their system.</p>
+of this relationship is <code>0.45</code>, and for a good match between
+the two measurements we would want it closer to <code>1</code>. To solve
+this, <code>correct_flights_data</code> implements a two-step
+correction, which users can adapt to what is most appropriate for their
+system.</p>
 <div class="callout callout-note">
-<p>Note that by implementing a linear model on the correction dataset
-obtained with <code>eval_flights_data</code> users can also assess the
-uncertainty around parameter estimates.</p>
+<p>Fitting a linear model to the correction data obtained with
+<code>eval_flights_correction</code> also lets users assess the
+uncertainty around the parameter estimates.</p>
 </div>
 </div>
 <div class="section level4">
 <h4 id="time-correction">Time correction<a class="anchor" aria-label="anchor" href="#time-correction"></a>
 </h4>
-<p>The first step will be to perform a time-specific correction. Because
-flights took place at different days and different <code>mod</code> both
-the environmental temperature and the light conditions where variable.
-This leads to consistent biases between between measurements (i.e.,
-<code>op_temp</code> - <code>surf_temp</code>) by time of the day (i.e.,
-<code>mod</code>):</p>
-<p><img src="correct_flights_data_files/figure-html/plot_bias_by_time_of_day-1.png" class="r-plt" alt="" width="864" style="display: block; margin: auto;"></p>
-<p>Flights closer to the middle of the day (i.e., 11:00 - 13:00 or
-<code>mod</code> 660 - 800) when light conditions are optimal tend to be
-less biased, whereas flights earlier in the morning or the afternoon are
-more affected. Based on this, the first correction will 1)
-<strong>calculate the average bias for each flight</strong> and 2)
-<strong>add that bias to all <code>surf_temp</code> measurements of that
-flight</strong>. Once this is implemented the time-specific bias is
-removed:</p>
-<p><img src="correct_flights_data_files/figure-html/apply_time_correction_factors_and_plot_bias_by_mod_after_correction-1.png" class="r-plt" alt="" width="864" style="display: block; margin: auto;"></p>
-<p>Once this correction is implemented the relationship between
-<code>surf_temp</code> and <code>op_temp</code> looks like:</p>
-<p><img src="correct_flights_data_files/figure-html/plot_surf_temp_to_op_temp_after_applying_time_correction-1.png" class="r-plt" alt="" width="864" style="display: block; margin: auto;"></p>
+<p>The first step is a time-specific correction. Because flights took
+place on different days and at different times (<code>mod</code>), both
+the environmental temperature and the light conditions varied between
+them. This leads to consistent biases between measurements (i.e.,
+<code>op_temp</code> − <code>surf_temp</code>) depending on the time of
+day (<code>mod</code>):</p>
+<div class="figure" style="text-align: center">
+<img src="correct_flights_data_files/figure-html/plot_bias_by_time_of_day-1.png" class="r-plt" alt="Bias between operative and surface temperature (op_temp − surf_temp) of every OTM tile in each flight, by the time of the flight; large dots are the mean of each flight and the dashed line marks no bias. Flights around midday (11:00–13:00, mod 660–800), when light conditions are best, are less biased than morning and afternoon flights." width="864"><p class="caption">
+Bias between operative and surface temperature (<code>op_temp</code> −
+<code>surf_temp</code>) of every OTM tile in each flight, by the time of
+the flight; large dots are the mean of each flight and the dashed line
+marks no bias. Flights around midday (11:00–13:00, <code>mod</code>
+660–800), when light conditions are best, are less biased than morning
+and afternoon flights.
+</p>
+</div>
+<p>Based on this, the first correction 1) <strong>calculates the average
+bias of each flight</strong> and 2) <strong>adds that bias to all
+<code>surf_temp</code> measurements of that flight</strong>. Once this
+is done, the time-specific bias is removed:</p>
+<div class="figure" style="text-align: center">
+<img src="correct_flights_data_files/figure-html/apply_time_correction_factors_and_plot_bias_by_mod_after_correction-1.png" class="r-plt" alt="The same bias after the time correction: adding the mean bias of each flight to all of its surface temperatures removes the differences between flights." width="864"><p class="caption">
+The same bias after the time correction: adding the mean bias of each
+flight to all of its surface temperatures removes the differences
+between flights.
+</p>
+</div>
+<p>After this correction, the relationship between
+<code>surf_temp</code> and <code>op_temp</code> looks like this:</p>
+<div class="figure" style="text-align: center">
+<img src="correct_flights_data_files/figure-html/plot_surf_temp_to_op_temp_after_applying_time_correction-1.png" class="r-plt" alt="Surface temperature after the time correction against operative temperature, coloured by the minute of the day of the flight. The dashed line is the 1:1 relationship and the solid line the linear fit; the scatter around the fit is smaller than before the correction (Figure 2)." width="936"><p class="caption">
+Surface temperature after the time correction against operative
+temperature, coloured by the minute of the day of the flight. The dashed
+line is the 1:1 relationship and the solid line the linear fit; the
+scatter around the fit is smaller than before the correction (Figure 2).
+</p>
+</div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># run linear model between time corrected ir temp and operative temp.</span></span>
 <span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">surf_temp_corr</span> <span class="op">~</span> <span class="va">op_temp</span>, data <span class="op">=</span> <span class="va">correction_data</span><span class="op">)</span></span>
@@ -249,35 +276,33 @@ removed:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 0.5592448</span></span></code></pre>
-<p>Although the model’s <code>Intercept</code> and slope have worsened
-(from <code>12.15</code> to <code>16</code> and from <code>0.6</code> to
-<code>0.58</code>) the
+<p>Although the model’s intercept and slope have worsened (from
+<code>12.15</code> to <code>16</code> and from <code>0.6</code> to
+<code>0.58</code>), its
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
-of the model has improved (from <code>0.45</code> to <code>0.56</code>)
-as can be appreciated by the reduced amount of error around the line of
-best fit.</p>
-<p>While we believe this first correction step is beneficial. We leave
-it up to the users to specify:</p>
+has improved (from <code>0.45</code> to <code>0.56</code>), as the
+smaller scatter around the line of best fit shows.</p>
+<p>While we believe this first correction step is beneficial, we leave
+it to users to choose:</p>
 <ol style="list-style-type: decimal">
-<li><p><strong>If they want the function to perform it at all</strong>
-by setting the parameter <code>time_correction</code> of the function to
-either <code>TRUE</code> (for it to be performed) or
-<code>FALSE</code>.</p></li>
-<li><p><strong>What metric do they want to use</strong> to summarize the
-bias of each flight by setting the parameter
-<code>time_correction_metric</code> to either <code>"mean"</code>,
-<code>"median"</code> or <code>"mode"</code>. For most cases,
-<code>"mean</code>” would be ideal but <code>"median</code>” or
-<code>"mode</code>” could be more appropriate if the data is heavily
-skewed after inspection.</p></li>
+<li>
+<strong>Whether to perform it at all</strong>, by setting the
+<code>time_correction</code> argument to <code>TRUE</code> (to perform
+it) or <code>FALSE</code>.</li>
+<li>
+<strong>Which metric to use</strong> to summarize the bias of each
+flight, by setting the <code>time_correction_metric</code> argument to
+<code>"mean"</code>, <code>"median"</code> or <code>"mode"</code>. In
+most cases, <code>"mean"</code> is ideal, but <code>"median"</code> or
+<code>"mode"</code> may be more appropriate if, after inspection, the
+data are heavily skewed.</li>
 </ol>
-<p>To further aid in the inspection of the data and inform users on the
-best approach to follow, the <code>eval_flights_correction</code> data
-also includes the parameter <code>summary</code>, which if set to
-<code>TRUE</code>, provides a set of summary statistics of the bias
-between IR and operative temperatures for each flight consider. Below is
-an example on how to run <code>eval_flights_correction</code> for
-diagnostic purposes:</p>
+<p>To help inspect the data and choose the best approach,
+<code>eval_flights_correction</code> also has a <code>summary</code>
+argument which, when set to <code>TRUE</code>, returns a set of summary
+statistics of the bias between IR and operative temperatures for each
+flight. Below is an example of how to run
+<code>eval_flights_correction</code> for diagnostic purposes:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">correction_data_summary</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/eval_flights_correction.html">eval_flights_correction</a></span><span class="op">(</span><span class="va">flights_data</span>, <span class="va">otms_splines</span>, summary <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## Summary statistics of bias between op_temp and surf_temp provided</span></span></code></pre>
@@ -298,80 +323,81 @@ diagnostic purposes:</p>
 <span><span class="co">## <span style="color: #BCBCBC;">10</span>  <span style="text-decoration: underline;">2</span>023   238      <span style="text-decoration: underline;">1</span>051    <span style="text-decoration: underline;">1</span>055     5.99        5.89      6.62     3.93</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 5 more variables: skewness_bias &lt;dbl&gt;, max_bias &lt;dbl&gt;, min_bias &lt;dbl&gt;,</span></span></span>
 <span><span class="co">## <span style="color: #949494;">#   max_abs_bias &lt;dbl&gt;, min_abs_bias &lt;dbl&gt;</span></span></span></code></pre>
-<p>Users can also use this summary statistics to visualize the bias
-within their flights. For instance, below is the mean, median, and mode
-of the bias for each of the flights in the example data set together
-with the maximum and minimum bias observed:</p>
-<p><img src="correct_flights_data_files/figure-html/plot_bias_by_mod_depending_on_metric-1.png" class="r-plt" alt="" width="864" style="display: block; margin: auto;"></p>
+<p>These summary statistics can also be used to visualize the bias of
+each flight:</p>
+<div class="figure" style="text-align: center">
+<img src="correct_flights_data_files/figure-html/plot_bias_by_mod_depending_on_metric-1.png" class="r-plt" alt="Mean, median and mode of the bias (op_temp − surf_temp) of each example flight, by the time of the flight, from eval_flights_correction(summary = TRUE). The shaded band spans the minimum to the maximum bias, and the dashed line marks no bias." width="936"><p class="caption">
+Mean, median and mode of the bias (<code>op_temp</code> −
+<code>surf_temp</code>) of each example flight, by the time of the
+flight, from <code>eval_flights_correction(summary = TRUE)</code>. The
+shaded band spans the minimum to the maximum bias, and the dashed line
+marks no bias.
+</p>
+</div>
 </div>
 <div class="section level4">
-<h4 id="flight-specific-correction">Flight-specific correction<a class="anchor" aria-label="anchor" href="#flight-specific-correction"></a>
+<h4 id="temperature-correction">Temperature correction<a class="anchor" aria-label="anchor" href="#temperature-correction"></a>
 </h4>
-<p>Next, the <code>correct_flights_data</code> function will apply a
-second correction (provided that the user chooses to perform the first
-correction by setting <code>time_correction = TRUE</code>). To achieve
-this the function will correct based on the temperature value itself.
-The function will use the estimates of the linear regression between
-surface and operative temperatures of tiles where OTMs where present and
-applying them to all surface temperatures measured within a flight. In
-essence, the function runs a linear regression such that:</p>
+<p>Next, <code>correct_flights_data</code> applies a second correction,
+based on the temperature value itself (whether or not the time
+correction was applied, as set by <code>time_correction</code>). To do
+this, the function fits a linear regression between the surface and
+operative temperatures of the tiles with OTMs, and applies its estimates
+to all surface temperatures measured in each flight. In essence, the
+function fits the linear regression:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>R</mi><mi>T</mi><mo>∼</mo><mi>α</mi><mo>+</mo><mi>β</mi><mi>O</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">IRT\sim\alpha + \beta OT</annotation></semantics></math>
-Where
+where
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>R</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">IRT</annotation></semantics></math>
-is the surface temperature (measured via an <strong>IR</strong> camera,
-thus the abbreviation),
+is the surface temperature (measured by an <strong>IR</strong> camera,
+hence the abbreviation),
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">OT</annotation></semantics></math>
 is the operative temperature,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
-is the intercept of the relationship and
+is the intercept and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
-is the slope of the relationship. We can use the estimates for
+is the slope of the relationship. The estimates of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>
-to correct
+can then be used to transform
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>R</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">IRT</annotation></semantics></math>
 into
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">OT</annotation></semantics></math>
-as:</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">OT</annotation></semantics></math>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>T</mi><mo>=</mo><mfrac><mrow><mi>I</mi><mi>R</mi><mi>T</mi><mo>−</mo><mi>α</mi></mrow><mi>β</mi></mfrac></mrow><annotation encoding="application/x-tex">OT = \frac{IRT - \alpha}{\beta}</annotation></semantics></math>
-Alternatively, <code>correct_flights_data</code> also offers the option
-of performing a flight specific correction. This is achieved by setting
-the <code>flight_specific_correction</code> parameter to
-<code>TRUE</code>. In this case it models
+Alternatively, <code>correct_flights_data</code> can perform a
+flight-specific correction, by setting the
+<code>flight_specific_correction</code> argument to <code>TRUE</code>.
+In this case, it models
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>R</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">IRT</annotation></semantics></math>
 not only as a function of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">OT</annotation></semantics></math>
-but also as a function of day of the year
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>O</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">DOY</annotation></semantics></math>)
-and minute of the day
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>O</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">MOD</annotation></semantics></math>)
-such that:</p>
-<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>R</mi><mi>T</mi><mo>∼</mo><mi>α</mi><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><mi>O</mi><mi>T</mi><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><mi>D</mi><mi>O</mi><mi>Y</mi><mo>+</mo><msub><mi>β</mi><mn>3</mn></msub><mi>M</mi><mi>O</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">IRT\sim\alpha + \beta_1 OT + \beta_2 DOY + \beta_3 MOD</annotation></semantics></math></p>
-<p>Where
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\beta_1</annotation></semantics></math>
-is the effect of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">OT</annotation></semantics></math>,
+but also of the day of the year
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>O</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">DOY</annotation></semantics></math>)
+and the minute of the day
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>O</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">MOD</annotation></semantics></math>):</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>R</mi><mi>T</mi><mo>∼</mo><mi>α</mi><mo>+</mo><msub><mi>β</mi><mn>1</mn></msub><mi>O</mi><mi>T</mi><mo>+</mo><msub><mi>β</mi><mn>2</mn></msub><mi>D</mi><mi>O</mi><mi>Y</mi><mo>+</mo><msub><mi>β</mi><mn>3</mn></msub><mi>M</mi><mi>O</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">IRT\sim\alpha + \beta_1 OT + \beta_2 DOY + \beta_3 MOD</annotation></semantics></math></p>
+<p>where
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\beta_1</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\beta_2</annotation></semantics></math>
-is the effect of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>O</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">DOY</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\beta_3</annotation></semantics></math>
-is the effect of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>O</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">MOD</annotation></semantics></math>
-is the minute of the day. We can use the estimates for
+are the effects of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">OT</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>O</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">DOY</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mi>O</mi><mi>D</mi></mrow><annotation encoding="application/x-tex">MOD</annotation></semantics></math>,
+respectively. The estimates of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\beta_1</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\beta_2</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>β</mi><mn>3</mn></msub><annotation encoding="application/x-tex">\beta_3</annotation></semantics></math>
-to correct
+can then be used to transform
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>I</mi><mi>R</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">IRT</annotation></semantics></math>
 into
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">OT</annotation></semantics></math>
-as:</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">OT</annotation></semantics></math>:</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>T</mi><mo>=</mo><mfrac><mrow><mi>I</mi><mi>R</mi><mi>T</mi><mo>−</mo><mi>α</mi><mo>−</mo><msub><mi>β</mi><mn>2</mn></msub><mi>D</mi><mi>O</mi><mi>Y</mi><mo>−</mo><msub><mi>β</mi><mn>3</mn></msub><mi>M</mi><mi>O</mi><mi>D</mi></mrow><msub><mi>β</mi><mn>1</mn></msub></mfrac></mrow><annotation encoding="application/x-tex">OT = \frac{IRT - \alpha - \beta_2 DOY - \beta_3 MOD}{\beta_1} </annotation></semantics></math>
-Below we run multiple linear models to show how each of the corrections
+Below, we fit several linear models to show how each correction
 influences the relationship between surface and operative
 temperatures:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
@@ -420,9 +446,9 @@ performed earlier:</p>
 <div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod4</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 0.5830597</span></span></code></pre>
-<p>As seen above, the
+<p>As shown above, the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
-value of the models increases when both time and flight specific
+of the models increases when both the time and the flight-specific
 corrections are applied. We can also visualize this:</p>
 <div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># re-run correction</span></span>
@@ -443,7 +469,7 @@ corrections are applied. We can also visualize this:</p>
 <span><span class="co"># apply corrections</span></span>
 <span><span class="va">correction_data</span> <span class="op">&lt;-</span> <span class="va">correction_data</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>ir_temp_corr_00 <span class="op">=</span> <span class="op">(</span><span class="va">surf_temp</span> <span class="op">-</span> <span class="va">mod1</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">/</span><span class="va">mod1</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
-<span>         ir_temp_corr_01 <span class="op">=</span> <span class="op">(</span><span class="va">surf_temp</span> <span class="op">-</span> <span class="va">mod2</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">mod2</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">*</span><span class="va">doy</span> <span class="op">-</span> <span class="va">mod2</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span><span class="op">*</span><span class="va">mod_start</span><span class="op">)</span> <span class="op">/</span> <span class="va">mod1</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>         ir_temp_corr_01 <span class="op">=</span> <span class="op">(</span><span class="va">surf_temp</span> <span class="op">-</span> <span class="va">mod2</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">mod2</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">*</span><span class="va">doy</span> <span class="op">-</span> <span class="va">mod2</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span><span class="op">*</span><span class="va">mod_start</span><span class="op">)</span> <span class="op">/</span> <span class="va">mod2</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
 <span>         ir_temp_corr_10 <span class="op">=</span> <span class="op">(</span><span class="va">surf_temp_corr_time</span> <span class="op">-</span> <span class="va">mod3</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span><span class="op">/</span><span class="va">mod3</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
 <span>         ir_temp_corr_11 <span class="op">=</span> <span class="op">(</span><span class="va">surf_temp_corr_time</span> <span class="op">-</span> <span class="va">mod4</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="va">mod4</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">*</span><span class="va">doy</span> <span class="op">-</span> <span class="va">mod4</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span><span class="op">*</span><span class="va">mod_start</span><span class="op">)</span> <span class="op">/</span> <span class="va">mod4</span><span class="op">$</span><span class="va">coefficients</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">pivot_longer</span><span class="op">(</span>cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">surf_temp</span>, <span class="va">surf_temp_corr_time</span>, <span class="va">ir_temp_corr_00</span>, <span class="va">ir_temp_corr_01</span>, <span class="va">ir_temp_corr_10</span>, <span class="va">ir_temp_corr_11</span><span class="op">)</span>, </span>
@@ -461,39 +487,55 @@ corrections are applied. We can also visualize this:</p>
 <span>  <span class="fu">geom_point</span><span class="op">(</span>size <span class="op">=</span> <span class="fl">2</span>, alpha <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_abline</span><span class="op">(</span>intercept <span class="op">=</span> <span class="fl">0</span>, slope <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"black"</span>, linewidth <span class="op">=</span> <span class="fl">1.25</span>, linetype <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_smooth</span><span class="op">(</span>method <span class="op">=</span> <span class="st">"lm"</span>, col <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">scale_color_gradient2</span><span class="op">(</span>low <span class="op">=</span> <span class="st">"black"</span>, mid <span class="op">=</span> <span class="st">"orange"</span>, high <span class="op">=</span> <span class="st">"darkblue"</span>,midpoint <span class="op">=</span> <span class="fl">12</span><span class="op">*</span><span class="fl">60</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">"Operative Temperature (°C)"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">ylab</span><span class="op">(</span><span class="st">"Surface Temperature (°C)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">"Operative temperature (°C)"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ylab</span><span class="op">(</span><span class="st">"Surface temperature (°C)"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span><span class="va">correction</span>, scales <span class="op">=</span> <span class="st">"free"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">labs</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"MOD"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="correct_flights_data_files/figure-html/plot_correction_comparisons-1.png" class="r-plt" alt="" width="1152" style="display: block; margin: auto;"></p>
-<p>Where Temp. is short for temperature and “FS” is short for
-“Flight-specific”. Additionally, a temperature correction refers to the
-second correction (i.e., based on the temperature value itself)</p>
-<p>As seen above, applying a temperature and time correction together is
-the approach that both makes the intercept of the relationship be at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
-and the slope
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>,
-while maximizing
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>.
-Performing a flight-specific correction can further improve this
-relationship but not substantially. With this information in hand, we
-leave it out to the user to decide which correction to apply.</p>
+<span>  <span class="fu">labs</span><span class="op">(</span>colour <span class="op">=</span> <span class="st">"Minute of\nthe day (mod)"</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img src="correct_flights_data_files/figure-html/plot_correction_comparisons-1.png" class="r-plt" alt="Surface against operative temperature after each combination of corrections (panels). Temp. is the temperature correction, based on the temperature value itself, and FS its flight-specific version. The dashed line is the 1:1 relationship and the solid line the linear fit. Applying the time and temperature corrections together puts the intercept at 0 and the slope at 1 while maximizing R²; the flight-specific version improves the fit only slightly." width="1296"><p class="caption">
+Surface against operative temperature after each combination of
+corrections (panels). <i>Temp.</i> is the temperature correction, based
+on the temperature value itself, and <i>FS</i> its flight-specific
+version. The dashed line is the 1:1 relationship and the solid line the
+linear fit. Applying the time and temperature corrections together puts
+the intercept at 0 and the slope at 1 while maximizing R²; the
+flight-specific version improves the fit only slightly.
+</p>
+</div>
+<p>With this information in hand, we leave it to users to decide which
+correction to apply.</p>
+<div class="callout callout-tip">
+<p>The corrections above follow the method of the accompanying
+manuscript: surface temperature is modelled as a function of operative
+temperature, and the model is then inverted
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mi>T</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mi>I</mi><mi>R</mi><mi>T</mi><mo>−</mo><mi>α</mi><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mi>β</mi></mrow><annotation encoding="application/x-tex">OT = (IRT - \alpha) / \beta</annotation></semantics></math>).
+By default, however, <code>correct_flights_data</code> uses a direct
+calibration (<code>calibration = "direct"</code>), which models
+operative temperature as a function of surface temperature and predicts
+it from it. The direct calibration minimizes the error of each corrected
+temperature, but it pulls extreme temperatures towards the mean when the
+relationship between the two is weak; the inverse calibration
+(<code>calibration = "inverse"</code>, the method of the manuscript)
+preserves the range of temperatures, but amplifies noise when the
+relationship is weak. In both cases, the fitted model is kept in the
+<code>"correction_model"</code> attribute of the output, e.g.,
+<code>summary(attr(flights_data_corr, "correction_model"))</code>.</p>
+</div>
 </div>
 </div>
 <div class="section level3">
 <h3 id="output">Output<a class="anchor" aria-label="anchor" href="#output"></a>
 </h3>
-<p>The output of the <code>correct_flights_data</code> function is a
-<code>data.frame</code> of the same characteristics as the
-<code>flight_data</code> input but substituting the
-<code>surf_temp</code> for an <code>op_temp</code> column, corresponding
-to the surface temperatures now corrected to be equivalent to operative
-temperatures. Below we show the before and after effect of applying the
-correction correcting by both time (using the mean bias) and
-temperature:</p>
+<p>The output of <code>correct_flights_data</code> is a
+<code>data.frame</code> with the same structure as the
+<code>flights_data</code> input, but with an <code>op_temp</code> column
+instead of <code>surf_temp</code>: the surface temperatures, now
+corrected to be equivalent to operative temperatures. If the time
+correction is applied, flights without any tile where an OTM was
+recording cannot be corrected: their <code>op_temp</code> is
+<code>NA</code>, and the function warns which flights they are. Below,
+we show the data before and after applying the correction by both time
+(using the mean bias) and temperature:</p>
 <div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># perform correction</span></span>
 <span><span class="va">flights_data_corr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/correct_flights_data.html">correct_flights_data</a></span><span class="op">(</span><span class="va">flights_data</span>, </span>
@@ -503,13 +545,13 @@ temperature:</p>
 <span>                                          flight_specific_correction <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co"># show output of correction</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">flights_data_corr</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##        x       y year doy mod_start mod_end   op_temp</span></span>
-<span><span class="co">## 1 275330 4416550 2023 236       515     519 25.645121</span></span>
-<span><span class="co">## 2 275331 4416550 2023 236       515     519 24.310203</span></span>
-<span><span class="co">## 3 275332 4416550 2023 236       515     519 21.950666</span></span>
-<span><span class="co">## 4 275333 4416550 2023 236       515     519 23.238916</span></span>
-<span><span class="co">## 5 275334 4416550 2023 236       515     519 14.946816</span></span>
-<span><span class="co">## 6 275335 4416550 2023 236       515     519 -2.077917</span></span></code></pre>
+<pre><code><span><span class="co">##        x       y year doy mod_start mod_end  op_temp</span></span>
+<span><span class="co">## 1 275330 4416550 2023 236       515     519 30.74628</span></span>
+<span><span class="co">## 2 275331 4416550 2023 236       515     519 30.05121</span></span>
+<span><span class="co">## 3 275332 4416550 2023 236       515     519 28.82265</span></span>
+<span><span class="co">## 4 275333 4416550 2023 236       515     519 29.49341</span></span>
+<span><span class="co">## 5 275334 4416550 2023 236       515     519 25.17588</span></span>
+<span><span class="co">## 6 275335 4416550 2023 236       515     519 16.31144</span></span></code></pre>
 <div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># merge and compare data</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">flights_data</span>, <span class="va">flights_data_corr</span>, </span>
@@ -524,27 +566,32 @@ temperature:</p>
 <span>  <span class="fu">geom_raster</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_fill_viridis</span><span class="op">(</span>option <span class="op">=</span> <span class="st">"magma"</span>, limits <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>,<span class="fl">60</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_grid</span><span class="op">(</span>cols <span class="op">=</span> <span class="fu">vars</span><span class="op">(</span><span class="va">type</span><span class="op">)</span>, rows <span class="op">=</span> <span class="fu">vars</span><span class="op">(</span><span class="va">hour</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_minimal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme</span><span class="op">(</span></span>
-<span>    axis.text <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    axis.title <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    strip.text <span class="op">=</span> <span class="fu">element_text</span><span class="op">(</span>size <span class="op">=</span> <span class="fl">12</span>, face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span>,</span>
-<span>    panel.grid <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">coord_equal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span>axis.title <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.text <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        axis.line <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        panel.grid <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Temp. (°C)"</span><span class="op">)</span><span class="op">)</span> </span></code></pre></div>
-<p><img src="correct_flights_data_files/figure-html/plot_before_and_after_of_correction-1.png" class="r-plt" alt="" width="864" style="display: block; margin: auto;">
-Next, we will introduce the final step of the <code>throne</code>
-workflow. How to use the corrected flights data in combination with the
-OTM-specific splines to first match the two data types and ultimately
-predict thermal landscapes.</p>
+<div class="figure" style="text-align: center">
+<img src="correct_flights_data_files/figure-html/plot_before_and_after_of_correction-1.png" class="r-plt" alt="Operative temperature after correct_flights_data() corrected the surface temperatures measured by the drone (left), and the original surface temperatures (right), for three example flights (rows: hour of the day of the flight). Corrected with the time correction (mean bias) and the flight-specific temperature correction." width="936"><p class="caption">
+Operative temperature after <code><a href="../reference/correct_flights_data.html">correct_flights_data()</a></code>
+corrected the surface temperatures measured by the drone (left), and the
+original surface temperatures (right), for three example flights (rows:
+hour of the day of the flight). Corrected with the time correction (mean
+bias) and the flight-specific temperature correction.
+</p>
+</div>
+<p>Next, we introduce the final step of the <code>throne</code>
+workflow: how to use the corrected flights data together with the OTM
+splines to match the two data types and, ultimately, predict thermal
+landscapes.</p>
 <nav aria-label="Page navigation"><ul class="pagination justify-content-end">
 <li class="page-item">
 <a class="page-link" href="rnp_otms_data_gen_otm_splines.html">Previous:
-Read and process OTM data and Generating OTM splines</a>
+Read and process OTM data and generate OTM splines</a>
 </li>
 <li class="page-item">
 <a class="page-link" href="predict_thermal_landscapes.html">Next: Match
-data and Predict thermal landscapes </a>
+data and predict thermal landscapes</a>
 </li>
 </ul></nav>
 </div>

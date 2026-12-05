@@ -43,7 +43,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-r-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">R Workflow</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-r-workflow">
 <li><a class="dropdown-item" href="../articles/rnp_flights_data.html">Reading and processing flight data</a></li>
-    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + Generating OTM splines</a></li>
+    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + generating OTM splines</a></li>
     <li><a class="dropdown-item" href="../articles/correct_flights_data.html">Correct flight data</a></li>
     <li><a class="dropdown-item" href="../articles/predict_thermal_landscapes.html">Match data and predict thermal landscapes</a></li>
   </ul>
@@ -78,39 +78,46 @@
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>The goal of this vignette is to illustrate the process behind the
+<p>The goal of this vignette is to illustrate how the
 <code>rnp_flights_data</code> (<strong>r</strong>ead
 a<strong>n</strong>d <strong>p</strong>rocess flights data) function of
-the <code>throne</code> package. This function enables processing of raw
-<code>.tif</code> files obtained by combining images collected during a
-drone flight (see the <a href="https://ggcostoya.github.io/throne/articles/drone_setup.html">Flying
-drones and obtaining thermal orthomosaics vignette</a>) into a data
-frame structure easily manageable in <code>R</code>. This data frame
-will later be related to operative temperature model
-(<strong>OTM</strong>) data to finally predict thermal landscapes.
-Below, we highlight the section of the package’s workflow that is
-covered in this vignette:</p>
-<p><img src="rnp_flights_data_files/figure-html/show_workflow_image-1.png" class="r-plt" alt="Flow chart of the throne workflow, highlighting the steps covered in this article" width="100%" style="display: block; margin: auto;"></p>
-<p>Next, we present how the <code>rnp_flights_data</code> function works
-by discussing it’s inputs, processes and output</p>
+<code>throne</code> works. This function turns the raw <code>.tif</code>
+files obtained by combining the images collected during each drone
+flight (see the <a href="collect_n_process_thermal_images.html">Collect
+and process thermal images vignette</a>) into a data frame that is easy
+to handle in <code>R</code>. These data will later be related to
+operative temperature model (<strong>OTM</strong>) data to predict
+thermal landscapes. Below, we highlight the part of the workflow covered
+in this vignette:</p>
+<div class="figure" style="text-align: center">
+<img src="rnp_flights_data_files/figure-html/show_workflow_image-1.png" class="r-plt" alt="Flow chart of the throne workflow, highlighting the steps covered in this article" width="100%"><p class="caption">
+The part of the <code>throne</code> workflow covered in this article:
+reading thermal orthomosaics and their metadata into a flights data set
+with <code><a href="../reference/rnp_flights_data.html">rnp_flights_data()</a></code>. Highlighted boxes are the steps
+covered in this article; faded boxes are covered in other articles.
+</p>
+</div>
+<p>Next, we present how <code>rnp_flights_data</code> works by
+discussing its inputs, processes and output.</p>
 </div>
 <div class="section level2">
 <h2 id="inputs">Inputs<a class="anchor" aria-label="anchor" href="#inputs"></a>
 </h2>
-<p>The <code>rnp_flights_data</code> takes in 3 inputs:</p>
+<p><code>rnp_flights_data</code> takes 3 inputs:</p>
 <ol style="list-style-type: decimal">
-<li><p>The <strong><code>path</code></strong> to the directory where all
-thermal orthomosaics (i.e., <code>.tif</code> files) for flights are
-stored.</p></li>
-<li><p>A <code>data.frame</code> with
-<strong><code>metadata</code></strong> for each flight. This
-<code>data.frame</code> must contain specific columns indicating the
-<code>flight_id</code>, the <code>date</code> when the flight took place
-and the times at which the flight started and ended. For more specific
-information please check the function’s documentation <a href="https://ggcostoya.github.io/throne/reference/rnp_flights_data.html">here</a>.
-Below is an example data set included with <code>throne</code>
-illustrating how the <code>metadata</code> should be
-structured:</p></li>
+<li>
+<strong><code>path</code></strong>: the path to the folder where the
+thermal orthomosaics (<code>.tif</code> files) of all flights are
+stored.</li>
+<li>
+<strong><code>metadata</code></strong>: a <code>data.frame</code>
+with the metadata of each flight. It must contain specific columns
+indicating the <code>flight_id</code>, the <code>date</code> of the
+flight and the times at which it started and ended. For more details,
+see the <a href="../reference/rnp_flights_data.html">function’s
+documentation</a>. Below is an example data set included in
+<code>throne</code> that shows how <code>metadata</code> should be
+structured:</li>
 </ol>
 <pre><code><span><span class="co">##    flight_id      date time_start time_end</span></span>
 <span><span class="co">## 1    VAL2_01 8/24/2023       8:35     8:39</span></span>
@@ -124,74 +131,74 @@ structured:</p></li>
 <span><span class="co">## 27   VAL2_27 8/26/2023      16:16    16:20</span></span>
 <span><span class="co">## 30   VAL2_30 8/26/2023      17:31    17:35</span></span></code></pre>
 <ol start="3" style="list-style-type: decimal">
-<li>The spatial <code>resolution</code> to which the <code>.tif</code>
-files should be summarized to in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>m</mi><mn>2</mn></msup><annotation encoding="application/x-tex">m^2</annotation></semantics></math>.
-This parameter will control the spatial resolution of the final output
-and should be chosen according to the spatial scale of the study
-organism. The lower boundry for spatial resolution is set to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.5</mn><msup><mi>m</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">0.5 m^2</annotation></semantics></math>
-and while there is no upper boundry we recommend users to set
-<code>resolution</code> to a value that is not larger than the area they
-are studying.</li>
+<li>
+<strong><code>resolution</code></strong>: the spatial resolution, in
+m², to which the <code>.tif</code> files should be summarized. This
+parameter controls the spatial resolution of the output and should be
+chosen according to the spatial scale of the study organism. Its lower
+limit is 0.5 m² and, while there is no upper limit, we recommend not
+setting <code>resolution</code> to a value larger than the study
+area.</li>
 </ol>
 </div>
 <div class="section level2">
 <h2 id="processes">Processes<a class="anchor" aria-label="anchor" href="#processes"></a>
 </h2>
-<p>To transform the original <code>.tif</code> files, the
-<code>rnp_flights_data</code> goes through the following steps for all
-<code>.tif</code> files specified:</p>
+<p>To transform the original <code>.tif</code> files,
+<code>rnp_flights_data</code> goes through the following steps for each
+<code>.tif</code> file:</p>
 <ol style="list-style-type: decimal">
-<li><p>Read each specified <code>.tif</code> file as a as a raster
-object using the <code>rast</code> function from the <a href="https://rspatial.org/pkg/" class="external-link"><code>terra</code></a>
-package.</p></li>
-<li><p>Re-scale the resolution of the raster object to the desired
-spatial <code>resolution</code> using <code>terra</code>’s
-<code>aggregate</code> function.</p></li>
-<li><p>Transform the raster object into a
-<code>data.frame</code>.</p></li>
-<li><p>Add metadata information, including the <code>year</code>, day of
-the year (<code>doy</code>) and minute of the day when the flight
-started (<code>mod_start</code>) and ended
-(<code>mod_end</code>).</p></li>
+<li>
+<strong>Read</strong> the <code>.tif</code> file as a raster object
+with the <code>rast</code> function of the <a href="https://rspatial.org/pkg/" class="external-link"><code>terra</code></a> package.</li>
+<li>
+<strong>Rescale</strong> the raster to the desired spatial
+<code>resolution</code> with <code>terra</code>’s <code>aggregate</code>
+function.</li>
+<li>
+<strong>Convert</strong> the raster into a
+<code>data.frame</code>.</li>
+<li>
+<strong>Add metadata</strong>, including the <code>year</code>, the
+day of the year (<code>doy</code>) and the minute of the day when the
+flight started (<code>mod_start</code>) and ended
+(<code>mod_end</code>).</li>
 </ol>
 <div class="callout callout-note">
-<p>Working <code>doy</code> and <code>mod</code> allows the user to work
-with numeric colums. This simplifies the management of the data, as
-dates and times have unique data formats in the <code>R</code>
-environment that are often difficult to handle and may lead unintended
-errors. Nonetheless, these formats can be transformed back into more
-interpretable temporal scales for visualization purposes, <a href="https://stackoverflow.com/questions/24200014/convert-day-of-year-to-date" class="external-link">by
-using the <code>as.Date</code> function to transform <code>doy</code>
-(also known as Julian date) back into a YYYY-MM-DD format</a> and
-dividing by 60 for <code>mod</code> to get hours.</p>
+<p>Working with <code>doy</code> and <code>mod</code> means working with
+numeric columns. This simplifies data management, as dates and times
+have their own formats in <code>R</code> that are often difficult to
+handle and may lead to unintended errors. Nonetheless, they can easily
+be transformed back into more interpretable scales for visualization: <a href="https://stackoverflow.com/questions/24200014/convert-day-of-year-to-date" class="external-link">use
+the <code>as.Date</code> function to transform <code>doy</code> (also
+known as Julian day) back into a YYYY-MM-DD date</a>, and divide
+<code>mod</code> by 60 to get hours.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="output">Output<a class="anchor" aria-label="anchor" href="#output"></a>
 </h2>
-<p>The final output of <code>rnp_flights_data</code> is a
+<p>The output of <code>rnp_flights_data</code> is a
 <code>data.frame</code> with the following columns:</p>
 <ul>
 <li>
 <code>x</code> and <code>y</code>: <a href="https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system" class="external-link">UTM
 coordinates</a>.</li>
 <li>
-<code>year</code>, <code>doy</code>, <code>mod_start</code>,
-<code>mod_end</code>: The year, day of the year, minute of the day when
-the flight started and ended respectively.</li>
+<code>year</code>, <code>doy</code>, <code>mod_start</code> and
+<code>mod_end</code>: the year, the day of the year, and the minutes of
+the day when the flight started and ended.</li>
 <li>
-<code>surf_temp</code>: Surface IR-measured temperature (°C).</li>
+<code>surf_temp</code>: the surface temperature measured by the IR
+camera (°C).</li>
 </ul>
-<p>Thus, each row on the <code>data.frame</code> will correspond to a
-unique <code>surf_temp</code> measurement on a particular
-<code>tile</code> (a unique <code>x</code> and <code>y</code>
-combination) within a specific flight. The number of rows will in turn
-depend on 1) the number of flights processed and 2) the desired spatial
-<code>resolution</code>.</p>
-<p>Below is an example data set showing how the output of
-<code>rnp_flights_data</code> should look like:</p>
+<p>Each row of the <code>data.frame</code> is therefore a
+<code>surf_temp</code> measurement of one <code>tile</code> (a unique
+combination of <code>x</code> and <code>y</code>) in one flight. The
+number of rows depends on 1) the number of flights processed and 2) the
+spatial <code>resolution</code> chosen.</p>
+<p>Below is an example data set showing what the output of
+<code>rnp_flights_data</code> looks like:</p>
 <pre><code><span><span class="co">##         x       y surf_temp year doy mod_start mod_end</span></span>
 <span><span class="co">## 75 275330 4416550  25.82156 2023 236       515     519</span></span>
 <span><span class="co">## 76 275331 4416550  25.08232 2023 236       515     519</span></span>
@@ -199,14 +206,9 @@ depend on 1) the number of flights processed and 2) the desired spatial
 <span><span class="co">## 78 275333 4416550  24.48907 2023 236       515     519</span></span>
 <span><span class="co">## 79 275334 4416550  19.89712 2023 236       515     519</span></span>
 <span><span class="co">## 80 275335 4416550  10.46925 2023 236       515     519</span></span></code></pre>
-<p>These data can already be processed to visualize and quantify the
-thermal characteristics of a study site. Below we illustrate how to
-visualize this data using <code>ggplot2</code> and 4 of the 10 fully
-processed flights (with a spatial <code>resolution</code> of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><msup><mi>m</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1m^2</annotation></semantics></math>)
-we include in the <code>flights_data</code> example data set that is
-included with <code>throne</code>. Panel titles indicate the hour in
-which the flight took place.</p>
+<p>These data can already be used to visualize and quantify the thermal
+characteristics of a study site. Below, we show how to visualize them
+with <code>ggplot2</code>:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">flights_data</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">mod_start</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">515</span>, <span class="fl">680</span>, <span class="fl">926</span>, <span class="fl">1051</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -217,54 +219,59 @@ which the flight took place.</p>
 <span>  <span class="fu">geom_raster</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_fill_viridis</span><span class="op">(</span><span class="st">"Surface temperature (°C)"</span>, option <span class="op">=</span> <span class="st">"magma"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span> <span class="fu">fct_reorder</span><span class="op">(</span><span class="va">hour</span>, <span class="va">mod_start</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">xlab</span><span class="op">(</span><span class="st">"Longitude"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">ylab</span><span class="op">(</span><span class="st">"Latitude"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme_void</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">theme</span><span class="op">(</span>strip.text <span class="op">=</span> <span class="fu">element_text</span><span class="op">(</span>size <span class="op">=</span> <span class="fl">12</span><span class="op">)</span>,</span>
-<span>        legend.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="rnp_flights_data_files/figure-html/plot_example_flight_data-1.png" class="r-plt" alt="" width="1008" style="display: block; margin: auto;"></p>
+<span>  <span class="fu">coord_equal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span>axis.title <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.text <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        axis.line <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>        panel.grid <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, legend.position <span class="op">=</span> <span class="st">"top"</span>,</span>
+<span>        legend.key.width <span class="op">=</span> <span class="fu">unit</span><span class="op">(</span><span class="fl">2.5</span>, <span class="st">"lines"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img src="rnp_flights_data_files/figure-html/plot_example_flight_data-1.png" class="r-plt" alt="Surface temperature of the study site in 4 of the 10 flights in the flights_data example data set, processed at a spatial resolution of 1 m². Panel titles are the hour of the day of each flight." width="1008"><p class="caption">
+Surface temperature of the study site in 4 of the 10 flights in the
+<code>flights_data</code> example data set, processed at a spatial
+<code>resolution</code> of 1 m². Panel titles are the hour of the day of
+each flight.
+</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="choosing-the-appropriate-spatial-resolution">Choosing the appropriate spatial resolution<a class="anchor" aria-label="anchor" href="#choosing-the-appropriate-spatial-resolution"></a>
 </h2>
-<p>The <code>rnp_flights_data</code> function allows the user to specify
-the spatial <code>resolution</code> to which the <code>.tif</code> files
-should be summarized to. This parameter controls the spatial resolution
-of the final output and should be chosen according to the spatial scale
-of the study organism. We leave it up to the user to determine the
-appropriate spatial resolution for their system but we consider it
-important to highlight that a greater <code>resolution</code> will
-result in a longer processing time in all subsequent steps. To choose
-the appropriate resolution for their data, we recommend that users run
-<code>rnp_flights_data</code> at multiple spatial resolutions and
-visualize the output. Below is a plot illustrating one of the flights we
-include in <code>throne</code> as an example processed at 0.5, 1 and 5
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>m</mi><mn>2</mn></msup><annotation encoding="application/x-tex">m^2</annotation></semantics></math>
-of spatial resolution:</p>
-<p><img src="images/rnp_flights_data_resolution_comparison.png" class="r-plt" alt="" width="100%" style="display: block; margin: auto;"></p>
-<p>Next, we will present how the <code>throne</code> package can read
-and process OTM data and generate OTM and date specific spline
-models.</p>
+<p><code>rnp_flights_data</code> lets users choose the spatial
+<code>resolution</code> to which the <code>.tif</code> files are
+summarized. We leave it to users to determine the appropriate resolution
+for their system, but note that a finer <code>resolution</code> will
+result in longer processing times in all subsequent steps. To choose it,
+we recommend running <code>rnp_flights_data</code> at several
+resolutions and visualizing the output:</p>
+<div class="figure" style="text-align: center">
+<img src="images/rnp_flights_data_resolution_comparison.png" class="r-plt" alt="One of the example flights processed by rnp_flights_data() at spatial resolutions of 0.5, 1 and 5 m². Finer resolutions keep more detail but make every later step slower." width="100%"><p class="caption">
+One of the example flights processed by <code><a href="../reference/rnp_flights_data.html">rnp_flights_data()</a></code>
+at spatial resolutions of 0.5, 1 and 5 m². Finer resolutions keep more
+detail but make every later step slower.
+</p>
+</div>
+<p>Next, we present how <code>throne</code> reads and processes OTM data
+and generates a spline model for each OTM and day.</p>
 </div>
 <div class="section level2">
-<h2 id="bonus-extending-the-use-of-throne-">BONUS: Extending the use of <code>throne</code>.<a class="anchor" aria-label="anchor" href="#bonus-extending-the-use-of-throne-"></a>
+<h2 id="bonus-extending-the-use-of-throne">Bonus: extending the use of <code>throne</code><a class="anchor" aria-label="anchor" href="#bonus-extending-the-use-of-throne"></a>
 </h2>
-<p>While `<code>throne</code> was designed with drone imagery in mind,
-users of the package can use any geo-referenced spatial raster that is
-encoded as a <code>.tif</code> file as a source. A potential avenue to
-extend the use of <code>throne</code> is to use satellite thermal
-imagery as that provided in the <a href="https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/viirs/" class="external-link">VIIRS</a>,
+<p>While <code>throne</code> was designed with drone imagery in mind,
+any georeferenced raster saved as a <code>.tif</code> file can be used
+as a source. A potential way to extend the use of <code>throne</code> is
+to use satellite thermal imagery, such as the <a href="https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/viirs/" class="external-link">VIIRS</a>,
 <a href="https://lpdaac.usgs.gov/products/mod11a1v006/" class="external-link">MODIS</a> or <a href="https://climate.copernicus.eu/surface-air-temperature-maps" class="external-link">Copernicus</a>
-datasets instead of data from drone flights. Satellite rasters can be
-treated similarly to drone flights, though each cell will have a much
-coarser spatial resolution. While this approach is possible, users of
-<code>throne</code> will face a new logistical challenge in the
-deployment of OTMs. The recommendations provided in the “Collect OTM
-data” vignette would need to be adapted to a much larger study area.
-Users would need to deploy OTMs over a large geographical area making
-sure that representative microhabitats as well as any latitudinal,
-elevational or other environmental gradients are captured by OTMs. This
-would allow users to model operative thermal landscapes at much greater
-spatial scales at the expense of spatial resolution.</p>
+data sets, instead of drone flights. Satellite rasters can be treated
+like drone flights, although each cell will have a much coarser spatial
+resolution. While this approach is possible, it brings a new logistical
+challenge: the deployment of OTMs. The recommendations in the <a href="collect_otm_data.html">Collect OTM data</a> vignette would need to
+be adapted to a much larger study area, deploying OTMs over a large
+geographical region and making sure that they capture representative
+microhabitats as well as any latitudinal, elevational or other
+environmental gradients. This would allow users to model operative
+thermal landscapes at much larger spatial scales, at the expense of
+spatial resolution.</p>
 <nav aria-label="Page navigation"><ul class="pagination justify-content-end">
 <li class="page-item">
 <a class="page-link" href="collect_otm_data.html">Previous: Collect OTM

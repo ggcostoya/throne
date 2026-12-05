@@ -43,7 +43,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-r-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">R Workflow</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-r-workflow">
 <li><a class="dropdown-item" href="../articles/rnp_flights_data.html">Reading and processing flight data</a></li>
-    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + Generating OTM splines</a></li>
+    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + generating OTM splines</a></li>
     <li><a class="dropdown-item" href="../articles/correct_flights_data.html">Correct flight data</a></li>
     <li><a class="dropdown-item" href="../articles/predict_thermal_landscapes.html">Match data and predict thermal landscapes</a></li>
   </ul>
@@ -75,229 +75,246 @@
 
     
     
-<style>
-p.caption {
-  font-size: 0.9em;
-}
-</style>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p>In this vignette our goal is to present the co-first step of the
-workflow presented in the <code>throne</code> package, the collection of
-<strong>operative temperature model</strong> (<strong>OTM</strong>)
-data.To collect this data we will need to 1) build, 2) program, 3)
-deploy and 4) read the measurements collected by the OTM. Here, we will
-provide some general guidelines on how to perform each of these steps
-such that they integrate adequately with the software developed for the
-<code>throne</code> package. In the context of the whole package’s
-workflow, we highlight the areas covered in this vignette below:</p>
+<p>In this vignette, we present the other half of the field part of the
+<code>throne</code> workflow: the collection of <strong>operative
+temperature model</strong> (<strong>OTM</strong>) data. To collect these
+data, we will need to:</p>
+<ol style="list-style-type: decimal">
+<li>Build OTMs.</li>
+<li>Program the temperature loggers they contain.</li>
+<li>Deploy the OTMs in the field.</li>
+<li>Read the measurements they collected.</li>
+</ol>
+<p>Here we provide some general guidelines on how to perform each of
+these steps so that they integrate well with the <code>R</code> workflow
+of <code>throne</code>. The parts of the workflow covered in this
+vignette are highlighted below:</p>
 <div class="figure" style="text-align: center">
 <img src="collect_otm_data_files/figure-html/unnamed-chunk-1-1.png" class="r-plt" alt="Flow chart of the throne workflow, highlighting the steps covered in this article" width="100%"><p class="caption">
-Part of the workflow covered in this vignette
+The part of the <code>throne</code> workflow covered in this article:
+building, programming and deploying OTMs, and downloading their
+temperature recordings. Highlighted boxes are the steps covered in this
+article; faded boxes are covered in other articles.
 </p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="building-otms">Building OTMs<a class="anchor" aria-label="anchor" href="#building-otms"></a>
 </h2>
-<p>Typically, an OTM is the sum of two components; a body and a
-temperature logger which is contained inside of the body. The physical
-properties of the body of the OTM will determine its internal
-temperature which in turn will be captured by the temperature logger.
-The goal when building an OTM’s body is that it matches the biophysical
-properties of the organism of interest as accurately as possible such
-that the temperature measured by the logger closely matches that which
-the organism would experience if it were on the exact spot where that
-OTM is deployed. This is the concept of <strong>operative
-temperature</strong>. To that end, it is recommended that the body is of
-a similar volume, mass and color of the organism of interest to ensure
-that properties such conduction and convection and radiative heat
-transfer are comparable. Many techniques have been employed over the
-years to achieve a body of such characteristics. For instance, among
-studies of terrestrial ectotherms (for which OTMs are commonly used),
-copper pipes were historically considered to be an accurate analog to
-many organisms. However, as part of a separate study, we showed that 3D
-printing can surpass the performance of copper pipes at a fraction of
-the cost. We strongly recommend 3D printing to build OTM bodies as we
-detail in <a href="https://www.sciencedirect.com/science/article/pii/S0306456523003030" class="external-link">Alujević
-et al. 2024</a>. As an example, below is a picture of the OTM bodies we
-used for this study:</p>
+<p>An OTM typically has two components: a body and a temperature logger
+inside it. The physical properties of the body determine its internal
+temperature, which is in turn recorded by the logger. When building an
+OTM, the goal is for its body to match the biophysical properties of the
+organism of interest as closely as possible, so that the temperature
+recorded by the logger closely matches the one the organism would
+experience if it were on the exact spot where the OTM is deployed. This
+is the concept of <strong>operative temperature</strong>. To that end,
+the body should have a similar volume, mass and colour to the organism
+of interest, so that conduction, convection and radiative heat transfer
+are comparable.</p>
+<p>Many techniques have been used over the years to build such bodies.
+For instance, in studies of terrestrial ectotherms (for which OTMs are
+commonly used), copper pipes were historically considered an accurate
+analogue of many organisms. However, in a separate study, we showed that
+3D printing can outperform copper pipes at a fraction of the cost. We
+therefore strongly recommend 3D printing OTM bodies, as we detail in <a href="https://www.sciencedirect.com/science/article/pii/S0306456523003030" class="external-link">Alujević
+et al. 2024</a>. As an example, below is one of the OTMs we used in this
+study:</p>
 <div class="figure" style="text-align: center">
-<img src="images/otm_model.png" class="r-plt" alt="An operative temperature model (OTM) used for this study" width="80%"><p class="caption">
-An operative temperature model (OTM) used for this study
+<img src="images/otm_model.png" class="r-plt" alt="One of the operative temperature models (OTMs) used in this study, deployed on a rock: a 3D-printed lizard body that holds a temperature logger inside." width="80%"><p class="caption">
+One of the operative temperature models (OTMs) used in this study,
+deployed on a rock: a 3D-printed lizard body that holds a temperature
+logger inside.
 </p>
 </div>
 <p>The second component of an OTM is the temperature logger. We
-recommend using iButton temperature loggers. For this study, we used the
-<a href="https://www.embeddeddatasystems.com/Thermochrons-Hygrochron_c_29.html" class="external-link">thermocron
-DS1921G-F5#</a> from Embedded data systems at ~ 50 US Dollars / unit
-(down to 40 US Dollar / unit if they are ordered in bulk). Other models
-are available at similar prices so we leave it up to the user to make
-their own choice. Nonetheless, when choosing a temperature logger model
-we recommend considering:</p>
+recommend iButton temperature loggers. In this study, we used the <a href="https://www.embeddeddatasystems.com/Thermochrons-Hygrochron_c_29.html" class="external-link">Thermochron
+DS1921G-F5#</a> from Embedded Data Systems, at about $50 per unit (down
+to $40 per unit when ordered in bulk). Other models are available at
+similar prices, so we leave the choice to the user. Nonetheless, when
+choosing a temperature logger, we recommend checking that it has:</p>
 <ol style="list-style-type: decimal">
-<li>That the temperature logger has a <strong>temperature range</strong>
-that encompasses of the typical range of temperatures that occur in the
-area of interest.</li>
-<li>That it has as high recording accuracy. For example, a logger that
-can record temperature changes at 0.1 C intervals would be more accurate
-than one that can only record temperature changes at 1 C intervals.</li>
-<li>That it has a a thermal resolution that is relevant for the study.
-For example, an iButton that can only record temperature changes at 10 C
-intervals would not be optimal when studying micro climatic variation in
-the order of a few C, but an temperature logger with a resolution of of
-0.5 - 1 C might suffice.</li>
-<li>That the temperature logger can store a <strong>number of
-readings</strong> at a <strong>frequency</strong> that is adequate for
-the study. Ideally OTMs will be deployed in the field for longer periods
-of time so the user will need to consider the trade-off between a
-logging frequency that is relevant to capture the thermal fluctuations
-of the environment and the number of readings the logger can store at
-that logging frequency.</li>
+<li>
+<strong>A suitable temperature range</strong>, one that covers the
+typical range of temperatures in the area of interest.</li>
+<li>
+<strong>A high recording accuracy.</strong> For example, a logger
+that records temperature changes in 0.1 °C steps is more accurate than
+one that records them in 1 °C steps.</li>
+<li>
+<strong>A thermal resolution relevant to the study.</strong> For
+example, a logger that only records temperature changes in 10 °C steps
+would not be suitable to study microclimatic variation of a few degrees,
+but one with a resolution of 0.5–1 °C might suffice.</li>
+<li>
+<strong>Enough memory for the sampling frequency needed.</strong>
+OTMs will ideally be deployed in the field for long periods of time, so
+users will need to weigh a sampling frequency high enough to capture the
+thermal fluctuations of the environment against the number of readings
+the logger can store at that frequency.</li>
 </ol>
 </div>
 <div class="section level2">
 <h2 id="programming-temperature-loggers">Programming temperature loggers<a class="anchor" aria-label="anchor" href="#programming-temperature-loggers"></a>
 </h2>
-<p>Before the OTM is deployed in the field, the temperature logger it
-contains must be programmed. Programming temperature loggers might be
-specific to logger brand and model. In our case, program an iButton 3
-things are needed, 1) a <strong>reader</strong> to be able to read and
-transfer data to and from the iButton, 2) an <strong>adapter</strong>
-that can transmit information from the reader to a computer and 3) a
-<strong>processing software</strong> from which instructions and data
-can be inputed and retrieved. For each of these purposes we used the <a href="https://www.ibuttonlink.com/products/ds1402d-dr8" class="external-link">DS1402D-DR8 +
-iButton Reader</a> and the <a href="https://www.ibuttonlink.com/products/ds9490b" class="external-link">DS9490B# USB 1-Wire
-Adapter</a> by iButtonlink and the software <a href="https://www.analog.com/en/resources/evaluation-hardware-and-software/1-wire-sdks/download-1wire-ibutton-drivers.html" class="external-link">OneWireViewer</a>
-by Analog Devices. Other hardware and software could be used if the same
-outcome is achieved but we strongly recommend using
-<strong>OneWireViewer</strong> from the software front as it is
-<strong>completely free</strong>. In that spirit, below we offer a short
-step by step tutorial on how to programm iButtons using this software
-which we also present in a <code>GIF</code> below:</p>
+<p>Before an OTM is deployed in the field, the temperature logger inside
+it must be programmed. How this is done may depend on the brand and
+model of the logger. To program an iButton, three things are needed:</p>
 <ol style="list-style-type: decimal">
-<li>Download OneWireViewer. An instructional video on how to get started
-can be found <a href="https://www.analog.com/en/resources/media-center/videos/6313216031112.html" class="external-link">here</a>.
-Note that the software is a Java-based applet, so <a href="https://www.java.com/en/download/" class="external-link">Java</a> will need to be
-installed before proceeding.</li>
-<li>Connect the adapter to the reader.</li>
-<li>Insert the iButton reader into an available USB-port. If the
-software is launched for the first time, a USB port will need to be
-selected. Choose a USB-port from the drop-down list if prompted.</li>
-<li>Insert an iButton into the reader. If the iButton is working it will
-appear as a device with a serial number in the software’s left window
-panel; if the iButton does not show up then it is likely unusable or
-malfunctioning.</li>
-<li>Select the iButton in the list of devices on the left, and go to the
-“Thermochron” tab.</li>
-<li>Click “Start new mission” to start programming the iButton.</li>
-<li>Check the box that says “Synchronize Real-time Clock”. This will
-make sure the iButton’s internal real-time clock is synchronized with
-the time on the PC that is being used for programming.</li>
-<li>Enter the “Sampling Rate”, in minutes.</li>
-<li>Enter “Mission Start Delay”, which will be the time before the first
-data sample will be collected. Note that this is in <em>minutes</em>;
-for example, for a 24h delay in recording the delay will need to be of
-1440 minutes.</li>
-<li>Do <strong>not</strong> “Enable Rollover” unless you want your data
+<li>A <strong>reader</strong>, to read and transfer data to and from the
+iButton.</li>
+<li>An <strong>adapter</strong>, to transmit information between the
+reader and a computer.</li>
+<li>
+<strong>Software</strong>, to send instructions to the iButton and
+retrieve its data.</li>
+</ol>
+<p>For these, we used the <a href="https://www.ibuttonlink.com/products/ds1402d-dr8" class="external-link">DS1402D-DR8+
+iButton Reader</a> and the <a href="https://www.ibuttonlink.com/products/ds9490b" class="external-link">DS9490B# USB 1-Wire
+Adapter</a> by iButtonLink, and the <a href="https://www.analog.com/en/resources/evaluation-hardware-and-software/1-wire-sdks/download-1wire-ibutton-drivers.html" class="external-link">OneWireViewer</a>
+software by Analog Devices. Other hardware and software can be used as
+long as they achieve the same outcome, but we strongly recommend
+<strong>OneWireViewer</strong>, as it is <strong>completely
+free</strong>. In that spirit, below is a short step-by-step tutorial on
+how to program iButtons with it, which we also show as a
+<code>GIF</code>:</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Download OneWireViewer.</strong> An introductory video on
+how to get started can be found <a href="https://www.analog.com/en/resources/media-center/videos/6313216031112.html" class="external-link">here</a>.
+The software is a Java applet, so <a href="https://www.java.com/en/download/" class="external-link">Java</a> must be installed
+first.</li>
+<li><strong>Connect the adapter to the reader.</strong></li>
+<li>
+<strong>Plug the reader into a USB port.</strong> When the software
+is launched for the first time, choose a USB port from the drop-down
+list if prompted.</li>
+<li>
+<strong>Insert an iButton into the reader.</strong> If the iButton
+works, it will appear as a device with a serial number in the left panel
+of the software; if it does not show up, it is likely faulty.</li>
+<li>
+<strong>Select the iButton</strong> in the list of devices on the
+left, and go to the “Thermochron” tab.</li>
+<li>
+<strong>Click “Start New Mission”</strong> to start programming the
+iButton.</li>
+<li>
+<strong>Check “Synchronize Real-time Clock”.</strong> This
+synchronizes the iButton’s internal clock with the clock of the computer
+used to program it.</li>
+<li>
+<strong>Enter the “Sampling Rate”</strong>, in minutes.</li>
+<li>
+<strong>Enter the “Mission Start Delay”</strong>, the time before
+the first sample is collected. Note that it is in <em>minutes</em>: for
+example, a 24 h delay is 1440 minutes.</li>
+<li>
+<strong>Do not “Enable Rollover”</strong>, unless you want old data
 to be overwritten once the memory is full.</li>
-<li>Click “OK”. The line reading “Is Mission Active?” should change from
-“False” to “True” within a second or two. It will also display “First
-sample not yet collected”.</li>
-<li>Insert the iButton inside the OTM ensuring that an air-tight,
-water-proof seal is achieved and the OTM is ready to be deployed in the
-field.</li>
+<li>
+<strong>Click “OK”.</strong> Within a second or two, “Is Mission
+Active?” should change from “False” to “True”, and “First sample not yet
+collected” should be displayed.</li>
+<li>
+<strong>Seal the iButton inside the OTM</strong>, making sure the
+seal is airtight and waterproof. The OTM is now ready to be deployed in
+the field.</li>
 </ol>
 <div class="figure" style="text-align: center">
-<img src="images/otm_setup_onewireviewer.gif" class="r-plt" alt="Step-by-step process on how to program an iButton using the OneWireViewer software"><p class="caption">
-Step-by-step process on how to program an iButton using the
-OneWireViewer software
+<img src="images/otm_setup_onewireviewer.gif" class="r-plt" alt="Programming an iButton temperature logger with the OneWireViewer software, step by step."><p class="caption">
+Programming an iButton temperature logger with the OneWireViewer
+software, step by step.
 </p>
 </div>
-<div class="callout callout-note">
-<p>It will be up to the user to figure out the math related to the
-sampling rate which will be dependent on the iButton’s storing capacity
-(i.e., the number of readings it can hold). Often, the need to record
-temperatures over a long period of time minimizes the number of
-observations within a given day. To that end, we recommend that, if
-multiple OTMs are to be deployed, that their “Mission Start Delay” is
-modified accordingly such that there is a certain degree of staggering
-in the measurements they record. Say that we are interested in recording
-daily thermal fluctuations for a period of multiple months such that the
-minimum sampling rate we can afford is 2h. In that case we would
-recommend splitting OTMs into two groups one with a “Mission Start
-Delay” of 1440 minutes and another with 1500 such that the eventual
+<div class="callout callout-tip">
+<p>Choosing the sampling rate is up to the user and depends on the
+iButton’s storage capacity (the number of readings it can hold). Often,
+recording temperatures over a long period of time limits the number of
+readings per day. In that case, if multiple OTMs are deployed, we
+recommend staggering their recordings through the “Mission Start Delay”.
+Say that we want to record daily thermal fluctuations over several
+months, so that the shortest sampling interval we can afford is 2 h. We
+would then split the OTMs into two groups, one with a “Mission Start
+Delay” of 1440 minutes and the other of 1500 minutes, so that their
 recordings are staggered by 60 minutes.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="deploying-otms-in-the-field">Deploying OTMs in the field<a class="anchor" aria-label="anchor" href="#deploying-otms-in-the-field"></a>
 </h2>
-<p>Once OTMs are programmed the next step is to deploy them in the
-field. As a general rule we recommend deploying the maximum number of
-OTMs possible within budget constraints. A greater number of OTMs will
-enable the capture of a greater number of thermal microhabitats which
-will be crucial in subsequent steps of the <code>throne</code> package.
-In addition, we recommend <strong>informed as opposed to random
-deployment</strong> throughout the area of study to minimize the degree
-of overlap in the information provided by each logger. To achieve
-informed deployment, we recommend the following:</p>
+<p>Once the OTMs are programmed, the next step is to deploy them in the
+field. As a general rule, we recommend deploying as many OTMs as the
+budget allows: more OTMs capture more thermal microhabitats, which will
+be crucial in the subsequent steps of the <code>throne</code> workflow.
+We also recommend an <strong>informed rather than random
+deployment</strong> across the study area, to minimize the overlap in
+the information provided by each logger. To achieve this, we
+recommend:</p>
 <ol style="list-style-type: decimal">
-<li>Become familiar with your area of study to identify general
-microhabitat types to target as well as daily temperature fluctuations.
-A key point here is identifying the general orientation of your study
-site which will determine the incidence of the sun.</li>
-<li>Deploy OTMs evenly across all microhabitats and surfaces with
-different orientations within your site.</li>
-<li>If possible, add replicates for each but if the number of possible
-replicates is limited, favor microhabitats that are more represented in
-your area of study.</li>
+<li>
+<strong>Getting to know the study area</strong>, to identify the
+main microhabitat types to target and their daily temperature
+fluctuations. A key point is the general orientation of the site, which
+determines how the sun hits it.</li>
+<li>
+<strong>Deploying OTMs evenly</strong> across all the microhabitats
+and surface orientations of the site.</li>
+<li>
+<strong>Adding replicates</strong> where possible. If the number of
+replicates is limited, favour the microhabitats that are most
+represented in the study area.</li>
 </ol>
 </div>
 <div class="section level2">
 <h2 id="reading-ibutton-data">Reading iButton data<a class="anchor" aria-label="anchor" href="#reading-ibutton-data"></a>
 </h2>
-<p>The last step of the process will be to recover the OTMs from the
-field and read the data collected by the iButtons. The reading process
-is very similar to the programming with steps 2-4 above being the same.
-Below we offer yet another small tutorial on how to fully read and
-download this data which we also show as a <code>GIF</code> (Figure
-4):</p>
+<p>The last step is to recover the OTMs from the field and read the data
+collected by the iButtons. Reading is very similar to programming, and
+steps 2–4 above are the same. Below is another short tutorial on how to
+read and download these data, which we also show as a
+<code>GIF</code>:</p>
 <ol style="list-style-type: decimal">
-<li>Select the iButton in the software’s left window pane.</li>
-<li>Navigate to the “Thermocron” tab, then “Temperatures”.</li>
-<li>The reader will take a second to display in a graph of the
-temperatures plotted over time. Once the graph shows up, right-click
-anywhere within the graph window for a drop-down menu to appear.</li>
-<li>Select <strong>“Save Data to <code>.csv</code> File”</strong> and
-save the file in a directory within your computer. Keep track of this
-directory as its direction will be the input of subsequent
-<code>R</code> functions as part of the <code>throne</code>
-<code>R</code> workflow.</li>
+<li>
+<strong>Select the iButton</strong> in the left panel of the
+software.</li>
+<li>
+<strong>Go to the “Thermochron” tab</strong>, then
+“Temperatures”.</li>
+<li>
+<strong>Wait for the graph.</strong> The reader takes a second to
+plot the temperatures over time. Once the graph shows up, right-click
+anywhere on it to open a drop-down menu.</li>
+<li>
+<strong>Select “Save Data to <code>.csv</code> File”</strong> and
+save the file to a folder on your computer. Keep track of this folder,
+as it will be the input of the <code>R</code> functions of the
+<code>throne</code> workflow.</li>
 </ol>
-<div class="callout callout-note">
-<p>The data will remain on the iButton until it is programmed anew. Once
-you start a new mission, the old mission data will be lost, so we
-strongly(( recommend to make sure all data has been correctly downloaded
-before re-deployment.</p>
+<div class="callout callout-important">
+<p>The data remain on the iButton until it is programmed again. Once a
+new mission starts, the data of the old one are lost, so we strongly
+recommend making sure that all data have been downloaded correctly
+before redeploying.</p>
 </div>
 <div class="figure" style="text-align: center">
-<img src="images/otm_setup_onewireviewer2.gif" class="r-plt" alt="Step-by-step process on how to read data logged by an iButton using the OneWireViewer software" width="80%"><p class="caption">
-Step-by-step process on how to read data logged by an iButton using the
-OneWireViewer software
+<img src="images/otm_setup_onewireviewer2.gif" class="r-plt" alt="Downloading the temperatures logged by an iButton with the OneWireViewer software, step by step." width="80%"><p class="caption">
+Downloading the temperatures logged by an iButton with the OneWireViewer
+software, step by step.
 </p>
 </div>
-<div class="section level3">
-<h3 id="note-on-links-to-commercial-sites">Note on links to commercial sites<a class="anchor" aria-label="anchor" href="#note-on-links-to-commercial-sites"></a>
-</h3>
-<p>Although we include links to multiple commercial sites throughout
-this vignette, we do not have any financial interest in recommending any
-particular product to users of <code>throne</code>. The devices and
-software we list here is what worked for our purposes and what we know
-how to us.</p>
-<p>Next we will move on to the <code>R</code> workflow of the
-<code>throne</code> package, starting with how to read and process
+<div class="callout callout-note">
+<p>Although we link to multiple commercial sites throughout this
+vignette, we have no financial interest in recommending any particular
+product to users of <code>throne</code>. The devices and software we
+list are those that worked for our purposes and that we know how to
+use.</p>
+</div>
+<p>Next, we move on to the <code>R</code> workflow of
+<code>throne</code>, starting with how to read and process the
 <code>.tif</code> files obtained via aerial photogrammetry.</p>
 <nav aria-label="Page navigation"><ul class="pagination justify-content-end">
 <li class="page-item">
@@ -309,7 +326,6 @@ Collect and process thermal imagery</a>
 flights data</a>
 </li>
 </ul></nav>
-</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

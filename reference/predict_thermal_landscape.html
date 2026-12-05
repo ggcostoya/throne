@@ -29,7 +29,7 @@ year (doy) and minutes of the day (mod)."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-r-workflow" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">R Workflow</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-r-workflow"><li><a class="dropdown-item" href="../articles/rnp_flights_data.html">Reading and processing flight data</a></li>
-    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + Generating OTM splines</a></li>
+    <li><a class="dropdown-item" href="../articles/rnp_otms_data_gen_otm_splines.html">Reading and processing OTM data + generating OTM splines</a></li>
     <li><a class="dropdown-item" href="../articles/correct_flights_data.html">Correct flight data</a></li>
     <li><a class="dropdown-item" href="../articles/predict_thermal_landscapes.html">Match data and predict thermal landscapes</a></li>
   </ul></li>
@@ -84,7 +84,10 @@ recording operative temperatures.</p></dd>
 day (<code>mod</code>) for which the thermal landscape should be predicted. All elements
 within <code>mod</code> must fall within the 0 to 1440 range. If <code>mod</code> includes
 values when the OTMs were not recording the function will remove them and provide
-a diagnostics message indicating the percentage of predictions removed.</p></dd>
+a diagnostics message indicating the percentage of predictions removed.
+An OTM counts as recording at a given minute when it took a measurement
+within one sampling interval of it, so splines are never extrapolated
+before an OTM started recording, after it stopped or across gaps.</p></dd>
 
 
 <dt id="arg-year">year<a class="anchor" aria-label="anchor" href="#arg-year"></a></dt>
@@ -99,6 +102,35 @@ Only needed when <code>otm_splines</code> contains more than one year.</p></dd>
    columns (<code>pred_op_temp</code>).</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">otm_splines</span> <span class="op">&lt;-</span> <span class="fu"><a href="gen_otm_splines.html">gen_otm_splines</a></span><span class="op">(</span><span class="va">otms_data</span>, knot_p <span class="op">=</span> <span class="fl">0.1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># predict the example site every three hours on day 237 (24 August 2023)</span></span></span>
+<span class="r-in"><span><span class="va">prediction</span> <span class="op">&lt;-</span> <span class="fu">predict_thermal_landscape</span><span class="op">(</span><span class="va">matches</span>, <span class="va">otm_splines</span>, doy <span class="op">=</span> <span class="fl">237</span>,</span></span>
+<span class="r-in"><span>                                        mod <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">6</span> <span class="op">*</span> <span class="fl">60</span>, <span class="fl">18</span> <span class="op">*</span> <span class="fl">60</span>, by <span class="op">=</span> <span class="fl">180</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">prediction</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   otm_id      x       y coverage doy  mod pred_op_temp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  OTM01 275339 4416522        1 237  360     16.60455</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  OTM01 275339 4416522        1 237  540     37.98403</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  OTM01 275339 4416522        1 237  720     34.61403</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  OTM01 275339 4416522        1 237  900     36.07171</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  OTM01 275339 4416522        1 237 1080     32.14861</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  OTM01 275338 4416498        1 237  360     16.60455</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># map the predicted operative temperature at each time</span></span></span>
+<span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">prediction</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, fill <span class="op">=</span> <span class="va">pred_op_temp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_tile.html" class="external-link">geom_raster</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_viridis.html" class="external-link">scale_fill_viridis_c</a></span><span class="op">(</span>option <span class="op">=</span> <span class="st">"magma"</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/facet_wrap.html" class="external-link">facet_wrap</a></span><span class="op">(</span><span class="op">~</span> <span class="va">mod</span> <span class="op">/</span> <span class="fl">60</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span></span>
+<span class="r-in"><span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"Predicted operative\ntemperature (\u00b0C)"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-plt img"><img src="predict_thermal_landscape-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
