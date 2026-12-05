@@ -11,8 +11,12 @@ gen_otm_splines(otm_data, knot_p, verbose = TRUE)
 \code{rnp_otms_data}.}
 
 \item{knot_p}{The number of knots the spline model should have to describe the
-temperature dynamics of the OTM for a given day taken as a percentage of
-the total number of operative measurements in a given day.}
+temperature dynamics of the OTM for a given day taken as a proportion
+(between 0 and 1) of the total number of operative measurements in a
+given day. It is capped at one knot per distinct minute measured. The
+smoothness of each spline is then chosen by generalized cross-validation
+(GCV) in \code{stats::smooth.spline}, so \code{knot_p} sets how flexible
+the spline can be at most rather than exactly how wiggly it is.}
 
 \item{verbose}{If \code{TRUE} (default), progress messages and a progress
 bar are shown.}
@@ -27,4 +31,22 @@ A nested data frame (\code{tibble}) with columns for \code{otm_id},
 }
 \description{
 Generate a unique spline model for each OTM on each date (Julian) while the OTM was measuring
+}
+\examples{
+# fit a spline to each OTM and day of the example data
+otm_splines <- gen_otm_splines(otms_data, knot_p = 0.1)
+otm_splines
+
+# compare the measurements of one OTM on one day with its spline
+otm <- otms_data[otms_data$otm_id == "OTM01" & otms_data$doy == 237, ]
+spline <- otm_splines$spline[[which(otm_splines$otm_id == "OTM01" &
+                                      otm_splines$doy == 237)]]
+otm$spline <- stats::predict(spline, otm$mod)$y
+if(requireNamespace("ggplot2", quietly = TRUE)){
+  ggplot2::ggplot(otm, ggplot2::aes(x = mod / 60)) +
+    ggplot2::geom_point(ggplot2::aes(y = op_temp), alpha = 0.3) +
+    ggplot2::geom_line(ggplot2::aes(y = spline), colour = "#b73779", linewidth = 1) +
+    ggplot2::labs(x = "Hour of the day", y = "Operative temperature (\u00b0C)")
+}
+
 }

@@ -17,9 +17,9 @@ $magma-10: #fcd8a0;
 
 $ink: #1d1730;
 $muted: #6b6478;
-$paper: #fbf8f4;
-$paper-alt: #f4eee8;
-$surface: #f6f1ec;
+$paper: #ffffff;
+$paper-alt: #faf7fb;
+$surface: #f8f5f9;
 $hairline: rgba(59, 15, 112, 0.12);
 
 :root {
@@ -29,7 +29,7 @@ $hairline: rgba(59, 15, 112, 0.12);
 
 // ---------- Navbar: translucent, muted links, magma underline on the active one ----------
 .navbar {
-  background-color: rgba(244, 238, 232, 0.82) !important;
+  background-color: rgba(255, 255, 255, 0.88) !important;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border-bottom: 1px solid $hairline;
@@ -70,7 +70,7 @@ $hairline: rgba(59, 15, 112, 0.12);
   background: var(--magma-short);
 }
 .dropdown-menu {
-  background-color: #fffdfb;
+  background-color: #ffffff;
   border: 1px solid $hairline;
   box-shadow: 0 8px 24px rgba(29, 23, 48, 0.08);
 }
@@ -283,7 +283,7 @@ $icon-important: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000
 .pagination .page-item .page-link {
   border: 1px solid $hairline;
   border-radius: 8px !important;
-  background-color: #fffdfb;
+  background-color: #ffffff;
   color: $magma-2;
   font-weight: 600;
   padding: 0.7rem 1.1rem;
@@ -340,3 +340,92 @@ main pre:not(.sourceCode) code span.co {
 main pre:not(.sourceCode) + pre:not(.sourceCode) { margin-top: -0.6rem; }
 // inline code chips: tighter
 code { padding: 0.05em 0.25em; }
+
+// ---------- Figures: centred, numbered, with a caption ----------
+// Every figure with a caption (knitr fig.cap -> div.figure > p.caption) gets
+// "Figure N." in front of its caption, numbered per article.
+main { counter-reset: figure; }
+main div.figure {
+  margin: 2rem auto 2.25rem;
+  text-align: center;
+}
+main div.figure img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+main div.figure p.caption {
+  counter-increment: figure;
+  max-width: 44rem;
+  margin: 0.8rem auto 0;
+  font-size: 0.9rem !important;
+  line-height: 1.5;
+  color: $muted;
+  text-align: center;
+}
+main div.figure p.caption::before {
+  content: "Figure " counter(figure) ". ";
+  font-weight: 700;
+  color: $magma-2;
+}
+// any figure without a caption is still centred
+main p > img.r-plt { display: block; margin: 1.5rem auto; }
+
+// ---------- Numbered lists: magma step badges ----------
+// The built-in `list-item` counter respects <ol start="3">, so a list split by
+// a code chunk or a callout keeps counting from where it left off.
+main ol {
+  list-style: none !important;
+  padding-left: 0;
+  margin: 1.1rem 0 1.4rem;
+
+  > li {
+    list-style: none;
+    position: relative;
+    padding-left: 2.6rem;
+
+    &::marker { content: none; }
+    margin-bottom: 0.75rem;
+
+    &::before {
+      content: counter(list-item);
+      position: absolute;
+      left: 0;
+      top: 0.12em;
+      width: 1.75rem;
+      height: 1.75rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: $magma-2;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 0 0 3px rgba($magma-4, 0.15);
+    }
+
+    // a hairline joining consecutive steps
+    &:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: calc(0.875rem - 1px);
+      top: 2.1rem;
+      bottom: -0.65rem;
+      width: 2px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, rgba($magma-4, 0.35), rgba($magma-8, 0.15));
+    }
+
+    > p:first-child { margin-top: 0; }
+    > p:last-child { margin-bottom: 0; }
+    > ul { margin-top: 0.4rem; }
+    > ul > li { margin-bottom: 0.3rem; }
+  }
+}
+
+// a list item that starts with a bold phrase reads as "step title. detail"
+main ol > li > strong:first-child,
+main ol > li > p:first-child > strong:first-child { color: $magma-2; }

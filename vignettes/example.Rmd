@@ -1,9 +1,9 @@
 ---
-title: "A worked out example: Thermoregulation in high elevation lizards"
+title: "A worked example: thermoregulation in high-elevation lizards"
 vignette: >
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
-  %\VignetteIndexEntry{A worked out example}
+  %\VignetteIndexEntry{A worked example}
 output:
   html_document:
     toc: true
@@ -11,51 +11,46 @@ output:
     toc_float: true
 ---
 
-<style>
-p.caption {
-  font-size: 1em;
-}
-</style>
-
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE)
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center", dev = "ragg_png", dpi = 144,
+                      dev.args = list(bg = "transparent"))
 library(throne)
 library(ggplot2)
 library(viridis)
 library(dplyr)
 library(forcats)
 library(tibble)
-library(ggpubr)
+source("plot_theme.R")
 ```
 
 # Overview
 
-In this vignette we illustrate a case study to serve as a worked out example on how to implement the `throne` method. In this example, we will be looking at the thermal environment experienced by a population of western fence lizards (*Sceloporus occidentalis*) living at approximately 2400 m of elevation in the Great Basin of Northern Nevada and undergoing mark-recapture. Following the `throne` method, we will first describe our field methodology (i.e., flights conducted, operative temperature model deployment etc.), then describe the analysis ran in `R` using the `throne` package and finally offer some insights on how the `throne` method could be used in ecological studies.
+In this vignette, we present a case study as a worked example of how to apply the `throne` method. In this example, we look at the thermal environment experienced by a population of western fence lizards (*Sceloporus occidentalis*) living at approximately 2,400 m of elevation in the Great Basin of northern Nevada, which was being studied through mark–recapture. Following the `throne` method, we first describe our field methods (the flights conducted, the deployment of operative temperature models, etc.), then the analysis run in `R` with the `throne` package, and finally offer some insights on how the `throne` method could be used in ecological studies.
 
 # Study area and organism
 
-The population of western fence lizards discussed in this example inhabits a high elevation outcrop in the Great Basin of Northern Nevada. The site is characterized by a mosaic of sagebrush and pinyon-juniper woodlands interrupted by rocky outcrops of varying sizes. The area of interest also has a remarked degree of topographic heterogeneity with a ridge along the north-south axis dividing into two slopes: 
+The population of western fence lizards in this example inhabits a high-elevation outcrop in the Great Basin of northern Nevada. The site is a mosaic of sagebrush and pinyon–juniper woodland interrupted by rocky outcrops of varying sizes. The area of interest also has a marked topographic heterogeneity, with a ridge along the north–south axis that divides it into two slopes:
 
-```{r show_map_of_study_area, echo=FALSE, out.width = '60%', fig.align = 'center', fig.cap = "Study area within the Great Basin of Northern Nevada, the red rectangle indicates the specific area of interest we will be focusing on."}
+```{r show_map_of_study_area, echo=FALSE, out.width = '60%', fig.cap = "Location of the study area in the Great Basin of northern Nevada. The red rectangle marks the area of interest of this case study."}
 knitr::include_graphics("images/c_study_area.png")
 ```
 
-```{r show_terrain_in_study_area, echo=FALSE, out.width = '60%', fig.align = 'center', fig.cap = "Topography of the area of study. A ridge divides the area between an eastern-facing side a relatively gentle slope and a western-facing side with a steep slope even becoming a precipice in some spots"}
+```{r show_terrain_in_study_area, echo=FALSE, out.width = '60%', fig.cap = "Topography of the study area. A ridge divides it into an east-facing side with a gentle slope and a west-facing side with a steep slope that becomes a cliff in places."}
 knitr::include_graphics("images/c_study_area_terrain.png")
 ```
 
-The study organism for this example is the western fence lizard (*Sceloporus occidentalis*), a species native the western US that is locally abundant in the study area. This lizard is predominately spotted in the rocky outcrops that interrupt the landscape which it uses to bask during day-time hours. This example focuses on 10 adult lizards that underwent mark-recapture during the month August of 2022.
+The study organism is the western fence lizard (*Sceloporus occidentalis*), a species native to the western US that is locally abundant in the study area. This lizard is mostly seen on the rocky outcrops that interrupt the landscape, which it uses to bask during the day. This example focuses on 10 adult lizards that were followed through mark–recapture during August 2022.
 
-```{r show_study_organism, echo=FALSE, out.width = '60%', fig.align = 'center', fig.cap = "A western fence lizard basking on a rock in the study area. Note that this individual is marked through a color combination painted on its side (Blue - Silver - Pink) used to identify it in the field."}
+```{r show_study_organism, echo=FALSE, out.width = '60%', fig.cap = "A western fence lizard basking on a rock in the study area. The colour combination painted on its side (blue–silver–pink) identifies the individual in the field."}
 
 knitr::include_graphics("images/c_study_organism.png")
 ```
 
 # Field workflow
 
-## Collect and process thermal images.
+## Collect and process thermal images
 
-We flew 3 flights over an ~ 95000 $m^2$ area overlapping with the areas that we surveyed as part of the lizard mark-recapture. Two flights were conducted on the same day (`08/04/2022`) at `07:55` and `11:21` and a third flight was conducted 2 days later at `16:05`. Here's the metadata file for flights conducted. Below is the metadata for all flights
+We flew 3 flights over an area of \~95,000 m², overlapping with the areas surveyed as part of the lizard mark–recapture. Two flights took place on the same day (`08/04/2022`), at `07:55` and `11:21`, and a third one 2 days later, at `16:05`. Below is the metadata of all flights:
 
 ```{r load_and_show_metadata}
 # specify folder where the package data is stored
@@ -68,17 +63,17 @@ load(paste(folder, "case_study_data/c_flights_metadata.RData", sep = ""))
 c_flights_metadata
 ```
 
-All flights were processed using the software `Pix4D` following the steps we present in the [Collecting and process thermal images vignette](https://ggcostoya.github.io/throne/articles/collect_n_process_thermal_images.html) included as part of the `throne` documentation to obtain 3 thermal orthomosaics (i.e., `.tif` files).
+All flights were processed with `Pix4D`, following the steps presented in the [Collect and process thermal images vignette](collect_n_process_thermal_images.html), to obtain 3 thermal orthomosaics (`.tif` files).
 
 ## Collect and process operative temperature data
 
-We 3D printed 150 operative temperature models using ABS plastic of the same shape, size and painted them to match the reflective properties of the western fence lizard. Inside of each model, we placed a Thermocron iButton logger set to record temperature every 60 minutes. We deployed these OTMs randomly throughout the site as, at the time, we did not have the expertise necessary for a more informed deployment. Fortunately, the sheer number of OTMs enabled us to capture a wide enough range of micro habitats.
+We 3D printed 150 operative temperature models in ABS plastic with the same shape and size as the western fence lizard, and painted them to match its reflective properties. Inside each model, we placed a Thermochron iButton logger set to record the temperature every 60 minutes. We deployed these OTMs randomly across the site since, at the time, we did not have the expertise needed for a more informed deployment. Fortunately, the sheer number of OTMs allowed us to capture a wide enough range of microhabitats.
 
-```{r show_OTM_picture, echo=FALSE, out.width = '60%', fig.align = 'center', fig.cap = "An operative temperature model of the type used for this study."}
+```{r show_OTM_picture, echo=FALSE, out.width = '60%', fig.cap = "One of the 150 operative temperature models used in this study."}
 knitr::include_graphics("images/otm_model.png")
 ```
 
-The OTM metadata file we assembled looked like:
+The OTM metadata file we assembled looked like this:
 
 ```{r load_and_show_OTM_metadata_file}
 # load metadata file 
@@ -92,7 +87,7 @@ c_otms_metadata
 
 ## Reading and processing flights data
 
-Following the `R` workflow specified in the `throne` package, the first step is to read and process the flights data. An important part of this step is to specify the `resolution` argument which will set the spatial resolution of each of the tiles in the final thermal landscape prediction. For this example, we choose to set `resolution = 1.5`, which is representative of a micro habitat a lizard might be experiencing. We read and process the flights data using the `rnp_flights_data` function as follows:
+Following the `R` workflow of `throne`, the first step is to read and process the flights data. An important part of this step is the `resolution` argument, which sets the spatial resolution of the tiles of the final thermal landscape prediction. In this example, we set `resolution = 1.5`, which is representative of the microhabitat a lizard might experience. We read and process the flights data with the `rnp_flights_data` function as follows:
 
 ```{r load_flights_data, echo = FALSE}
 load(paste(folder, "case_study_data/c_flights_data.RData", sep = ""))
@@ -110,38 +105,41 @@ c_flights_data <- rnp_flights_data(path = flight_files_path,
                                    resolution = 1.5)
 ```
 
-The outcome will be a flights data `tibble` storing all of surface temperature (`surf_temp`) measurements collected across all flights:
+The result is a flights data `tibble` with all the surface temperature (`surf_temp`) measurements collected across all flights:
 
 ```{r show_head_of_c_flights_data}
 head(c_flights_data)
 ```
 
-We can plot this data using `ggplot2` tools to already get a sense of the thermal characteristics of the study area:
+We can plot these data with `ggplot2` to already get a sense of the thermal characteristics of the study area:
 
-```{r plot_c_flights_data, fig.align='center', fig.width = 8, fig.height = 4}
+```{r plot_c_flights_data, fig.width = 8, fig.height = 4, fig.cap = "Surface temperature of the study area in the three flights; panel titles are the time of each flight."}
 c_flights_data |>
-  mutate(hour = paste(floor(mod_start/60),":", mod_start - floor(mod_start/60) * 60)) |>
+  mutate(hour = sprintf("%02d:%02d", mod_start %/% 60, mod_start %% 60)) |>
   mutate(hour = fct_reorder(hour, mod_start)) |>
   ggplot(aes(x = x, y = y, fill = surf_temp)) +
   geom_raster() +
   scale_fill_viridis(option = "magma") +
   facet_grid(cols = vars(hour)) +
-  theme_void() +
-  theme(strip.text = element_text(size = 12),
-        legend.position = "top") +
-  guides(fill = guide_colorbar(title = "Surface temperature (°C)"))
+  coord_equal() +
+  theme(axis.title = element_blank(), axis.text = element_blank(),
+        axis.line = element_blank(), axis.ticks = element_blank(),
+        panel.grid = element_blank(), legend.position = "top",
+        legend.key.width = unit(2.5, "lines")) +
+  guides(fill = guide_colorbar(title = "Surface temperature (°C)",
+                               title.position = "top"))
 ```
 
 ## Reading and processing OTMs data
 
-The next step would be to read and process the data collected via the OTMs. We can do this through the `rnp_otms_data` function from the `throne` package. Before we do that, we should check the structure of our raw OTM `.csv` files. In this example they look like this:
+The next step is to read and process the data collected by the OTMs, with the `rnp_otms_data` function. Before doing so, we should check the structure of the raw OTM `.csv` files. In this example, they look like this:
 
 ```{r show_head_of_OTM_example_data, echo = FALSE}
 load(paste(folder, "case_study_data/c_example_otm.rda", sep = ""))
 head(c_example_otm)
 ```
 
-By taking a look at this (and other files) we can tell that there is no need to skip any rows when reading them as `.csv` which means that we can set the `rows_skip` argument of `rnp_otms_data` to `0`, such that it can start reading from the first row. We can also see that the column `raw_data_time` contains information on both the date and the time of each measurement and thus, that we should set the `date_col` argument to `1`. We could also specify `time_col = 1`, but that's not necessary as if no `time_col` is specified, `rnp_flights_data` will assume that `date_col = time_col`. Lastly, we can see from this file that the operative temperature measurements are stored in the second column and that, as a result, we should set the `op_temp_col` argument to `2`. With this in mind, we can read and process the OTM data as follows:
+Looking at this (and other) files, we can tell that there is no need to skip any rows when reading them, so we can set the `rows_skip` argument of `rnp_otms_data` to `0` to start reading from the first row. We can also see that the `raw_data_time` column contains both the date and the time of each measurement, so we should set the `date_col` argument to `1`. We could also specify `time_col = 1`, but that is not necessary: if no `time_col` is specified, `rnp_otms_data` assumes that `time_col = date_col`. Lastly, the operative temperatures are stored in the second column, so we should set the `op_temp_col` argument to `2`. With this in mind, we can read and process the OTM data as follows:
 
 ```{r mock_code_showing_how_to_use_rnp_otms_data, eval = FALSE}
 ## The code below is an example of how to read and process the flights data, DO NOT RUN ##
@@ -157,7 +155,7 @@ c_otms_data <- rnp_otms_data(path = otm_files_path,
                              op_temp_col = 2)
 ```
 
-The outcome will be an OTM data `tibble` containing all the observations made by all OTMs:
+The result is an OTM data `tibble` with all the observations made by all OTMs:
 
 ```{r load_otms_data, echo = FALSE}
 # OTMs data is loaded here to minimize computation time. 
@@ -170,13 +168,13 @@ head(c_otms_data)
 
 ## Generate OTM spline models
 
-Having read the OTMs data, the next step is to define **cubic splines models** to describe the thermal dynamics of each OTM on each `doy` during its deployment. To do this, we can use the `gen_otm_splines` function of the `throne` package. For this step, a crucial user input is the `knot_p` parameter which will determine the "wiggliness" of the spline model. [Choosing th appropriate `knot_p` value](https://ggcostoya.github.io/throne/articles/rnp_otms_data_gen_otm_splines.html#choosing-the-appropriate-knot_p-value) is dependent on the recording frequency at which we set our OTMs and the thermal properties of the organism of interest itself. Based on the thermal properties of our organism of interest (*Sceloporus occidentalis*), we would ideally a spline model with 1 knot for every 15 minutes, which is the typical time this lizard takes to acclimate to a new temperature. However, OTMs recorded at a frequency of 1 observation / hour. At this low frequency, we want to preserve as much information on the thermal fluctuations of the OTM as possible which is why setting `knot_p = 1` works fine. To obtain the spline models, we can simply run:
+Having read the OTM data, the next step is to fit **cubic spline models** that describe the thermal dynamics of each OTM on each `doy` of its deployment, with the `gen_otm_splines` function. A crucial input in this step is the `knot_p` argument, which determines the "wiggliness" of the spline models. [Choosing the appropriate `knot_p` value](rnp_otms_data_gen_otm_splines.html#choosing-the-appropriate-knot_p-value) depends on the recording frequency of the OTMs and on the thermal properties of the organism of interest. Based on the thermal properties of *Sceloporus occidentalis*, we would ideally want a spline model with 1 knot every 15 minutes, the typical time this lizard takes to acclimate to a new temperature. However, our OTMs recorded only 1 observation per hour. At such a low frequency, we want to preserve as much information on the thermal fluctuations of the OTMs as possible, which is why setting `knot_p = 1` works fine. To obtain the spline models, we simply run:
 
 ```{r mock_code_showing_how_gen_otm_splines_is_run, eval = FALSE}
 c_otms_splines <- gen_otm_splines(otm_data = c_otms_data, knot_p = 1)
 ```
 
-Which returns a nested `tibble` with all `otm_id` & `doy` specific models (in the column `spline`):
+This returns a nested `tibble` with the model of each `otm_id` and `doy` (in the `spline` column):
 
 ```{r load_splines_data, echo = FALSE}
 # splines are loaded here to save computation time
@@ -189,7 +187,7 @@ c_otms_splines
 
 ## Correcting flight data
 
-The next step in the `throne` package workflow is to correct the data obtained via flights using OTM flights data. To achieve this, we will use the `correct_flighs_data` function. To use the function, we will specify that we want a time correction (`time_correction = TRUE`), that we want the mean to be the metric used for the time correction (`time_correction_metric = "mean"`) but that we do not want a flight-specific correction (`flight_specific_correction = FALSE`, the default parameter): 
+The next step of the `throne` workflow is to correct the flights data with the OTM data, using the `correct_flights_data` function. We specify that we want a time correction (`time_correction = TRUE`) using the mean bias (`time_correction_metric = "mean"`), but no flight-specific correction (`flight_specific_correction = FALSE`):
 
 ```{r correct_flights_data}
 c_flights_data_corr <- correct_flights_data(flights_data = c_flights_data, 
@@ -199,43 +197,36 @@ c_flights_data_corr <- correct_flights_data(flights_data = c_flights_data,
                                             flight_specific_correction = FALSE)
 ```
 
-We can visualize below the effects of the correction process (`Post-correction`) with respect to the data from the original flights (`Pre-correction`).
+We can visualize the effect of the correction by comparing the corrected flights with the original ones:
 
-```{r plot_comparison_pre-post_flight_correction, fig.align='center', fig.height = 7, fig.width = 8}
-# plot the flights pre-correction
-pre_corr <- c_flights_data |>
-  mutate(hour = paste(floor(mod_start/60),":", mod_start - floor(mod_start/60) * 60)) |>
+```{r plot_comparison_pre-post_flight_correction, fig.height = 7, fig.width = 8, fig.cap = "The three flights before (top: surface temperature) and after (bottom: operative temperature) correction with <code>correct_flights_data()</code>, using the time correction with the mean bias and no flight-specific correction."}
+# combine the flights before and after correction
+bind_rows(
+  c_flights_data |> mutate(stage = "Before correction",
+                           temp = surf_temp),
+  c_flights_data_corr |> mutate(stage = "After correction",
+                                temp = op_temp)) |>
+  mutate(stage = fct_inorder(stage)) |>
+  mutate(hour = sprintf("%02d:%02d", mod_start %/% 60, mod_start %% 60)) |>
   mutate(hour = fct_reorder(hour, mod_start)) |>
-  ggplot(aes(x = x, y = y, fill = surf_temp)) +
+  ggplot(aes(x = x, y = y, fill = temp)) +
   geom_raster() +
   scale_fill_viridis(option = "magma") +
-  facet_grid(cols = vars(hour)) +
-  ggtitle("Pre-correction (Surface Temperature)") +
-  theme_void() +
-    theme(strip.text = element_text(size = 12)) +
-  guides(fill = guide_colorbar(title = "Temperature (°C)"))
-
-# plot the flights post-correction
-post_corr <- c_flights_data_corr |>
-  mutate(hour = paste(floor(mod_start/60),":", mod_start - floor(mod_start/60) * 60)) |>
-  mutate(hour = fct_reorder(hour, mod_start)) |>
-  ggplot(aes(x = x, y = y, fill = op_temp)) +
-  geom_raster() +
-  scale_fill_viridis(option = "magma") +
-  facet_grid(cols = vars(hour)) +
-  ggtitle("Post-correction (Operative Temperature)") +
-  theme_void() +
-    theme(strip.text = element_text(size = 12)) +
-  guides(fill = guide_colorbar(title = "Temperature (°C)"))
-
-ggarrange(pre_corr, post_corr, nrow = 2, ncol = 1, common.legend = TRUE, legend = "top")
+  facet_grid(rows = vars(stage), cols = vars(hour), switch = "y") +
+  coord_equal() +
+  theme(axis.title = element_blank(), axis.text = element_blank(),
+        axis.line = element_blank(), axis.ticks = element_blank(),
+        panel.grid = element_blank(), legend.position = "top",
+        legend.key.width = unit(2.5, "lines"),
+        strip.placement = "outside") +
+  guides(fill = guide_colorbar(title = "Temperature (°C)", title.position = "top"))
 ```
 
 ## Match flight to OTM data
 
-The last step before being able to predict thermal landscapes is to match the thermal dynamics of each of the tiles within our corrected flights data to the dynamics of a given OTM. To achieve this, we can use the `match_data` function from the `throne` package. To use this function, two user-specific inputs are needed: `coverage_per` and `error_max`. The first one determines the degree of coverage across multiple flights that a tile needs to have in order to be considered in the matching process. As seen below, our flights had a particularly good overlap:
+The last step before predicting thermal landscapes is to match the thermal dynamics of each tile of the corrected flights data to those of an OTM, with the `match_data` function. This function needs two user-specific inputs: `coverage_per` and `error_max`. The first one sets the share of flights in which a tile must be covered to be considered in the matching. Our flights overlapped particularly well:
 
-```{r plot_coverage_across_flights, message = FALSE, fig.align = 'center', fig.height=4, fig.width= 4.5}
+```{r plot_coverage_across_flights, message = FALSE, fig.height=4, fig.width= 5, fig.cap = "Coverage of each tile across the three flights. Most of the site was covered by all three flights."}
 c_flights_data_corr |>
   group_by(y, x) |>
   summarise(coverage_per = 100*(n()/3)) |>
@@ -243,16 +234,19 @@ c_flights_data_corr |>
   ggplot(aes(x = x, y = y)) +
   geom_raster(aes(fill = coverage_per)) +
   guides(fill = guide_colorbar(title = "Coverage (%)")) +
-  theme_void()
+  coord_equal() +
+  theme(axis.title = element_blank(), axis.text = element_blank(),
+        axis.line = element_blank(), axis.ticks = element_blank(),
+        panel.grid = element_blank())
 ```
 
-In our case, we can set `coverage_per = 1` to ensure that only areas covered across all flights are considered although, for a greater number of flights we would recommend setting `coverage_per = 0.9`. The second input (`error_max`) determines the maximum average absolute error between a tile and OTM dynamics that should be specified as a threshold for the matching. If the average absolute difference between a tile's thermal dynamics and the OTM that best describes it is > `error_max`, that tile is not matched to any OTM and thus should not be considered. In this case, we will follow our own specifications and set `error_max = 5`. Now, we can run the `match_data` function as follows:
+In our case, we can set `coverage_per = 1` to make sure that only the areas covered by all flights are considered, although with a larger number of flights we would recommend `coverage_per = 0.9`. The second input (`error_max`) sets the maximum mean absolute error allowed between the thermal dynamics of a tile and those of its OTM. If the mean absolute difference between a tile and the OTM that best describes it is larger than `error_max`, the tile is not matched to any OTM and is left out. Here, we follow our own recommendations and set `error_max = 5`. We can now run `match_data` as follows:
 
 ```{r mock_code_showing_how_to_run_match_data, eval = FALSE}
 c_matches <- match_data(flights_data = c_flights_data_corr, otm_splines = c_otms_splines, coverage_per = 1, error_max = 5)
 ```
 
-The result will be a matches `tibble` with the OTM that best describes the dynamics of each tile in the site. In the figure below, each tile is colored according to the `otm_id` that best represents it's thermal dynamics.
+The result is a matches `tibble` with the OTM that best describes the dynamics of each tile of the site:
 
 ```{r load_matches, echo = FALSE}
 # matches are laoded to save computation time
@@ -263,33 +257,36 @@ load(paste(folder, "case_study_data/c_matches.RData", sep = ""))
 head(c_matches)
 ```
 
-We can visualize the results of the matching step as shown below:
+We can visualize the results of the matching as shown below:
 
-```{r plot_assigned_OTM_id_map, echo = FALSE, fig.align='center', fig.height = 4, fig.width = 3.5}
+```{r plot_assigned_OTM_id_map, echo = FALSE, fig.height = 4, fig.width = 3.5, fig.cap = "OTM assigned to each tile by <code>match_data()</code>; each colour is a different OTM. Without any user input, the matching picked up the topography of the site, assigning different OTMs to the east- and west-facing sides of the ridge that divides it."}
 c_matches |>
   ggplot(aes(x = x, y = y, fill = otm_id)) +
   geom_raster() +
-  theme_void() +
-  theme(legend.position = "none")
+  # OTM IDs have no order, so they get a categorical (hue) palette, not magma
+  scale_fill_hue(l = 62, c = 80) +
+  coord_equal() +
+  theme(axis.title = element_blank(), axis.text = element_blank(),
+        axis.line = element_blank(), axis.ticks = element_blank(),
+        panel.grid = element_blank(), legend.position = "none")
 ```
 
-In the plot above, each tile is color coded to match the ID of the OTM that best described it (each color is a unique OTM). Without need for user-specified input, the matching process identified the topography of the terrain, assigning different OTMs to the eastern and western facing sides of the ridge that divides the site.
-
-```{r plot_matching_error, echo = FALSE,fig.align = 'center', fig.height=4, fig.width= 4, warning = FALSE}
+```{r plot_matching_error, echo = FALSE, fig.height=4, fig.width= 4.5, warning = FALSE, fig.cap = "Matching error of each tile: the mean absolute difference between its temperatures and those of its OTM (tiles with errors of 10 °C or more are not shown). The error was generally low, and very few tiles exceeded <code>error_max = 5</code> and were left without an OTM."}
 c_matches |>
   filter(error < 10) |>
   ggplot(aes(x = x, y = y, fill = error)) +
   geom_raster() +
-  scale_fill_gradient(low = "white", high = "red") +
-  theme_void() +
-  theme()
+  coord_equal() +
+  theme(axis.title = element_blank(), axis.text = element_blank(),
+        axis.line = element_blank(), axis.ticks = element_blank(),
+        panel.grid = element_blank()) +
+  guides(fill = guide_colorbar(title = "Error (°C)"))
 ```
 
-The matching bias (`error`) was generally very low (a good thing) and the number of tiles that could not be assigned to any OTM when setting `error_max = 5` was minimal (tiles highlighted in black). 
 
 ## Predicting thermal landscapes
 
-Using all the above, we can finally predict the thermal landscapes of the site using the `predict_thermal_landscape` function of the `throne` package. As an example, below we predict the thermal landscape every hour between 6 AM (`mod = 360`) and 9 PM (`mod = 1260`) on August 10th (`doy = 222`). To obtain this prediction we'd simply run:
+Using all the above, we can finally predict the thermal landscapes of the site with the `predict_thermal_landscape` function. As an example, below we predict the thermal landscape every hour between 06:00 (`mod = 360`) and 21:00 (`mod = 1260`) on 10 August (`doy = 222`). To obtain this prediction, we simply run:
 
 ```{r run_example_thermal_landscape_prediction}
 example_prediction <- predict_thermal_landscape(
@@ -299,9 +296,9 @@ example_prediction <- predict_thermal_landscape(
   mod = seq(360,1260, by = 60))
 ```
 
-We can visualize some predictions as follows:
+We can visualize some of these predictions as follows:
 
-```{r visualize_thermal_landscape_prediction, fig.height=6, fig.width = 5, fig.align='center'}
+```{r visualize_thermal_landscape_prediction, fig.height=6.5, fig.width = 5.5, fig.cap = "Predicted operative temperature of the site on 10 August (<code>doy = 222</code>) at 06:00, 09:00, 13:00 and 19:00 (panel titles are hours of the day). Blank tiles could not be matched to any OTM."}
 example_prediction |>
   filter(!is.na(mod)) |>
   filter(mod %in% c(6*60, 9*60, 13*60, 19*60)) |>
@@ -309,15 +306,19 @@ example_prediction |>
   geom_raster() +
   scale_fill_viridis(option = "magma") +
   facet_wrap(~mod/60) +
-  theme_void() +
-  theme(legend.position = "top") +
-  guides(fill = guide_colorbar(title = "Predicted Operative Temperature (°C)"))
+  coord_equal() +
+  theme(axis.title = element_blank(), axis.text = element_blank(),
+        axis.line = element_blank(), axis.ticks = element_blank(),
+        panel.grid = element_blank(), legend.position = "top",
+        legend.key.width = unit(2.5, "lines")) +
+  guides(fill = guide_colorbar(title = "Predicted operative temperature (°C)",
+                               title.position = "top"))
 ```
-Each panel above shows the predicted thermal landscape of the entire site at a given hour of the day. Tiles colored in white are tiles for which no OTM could be assigned during the matching process. 
+
 
 # Ecological application of the method
 
-Once we obtain the prediction of the thermal landscape we can use it to infer characteristics of the thermal environments experienced by the organism of interest. As an example, here we integrate the thermal landscape prediction with the spatial distribution of the home ranges of 10 individual lizards of our population of interest. Below is the mark-recapture example data set we will use:
+Once we have predicted the thermal landscape, we can use it to infer characteristics of the thermal environment experienced by the organism of interest. As an example, here we combine the thermal landscape prediction with the home ranges of 10 lizards of our population. Below is the mark–recapture data set we use:
 
 ```{r load_process_and_visualize_lizard_mr_data, echo = FALSE}
 load(paste(folder, "case_study_data/lizard_mr.RData", sep = ""))
@@ -334,93 +335,112 @@ lizard_mr <- lizard_mr |>
 lizard_mr
 ```
 
-Our spatially explicit mark-recapture data set allows us to estimate each individual's territory as an individual-specific minimum convex polygon. We can plot each individual's home range on top of the predicted thermal landscape at 10 AM as an example:
+Our spatially explicit mark–recapture data allow us to estimate the home range of each individual as a minimum convex polygon. As an example, we can plot the home range of each individual on top of the thermal landscape predicted for 10:00:
 
-```{r plot_lizard_territories_on_top_of_thermal_landscape, fig.height = 5, fig.width = 6, fig.align = 'center'}
-# load necessary package to add a second fill scale
-library(ggnewscale)
-
-# plotting
+```{r plot_lizard_territories_on_top_of_thermal_landscape, fig.height = 5, fig.width = 6, fig.cap = "Home ranges of the 10 lizards (white outlines; minimum convex polygons from the mark–recapture data) on top of the thermal landscape predicted for 10:00."}
 ggplot() +
-  geom_raster(data = example_prediction |>filter(mod == 10*60),
+  geom_raster(data = example_prediction |> filter(mod == 10*60),
               aes(x = x, y = y, fill = pred_op_temp)) +
   scale_fill_viridis(option = "magma") +
-  new_scale_fill() +
   geom_polygon(data = lizard_mr,
-               aes(x = x, y = y, fill = id),
-               alpha = 0.75, col = "black", linewidth = 0.5) +
-  theme_minimal()
+               aes(x = x, y = y, group = id),
+               fill = NA, col = "white", linewidth = 0.8) +
+  coord_equal() +
+  theme(axis.title = element_blank(), axis.text = element_blank(),
+        axis.line = element_blank(), axis.ticks = element_blank(),
+        panel.grid = element_blank()) +
+  guides(fill = guide_colorbar(title = "Predicted operative\ntemperature (°C)"))
 ```
 
-We can hen calculate the average predicted operative temperature experience by each individual within their home range as:
+We can then calculate the predicted operative temperatures experienced by each individual within its home range. To do so, we keep the tiles whose centre falls inside the minimum convex polygon of each lizard, using the `terra` package (which `throne` already depends on):
 
-```{r pseudo_calculation_of_lizard_territories}
-# holder object
-example_pred_lizards <- tibble(id = c(), y = c(), x = c(), mod = c(), pred_op_temp = c())
+```{r calculation_of_lizard_home_ranges}
+# tile centres of the prediction as spatial points
+tiles <- unique(example_prediction[, c("x", "y")])
+tiles_points <- terra::vect(as.data.frame(tiles), geom = c("x", "y"))
 
 # get unique lizard id list
 lizard_list <- unique(lizard_mr$id)
 
-# loop to filter the prediction for each unique lizard's home range
-for(i in 1:length(lizard_list)){
+# filter the prediction for the tiles within each lizard's home range
+example_pred_lizards <- lapply(lizard_list, function(lizard){
 
-  # select polygon for the lizard
-  lizard_polygon <- lizard_mr |>filter(id == lizard_list[i])
+  # home range polygon of the lizard (vertices of its minimum convex polygon)
+  lizard_polygon <- lizard_mr |> filter(id == lizard)
+  home_range <- terra::vect(as.matrix(lizard_polygon[, c("x", "y")]), type = "polygons")
 
-  # filter thermal landscape for rough home-range for each lizard
-  rough_home_range <- example_prediction |>
-    filter(x >= min(lizard_polygon$x) & x <= max(lizard_polygon$x) &
-             y >= min(lizard_polygon$y) & y <= max(lizard_polygon$y)) |>
-    mutate(id = lizard_list[i]) |>
+  # tiles whose centre falls inside the home range
+  inside <- terra::is.related(tiles_points, home_range, "intersects")
+  home_range_tiles <- tiles[inside, ]
+
+  # thermal landscape prediction for those tiles
+  example_prediction |>
+    inner_join(home_range_tiles, by = c("x", "y")) |>
+    mutate(id = lizard) |>
     select(id, y, x, mod, pred_op_temp)
-
-  # bind to holder object
-  example_pred_lizards <- rbind(example_pred_lizards, rough_home_range)
-
-}
+})
+example_pred_lizards <- do.call(rbind, example_pred_lizards)
 ```
 
->**NOTE**: The above is an approximation, for more detailed (and accurate) method to estimate individual home ranges please consider checking ["Using spatial data with R"](https://cengel.github.io/R-spatial/)
+Each tile is 1.2 × 1.2 m, so the area of the tiles selected for each lizard (`tiles_area_m2`) closely matches the area of its home range polygon (`mcp_area_m2`, calculated with the shoelace formula from its vertices):
 
-We can visualize the average predicted operative temperature experienced by each individual within their home range as follows:
+```{r check_home_range_areas}
+# area of each home range polygon
+mcp_areas <- lizard_mr |>
+  group_by(id) |>
+  summarise(mcp_area_m2 = abs(sum(x * lead(y, default = first(y)) -
+                                    lead(x, default = first(x)) * y)) / 2)
 
-```{r plot_average_daytime_op_temp_in_each_lizard_territory, warning = FALSE, fig.align = 'center', fig.height = 4, fig.width = 6}
+# area covered by the tiles selected within each home range
+example_pred_lizards |>
+  distinct(id, x, y) |>
+  count(id, name = "tiles") |>
+  mutate(tiles_area_m2 = tiles * 1.2^2) |>
+  left_join(mcp_areas, by = "id")
+```
+
+::: {.callout .callout-note}
+Here, home ranges are estimated as minimum convex polygons, the simplest home-range estimator. Other estimators (e.g., kernel density or local convex hulls) can be used in the same way: once the home range is a polygon, the tiles within it are selected as above. For more on these methods, see ["Using Spatial Data with R"](https://cengel.github.io/R-spatial/).
+:::
+
+We can visualize the mean predicted operative temperature experienced by each individual within its home range as follows:
+
+```{r plot_average_daytime_op_temp_in_each_lizard_territory, warning = FALSE, message = FALSE, fig.height = 4, fig.width = 6.5, fig.cap = "Mean daytime operative temperature (± standard error) within the home range of each lizard."}
 example_pred_lizards |>
   ggplot(aes(x = pred_op_temp, y = id)) +
-  stat_summary(aes(col = id), linewidth = 1, size = 1) +
-  ylab("Lizard ID") + xlab("Mean day-time operative temperature within home range (C)") +
-  theme_minimal() +
+  stat_summary(aes(col = id), linewidth = 1, size = 0.8) +
+  ylab("Lizard ID") + xlab("Mean daytime operative temperature within home range (°C)") +
   theme(legend.position = "none")
 ```
 
-As seen above, individuals experience substantially different thermal environments on average, but how does this translate by hour of the day?:
+As seen above, individuals experience substantially different thermal environments on average, but how does this change over the day?
 
-```{r plot_mean_operative_temp_in_lizard_territory_by_hour_of_the_day, warning = FALSE, message = FALSE, fig.align = 'center', fig.height = 4, fig.width = 6}
+```{r plot_mean_operative_temp_in_lizard_territory_by_hour_of_the_day, warning = FALSE, message = FALSE, fig.height = 4, fig.width = 6.5, fig.cap = "Mean operative temperature within the home range of each lizard (coloured lines) and across all lizards (black line), by hour of the day."}
 example_pred_lizards |>
   ggplot(aes(x = mod/60, y = pred_op_temp)) +
-  stat_summary(aes(col = id), geom = "line", linewidth = 2, alpha = 0.5) +
-  stat_summary(geom = "line", linewidth = 2) +
-  ylab("Mean day-time operative temperature within home range (C)") +
+  stat_summary(aes(col = id), geom = "line", linewidth = 1.2, alpha = 0.6) +
+  stat_summary(geom = "line", col = "black", linewidth = 1.6) +
+  ylab("Mean operative temperature\nwithin home range (°C)") +
   xlab("Hour of the day") +
-  theme_minimal()
+  labs(colour = "Lizard ID")
 ```
 
-Lastly, we can consider what is the ecological relevance of the different conditions experienced by each individual by examining the percentage of their home range that falls within their **preferred temperature** ($T_{pref}$), which for this species falls between 30 and 35 C. We can visualize this percentage by hour of the day as follows:
+Lastly, we can consider the ecological relevance of the different conditions experienced by each individual by looking at the percentage of its home range within the **preferred temperature range** ($T_{pref}$) of the species, between 30 and 35 °C. We can visualize this percentage by hour of the day as follows:
 
-```{r plot_percentage_of_home_range_within_thermal_optima_range,warning = FALSE, message = FALSE, fig.align = 'center', fig.height = 4, fig.width = 6}
+```{r plot_percentage_of_home_range_within_thermal_optima_range,warning = FALSE, message = FALSE, fig.height = 4, fig.width = 6.5, fig.cap = "Percentage of the home range of each lizard (coloured lines) within the preferred temperature range of the species (30–35 °C), and the mean across lizards (black line), by hour of the day."}
 example_pred_lizards |>
   mutate(at_tpref = ifelse(pred_op_temp >= 30 & pred_op_temp <= 35, 1, 0)) |>
-  group_by(mod, id) |>summarise(at_tpref = mean(at_tpref)) |>
+  group_by(mod, id) |> summarise(at_tpref = mean(at_tpref, na.rm = TRUE)) |>
   ggplot(aes(x = mod / 60, y = at_tpref * 100)) +
-  geom_line(aes(col = id), linewidth = 2, alpha = 0.5) +
-  stat_summary(geom = "line", col = "black", linewidth = 2) +
-  ylab("% of home range within 30 - 35 C") +
+  geom_line(aes(col = id), linewidth = 1.2, alpha = 0.6) +
+  stat_summary(geom = "line", col = "black", linewidth = 1.6) +
+  ylab("% of home range within 30–35 °C") +
   xlab("Hour of the day") +
-  theme_minimal()
+  labs(colour = "Lizard ID")
 
 ```
 
-Individuals differ substantially on the percentage of their home range that falls within their preferred temperature range. This information can be used to infer the potential impact of the thermal landscape on the fitness of each individual.
+Individuals differ substantially in the percentage of their home range that falls within their preferred temperature range. This information can be used to infer the potential impact of the thermal landscape on the fitness of each individual.
 
 
 

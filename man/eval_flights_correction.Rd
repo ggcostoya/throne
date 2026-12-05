@@ -21,8 +21,31 @@ If \code{summary = TRUE}, a summary dataset with information on the mean, median
    for every flight considered. If \code{summary = FALSE}, the function returns
    a raw correction dataset with all observations of surface temperature
    (\code{surf_temp}) and operative temperature (\code{op_temp}) for all tiles
-   where OTMs were deployed for all flights considered.
+   where OTMs were deployed for all flights considered. OTMs more than one tile
+   away from the flights are dropped with a warning, and OTMs that were not
+   recording during a flight are left out of that flight.
 }
 \description{
 Allows users to evaluate the flight correction process
+}
+\examples{
+otm_splines <- gen_otm_splines(otms_data, knot_p = 0.1, verbose = FALSE)
+
+# surface and operative temperature of every OTM tile in every flight
+correction_data <- eval_flights_correction(flights_data, otm_splines)
+head(correction_data)
+
+# summary of the bias of each flight
+eval_flights_correction(flights_data, otm_splines, summary = TRUE)
+
+# surface against operative temperature, with the 1:1 line
+if(requireNamespace("ggplot2", quietly = TRUE)){
+  ggplot2::ggplot(correction_data, ggplot2::aes(x = op_temp, y = surf_temp,
+                                                colour = mod_start)) +
+    ggplot2::geom_point() +
+    ggplot2::geom_abline(intercept = 0, slope = 1, linetype = 2) +
+    ggplot2::labs(x = "Operative temperature (\u00b0C)",
+                  y = "Surface temperature (\u00b0C)")
+}
+
 }

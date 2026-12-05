@@ -20,7 +20,10 @@ recording operative temperatures.}
 day (\code{mod}) for which the thermal landscape should be predicted. All elements
 within \code{mod} must fall within the 0 to 1440 range. If \code{mod} includes
 values when the OTMs were not recording the function will remove them and provide
-a diagnostics message indicating the percentage of predictions removed.}
+a diagnostics message indicating the percentage of predictions removed.
+An OTM counts as recording at a given minute when it took a measurement
+within one sampling interval of it, so splines are never extrapolated
+before an OTM started recording, after it stopped or across gaps.}
 
 \item{year}{The year for which the thermal landscape should be predicted.
 Only needed when \code{otm_splines} contains more than one year.}
@@ -34,4 +37,23 @@ A data frame with a predicted thermal landscape with \code{x}, \code{y},
 Predicts a thermal landscape by integrating information from an OTM-tile match
 object and an \code{otm_splines} object for a specified range of days of the
 year (\code{doy}) and minutes of the day (\code{mod}).
+}
+\examples{
+otm_splines <- gen_otm_splines(otms_data, knot_p = 0.1, verbose = FALSE)
+
+# predict the example site every three hours on day 237 (24 August 2023)
+prediction <- predict_thermal_landscape(matches, otm_splines, doy = 237,
+                                        mod = seq(6 * 60, 18 * 60, by = 180))
+head(prediction)
+
+# map the predicted operative temperature at each time
+if(requireNamespace("ggplot2", quietly = TRUE)){
+  ggplot2::ggplot(prediction, ggplot2::aes(x = x, y = y, fill = pred_op_temp)) +
+    ggplot2::geom_raster() +
+    ggplot2::scale_fill_viridis_c(option = "magma") +
+    ggplot2::facet_wrap(~ mod / 60) +
+    ggplot2::coord_equal() +
+    ggplot2::labs(fill = "Predicted operative\ntemperature (\u00b0C)")
+}
+
 }

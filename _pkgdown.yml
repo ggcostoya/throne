@@ -6,13 +6,13 @@ template:
     heading_font: {google: "Assistant"}
     code_font: {google: "JetBrains Mono"}
     font-size-root: 17px
-    bg: "#fbf8f4"
+    bg: "#ffffff"
     fg: "#1d1730"
     primary: "#8c2981"
     secondary: "#6b6478"
     link-color: "#a3307e"
     headings-font-weight: 600
-    navbar-bg: "#f4eee8"
+    navbar-bg: "#ffffff"
     border-color: "rgba(59, 15, 112, 0.12)"
     code-color: "#a3307e"
 toc:
@@ -34,7 +34,7 @@ navbar:
     menu:
     - text: Reading and processing flight data
       href: articles/rnp_flights_data.html
-    - text: Reading and processing OTM data + Generating OTM splines
+    - text: Reading and processing OTM data + generating OTM splines
       href: articles/rnp_otms_data_gen_otm_splines.html
     - text: Correct flight data
       href: articles/correct_flights_data.html
@@ -60,9 +60,11 @@ reference:
   - match_data
   - predict_thermal_landscape
 - title: Visualisation
-  desc: Draw the throne workflow
+  desc: Draw the throne workflow and animate thermal landscapes
   contents:
   - plot_throne_workflow
+  - plot_throne_logo
+  - plot_dynamic_thermal_landscape
 - title: Datasets
   desc: Example datasets included with the throne package
   contents:

@@ -100,3 +100,26 @@ test_that("OTM coordinates are projected to one UTM zone in either hemisphere", 
                         verbose = FALSE)
   expect_true(all(otms$y > 6e6 & otms$y < 1e7)) # false northing of the south
 })
+
+test_that("day-first and year-first dates are read when month-first fails", {
+  dir <- withr::local_tempdir()
+  write_otm_csv(dir, "O1", c("15/06/2023 13:30", "16/06/2023 08:05"), c(30, 31))
+  write_otm_csv(dir, "O2", c("2023/06/15 13:30", "2023/06/16 08:05"), c(30, 31))
+
+  otms <- rnp_otms_data(dir, date_col = 1, op_temp_col = 2,
+                        metadata = otm_metadata(c("O1", "O2")), verbose = FALSE)
+  otms <- otms[order(otms$otm_id, otms$doy), ]
+  expect_equal(otms$doy, c(166, 167, 166, 167))
+  expect_equal(otms$mod, c(810, 485, 810, 485))
+})
+
+test_that("non-numeric temperatures give an informative error", {
+  dir <- withr::local_tempdir()
+  write_otm_csv(dir, "O1", c("06/15/2023 13:30", "06/15/2023 13:45"), c("30,5", "31,0"))
+
+  expect_error(
+    rnp_otms_data(dir, date_col = 1, op_temp_col = 2,
+                  metadata = otm_metadata("O1"), verbose = FALSE),
+    "non-numeric temperature\\(s\\) in O1.csv \\(e.g., '30,5'\\)"
+  )
+})

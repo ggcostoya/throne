@@ -12,35 +12,35 @@ plot_throne_workflow(
 )
 }
 \arguments{
-\item{highlight}{What to highlight. `"all"` (the default) shows the whole
+\item{highlight}{What to highlight. \code{"all"} (the default) shows the whole
 workflow at full colour. Otherwise, a character vector of steps and/or node
-ids. Steps are `"collect_thermal_images"`, `"collect_otm_data"`,
-`"rnp_flights_data"`, `"rnp_otms_data"`, `"gen_otm_splines"`,
-`"correct_flights_data"`, `"match_data"` and `"predict_thermal_landscape"`.
+ids. Steps are \code{"collect_thermal_images"}, \code{"collect_otm_data"},
+\code{"rnp_flights_data"}, \code{"rnp_otms_data"}, \code{"gen_otm_splines"},
+\code{"correct_flights_data"}, \code{"match_data"} and \code{"predict_thermal_landscape"}.
 Each step highlights the function together with its inputs, arguments and
-output. Node ids (e.g. `"otm_splines"`, `"knot_p"`) highlight single boxes.}
+output. Node ids (e.g. \code{"otm_splines"}, \code{"knot_p"}) highlight single boxes.}
 
-\item{base_family}{Font family for the labels. By default `"Assistant"` if
+\item{base_family}{Font family for the labels. By default \code{"Assistant"} if
 it is installed and the graphics device can use system fonts (e.g. the
-`ragg` or `svglite` devices, RStudio), otherwise `"sans"`.}
+\code{ragg} or \code{svglite} devices, RStudio), otherwise \code{"sans"}.}
 
 \item{code_family}{Font family for function and argument names. By default
-`"JetBrains Mono"` under the same conditions, otherwise `"mono"`.}
+\code{"JetBrains Mono"} under the same conditions, otherwise \code{"mono"}.}
 
 \item{text_size}{Size of the main labels, in mm. The layout is designed for a
-figure about 9 x 7.5 inches; scale `text_size` with the figure.}
+figure about 9 x 7.5 inches; scale \code{text_size} with the figure.}
 }
 \value{
-A `ggplot` object.
+A \code{ggplot} object.
 }
 \description{
-Draws the `throne` workflow as a flow chart: the field data, the software used
+Draws the \code{throne} workflow as a flow chart: the field data, the software used
 to process it, the package's functions, their key arguments and the data each
 step produces. Parts of the workflow can be highlighted, and everything else is
 faded, to show where a step fits in the whole process.
 }
 \details{
-Requires the `ggplot2` package.
+Requires the \code{ggplot2} package.
 }
 \examples{
 if (requireNamespace("ggplot2", quietly = TRUE)) {

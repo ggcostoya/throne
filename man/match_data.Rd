@@ -4,7 +4,13 @@
 \alias{match_data}
 \title{Match flights to OTM data}
 \usage{
-match_data(flights_data, otm_splines, coverage_per, error_max, verbose = TRUE)
+match_data(
+  flights_data,
+  otm_splines,
+  coverage_per = 0.9,
+  error_max = 100,
+  verbose = TRUE
+)
 }
 \arguments{
 \item{flights_data}{A data frame of flights data obtained through \code{rnp_flights_data}
@@ -18,12 +24,12 @@ a tile should have across all flights provided in order to be included in the ma
 Coverage is calculated as the number of times temperature was measured in a given tile
 divided by the total number of flights. Values >= 0.9 are recommended.
 The function warns if fewer than 50\% of tiles meet this coverage.
-If missing, it defaults to 0.9.}
+Defaults to 0.9.}
 
 \item{error_max}{The maximum average absolute error between temperature measurements
 of a tile and an OTM that makes a match between a tile and OTM valid.
 Error is calculated as the average absolute value between the OTM prediction
-and the temperature measurements of the tile. If missing, it defaults to 100,
+and the temperature measurements of the tile. Defaults to 100,
 a sufficiently large number so all tiles are assigned regardless of error.
 The function warns if more than 10\% of tiles cannot be assigned.}
 
@@ -49,4 +55,25 @@ absolute difference between the tile's temperature in each flight and the
 OTM's mean predicted temperature during that flight. The tile is assigned
 the OTM with the lowest error. If several OTMs tie, the first in
 alphabetical order of \code{otm_id} is assigned.
+}
+\examples{
+otm_splines <- gen_otm_splines(otms_data, knot_p = 0.1, verbose = FALSE)
+flights_data_corr <- correct_flights_data(flights_data, otm_splines,
+                                          time_correction = TRUE,
+                                          time_correction_metric = "mean",
+                                          flight_specific_correction = FALSE)
+
+# match every tile to the OTM that best describes it
+matches <- match_data(flights_data_corr, otm_splines, coverage_per = 0.9)
+head(matches)
+
+# map the matching error
+if(requireNamespace("ggplot2", quietly = TRUE)){
+  ggplot2::ggplot(matches, ggplot2::aes(x = x, y = y, fill = error)) +
+    ggplot2::geom_raster() +
+    ggplot2::scale_fill_viridis_c(option = "magma") +
+    ggplot2::coord_equal() +
+    ggplot2::labs(fill = "Error (\u00b0C)")
+}
+
 }

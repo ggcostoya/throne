@@ -30,14 +30,58 @@
 #'    or each flight specifically. If set to \code{TRUE} the second correction
 #'    step will also incorporate the effects of day of the year and minute of day
 #'    into the linear model from which the correction will be performed.
+#' @param calibration How the second correction step converts surface into
+#'    operative temperatures. With \code{"direct"} (default), operative
+#'    temperature is modelled as a function of surface temperature and predicted
+#'    from it. With \code{"inverse"} (the method of Alujević et al. 2025),
+#'    surface temperature is modelled as a function of operative temperature and
+#'    the model is inverted. The direct calibration minimizes the error of each
+#'    corrected temperature, but it pulls extreme temperatures towards the mean
+#'    when the relationship is weak; the inverse calibration preserves the range
+#'    of temperatures, but amplifies noise when the relationship is weak.
 #' @return A processed \code{flights_data} \code{tibble} where IR-measured surface
 #'    temperatures (\code{surf_temp}) has been corrected to operative
-#'    temperatures (\code{op_temp}).
+#'    temperatures (\code{op_temp}). The linear model used for the correction
+#'    is kept in its \code{"correction_model"} attribute. If the time correction
+#'    is applied, flights without tiles where OTMs were recording cannot be
+#'    corrected and get \code{NA}, with a warning.
+#'
+#' @examples
+#' otm_splines <- gen_otm_splines(otms_data, knot_p = 0.1, verbose = FALSE)
+#'
+#' # correct the example flights by time (mean bias) and temperature
+#' flights_data_corr <- correct_flights_data(flights_data, otm_splines,
+#'                                           time_correction = TRUE,
+#'                                           time_correction_metric = "mean",
+#'                                           flight_specific_correction = FALSE)
+#' head(flights_data_corr)
+#'
+#' # model used for the correction
+#' summary(attr(flights_data_corr, "correction_model"))$r.squared
+#'
+#' # map one flight before and after the correction
+#' if(requireNamespace("ggplot2", quietly = TRUE)){
+#'   before <- flights_data[flights_data$mod_start == 741, ]
+#'   after <- flights_data_corr[flights_data_corr$mod_start == 741, ]
+#'   both <- rbind(data.frame(before[, c("x", "y")], temp = before$surf_temp,
+#'                            stage = "Surface temperature"),
+#'                 data.frame(after[, c("x", "y")], temp = after$op_temp,
+#'                            stage = "Operative temperature"))
+#'   both$stage <- factor(both$stage, levels = c("Surface temperature",
+#'                                               "Operative temperature"))
+#'   ggplot2::ggplot(both, ggplot2::aes(x = x, y = y, fill = temp)) +
+#'     ggplot2::geom_raster() +
+#'     ggplot2::scale_fill_viridis_c(option = "magma") +
+#'     ggplot2::facet_wrap(~ stage) +
+#'     ggplot2::coord_equal()
+#' }
+#'
 #' @export
 
 correct_flights_data <- function(flights_data, otm_splines,
                                  time_correction, time_correction_metric,
-                                 flight_specific_correction){
+                                 flight_specific_correction,
+                                 calibration = "direct"){
 
   # checks
   if(missing(time_correction)){stop("Missing `time_correction`, set to TRUE or FALSE")}
@@ -49,139 +93,73 @@ correct_flights_data <- function(flights_data, otm_splines,
            "set to 'mean', 'median' or 'mode'")}
     if(!isTRUE(time_correction_metric %in% c("mean", "median", "mode"))){
       stop("`time_correction_metric` must be 'mean', 'median' or 'mode'")}
-  }else{
-    time_correction_metric <- NA
   }
   if(missing(flight_specific_correction)){
     stop("Missing `flight_specific_correction`, set to TRUE or FALSE")}
-  if(!is.logical(flight_specific_correction)){
+  if(!isTRUE(flight_specific_correction) && !isFALSE(flight_specific_correction)){
     stop("`flight_specific_correction` must be TRUE or FALSE")}
+  if(!isTRUE(calibration %in% c("inverse", "direct"))){
+    stop("`calibration` must be 'inverse' or 'direct'")}
 
-  # add column to identify each flight based on doy and mod start
-  flights_data$flight_id <- paste(flights_data$year, flights_data$doy,
-                                  flights_data$mod_start, sep = "_")
-  flights_list <- unique(flights_data$flight_id)
+  # pair surface and operative temperatures of tiles with OTMs in every flight
+  corr_data <- correction_pairs(flights_data, otm_splines)
 
-  # find closest x and y in flights for each OTM
-  unique_x <- unique(flights_data$x)
-  unique_y <- unique(flights_data$y)
-  unique_otms_xy <- unique(otm_splines[,c("otm_id", "x", "y")])
-  for(i in 1:nrow(unique_otms_xy)){
-    which_x <- which.min(abs(unique_otms_xy$x[i] - unique_x))
-    which_y <- which.min(abs(unique_otms_xy$y[i] - unique_y))
-    unique_otms_xy$x[i] <- unique_x[which_x]
-    unique_otms_xy$y[i] <- unique_y[which_y]
-  }
-
-  # re-assign x and y coordinates to OTM splines
-  otm_splines <- otm_splines[, !(names(otm_splines) %in% c("x", "y"))]
-  otm_splines <- tibble::as_tibble(
-    merge(otm_splines, unique_otms_xy, by = "otm_id"))
-
-  # generate holder correlation data frame
-  corr_data <- data.frame(x = c(), y = c(), year = c(), doy = c(),
-                          mod_start = c(), mod_end = c(),
-                          surf_temp = c(), op_temp = c())
-
-  # start loop to get correction data for each flight
-  for(i in 1:length(flights_list)){
-
-    # filter data for flight of interest and spines on doy when flight took place
-    flight <- flights_data[flights_data$flight_id == flights_list[i],]
-    flight_splines <- otm_splines[otm_splines$year == mean(flight$year) &
-                                    otm_splines$doy == mean(flight$doy),]
-    flight_splines$op_temp <- NA # generate op_temp column
-    mod_range <- c(mean(flight$mod_start):mean(flight$mod_end)) # get mod range of flight
-
-    # predict operative temperatures during mod range of flight
-    for(j in seq_len(nrow(flight_splines))){
-      flight_splines$op_temp[j] <- mean_spline_temp(
-        flight_splines$spline[[j]], min(mod_range), max(mod_range))
-    }
-
-    # merge to get correction data, select columns of interest and bind to holder
-    flight_corr_data <- merge(flight, flight_splines, by = c("year", "doy", "x", "y"))
-    flight_corr_data <- flight_corr_data[,c("x","y","year","doy","mod_start",
-                                            "mod_end","surf_temp", "op_temp")]
-    corr_data <- rbind(corr_data, flight_corr_data)
-
-  }
-
-  # drop OTM-days without a valid spline
-  corr_data <- corr_data[!is.na(corr_data$op_temp), ]
-  if(nrow(corr_data) == 0){
-    stop("No tiles with OTMs found in the flights, check that coordinates match")}
-
-  # calculate time correction factors if specified with user metric
+  # calculate time correction factors with user metric and apply them
   if(isTRUE(time_correction)){
-    if(time_correction_metric == "mode"){
-      # define function to calculate mode
-      find_mode <- function(x) {
-        x <- round(x, digits = 1)
-        ux <- unique(x)
-        tab <- tabulate(match(x, ux))
-        most_freq <- ux[tab == max(tab)]
-        mode <- mean(most_freq, na.rm = T) # find mean if multiple modes
-        return(mode)
-      }
-      time_correction_factors <- corr_data |>
-        dplyr::group_by(get("year"), get("doy"), get("mod_start")) |>
-        dplyr::summarise(time_corr_factor = find_mode(get("op_temp") - get("surf_temp"))) |>
-        dplyr::ungroup()
-      colnames(time_correction_factors) <- c("year","doy","mod_start","time_corr_factor")
-    }else if(time_correction_metric == "median"){
-      time_correction_factors <- corr_data |>
-        dplyr::group_by(get("year"), get("doy"), get("mod_start")) |>
-        dplyr::summarise(time_corr_factor = stats::median(get("op_temp") - get("surf_temp"))) |>
-        dplyr::ungroup()
-      colnames(time_correction_factors) <- c("year","doy","mod_start","time_corr_factor")
-    }else{
-      time_correction_factors <- corr_data |>
-        dplyr::group_by(get("year"), get("doy"), get("mod_start")) |>
-        dplyr::summarise(time_corr_factor = mean(get("op_temp") - get("surf_temp"))) |>
-        dplyr::ungroup()
-      colnames(time_correction_factors) <- c("year","doy","mod_start","time_corr_factor")
-    }
+    metric <- switch(time_correction_metric,
+                     mean = mean, median = stats::median, mode = find_mode)
+    time_correction_factors <- corr_data |>
+      dplyr::group_by(get("year"), get("doy"), get("mod_start")) |>
+      dplyr::summarise(time_corr_factor = metric(get("op_temp") - get("surf_temp"))) |>
+      dplyr::ungroup()
+    colnames(time_correction_factors) <- c("year", "doy", "mod_start", "time_corr_factor")
 
-    # merge time correction factors with correction data and apply correction
+    # apply correction to correction data and flights
     corr_data <- merge(corr_data, time_correction_factors,
                        by = c("year", "doy", "mod_start"), all = TRUE)
     corr_data$surf_temp <- corr_data$surf_temp + corr_data$time_corr_factor
-
-    # merge time correction factors with correction data and apply correction
     flights_data <- merge(flights_data, time_correction_factors,
-                          by = c('year', 'doy', 'mod_start'), all = TRUE)
+                          by = c("year", "doy", "mod_start"), all = TRUE)
     flights_data$surf_temp <- flights_data$surf_temp + flights_data$time_corr_factor
 
+    # flights without OTM tiles have no time correction factor
+    uncorrected <- unique(flights_data[is.na(flights_data$time_corr_factor),
+                                       c("year", "doy", "mod_start")])
+    if(nrow(uncorrected) > 0){
+      warning(nrow(uncorrected), " flight(s) had no tiles with recording OTMs and ",
+              "could not be time corrected, their `op_temp` is NA: ",
+              paste(uncorrected$year, uncorrected$doy, uncorrected$mod_start,
+                    sep = "_", collapse = ", "), call. = FALSE)}
   }
 
-  # apply flight specific correction if specified by user
-  if(isTRUE(flight_specific_correction)){
-    # fit linear model extract coefficients and apply correction if flight specific correction is TRUE
-    model <- stats::lm(surf_temp ~ op_temp + doy + mod_start, data = corr_data)
-    alpha <- model$coefficients[1]
-    beta_op_temp <- model$coefficients[2]
-    beta_doy <- model$coefficients[3]
-    beta_mod <- model$coefficients[4]
-    flights_data$op_temp <- (flights_data$surf_temp - alpha -
-                               beta_doy*flights_data$doy - beta_mod*flights_data$mod_start)/beta_op_temp
+  # model linking surface and operative temperatures, with doy and mod for
+  # flight specific corrections
+  predictors <- if(isTRUE(flight_specific_correction)) " + doy + mod_start" else ""
+  if(calibration == "direct"){
+
+    # predict operative temperature from surface temperature
+    model <- stats::lm(stats::as.formula(paste("op_temp ~ surf_temp", predictors)),
+                       data = corr_data)
+    flights_data$op_temp <- stats::predict(model, newdata = flights_data)
 
   }else{
-    # run model for correction if flight specific correction is FALSE
-    model <- stats::lm(surf_temp ~ op_temp, data = corr_data)
-    alpha <- model$coefficients[1]
-    beta <- model$coefficients[2]
-    flights_data$op_temp <- (flights_data$surf_temp - alpha)/beta
+
+    # model surface temperature from operative temperature and invert the model
+    model <- stats::lm(stats::as.formula(paste("surf_temp ~ op_temp", predictors)),
+                       data = corr_data)
+    b <- model$coefficients
+    offset <- if(isTRUE(flight_specific_correction)){
+      b[["doy"]] * flights_data$doy + b[["mod_start"]] * flights_data$mod_start
+    }else{
+      0
+    }
+    flights_data$op_temp <- (flights_data$surf_temp - b[["(Intercept)"]] - offset) / b[["op_temp"]]
 
   }
 
-  # select columns of interest and return
+  # select columns of interest, keep the model and return
   flights_data <- flights_data[, c("x", "y", "year", "doy", "mod_start", "mod_end", "op_temp")]
+  attr(flights_data, "correction_model") <- model
+
   return(flights_data)
-
 }
-
-
-
-
-

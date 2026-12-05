@@ -30,6 +30,7 @@
 #'   plot_throne_workflow(highlight = c("match_data", "predict_thermal_landscape"))
 #' }
 #'
+#' @md
 #' @export
 plot_throne_workflow <- function(highlight = "all", base_family = NULL,
                                  code_family = NULL, text_size = 3.5) {

@@ -17,12 +17,33 @@
 #'    within \code{mod} must fall within the 0 to 1440 range. If \code{mod} includes
 #'    values when the OTMs were not recording the function will remove them and provide
 #'    a diagnostics message indicating the percentage of predictions removed.
+#'    An OTM counts as recording at a given minute when it took a measurement
+#'    within one sampling interval of it, so splines are never extrapolated
+#'    before an OTM started recording, after it stopped or across gaps.
 #' @param year The year for which the thermal landscape should be predicted.
 #'    Only needed when \code{otm_splines} contains more than one year.
 #'
 #' @return A data frame with a predicted thermal landscape with \code{x}, \code{y},
 #'    (UTM coordinates), \code{doy},\code{mod} and predicted operative temperature
 #'    columns (\code{pred_op_temp}).
+#'
+#' @examples
+#' otm_splines <- gen_otm_splines(otms_data, knot_p = 0.1, verbose = FALSE)
+#'
+#' # predict the example site every three hours on day 237 (24 August 2023)
+#' prediction <- predict_thermal_landscape(matches, otm_splines, doy = 237,
+#'                                         mod = seq(6 * 60, 18 * 60, by = 180))
+#' head(prediction)
+#'
+#' # map the predicted operative temperature at each time
+#' if(requireNamespace("ggplot2", quietly = TRUE)){
+#'   ggplot2::ggplot(prediction, ggplot2::aes(x = x, y = y, fill = pred_op_temp)) +
+#'     ggplot2::geom_raster() +
+#'     ggplot2::scale_fill_viridis_c(option = "magma") +
+#'     ggplot2::facet_wrap(~ mod / 60) +
+#'     ggplot2::coord_equal() +
+#'     ggplot2::labs(fill = "Predicted operative\ntemperature (\u00b0C)")
+#' }
 #'
 #' @export
 
@@ -49,17 +70,6 @@ predict_thermal_landscape <- function(matches, otm_splines, doy, mod, year = NUL
   if(!all(mod >= 0 & mod <= 1440)){
     stop("Some `mod` fall outside day range, set between 0 and 1440")}
 
-  # get minimum and maximum doy
-  min_doy <- min(otm_splines$doy, na.rm = T)
-  max_doy <- max(otm_splines$doy, na.rm = T)
-
-  # latest first minute recorded on the first day and earliest last minute
-  # recorded on the last day across all OTMs
-  first_day <- otm_splines$spline[otm_splines$doy == min_doy & has_spline]
-  last_day <- otm_splines$spline[otm_splines$doy == max_doy & has_spline]
-  min_mod <- max(vapply(first_day, function(s) min(s$x), numeric(1)), -Inf)
-  max_mod <- min(vapply(last_day, function(s) max(s$x), numeric(1)), Inf)
-
   # generate thermal landscape object
   landscape <- matches[, !names(matches) %in% "error"]
   landscape <- landscape[!is.na(landscape$otm_id),]
@@ -70,7 +80,9 @@ predict_thermal_landscape <- function(matches, otm_splines, doy, mod, year = NUL
   pred <- lapply(seq_len(nrow(combos)), function(i){
     k <- which(otm_splines$otm_id == combos$otm_id[i] & otm_splines$doy == combos$doy[i])
     if(length(k) > 0 && has_spline[k[1]]){
-      pred_op_temp <- stats::predict(otm_splines$spline[[k[1]]], mod)$y
+      spline <- otm_splines$spline[[k[1]]]
+      pred_op_temp <- stats::predict(spline, mod)$y
+      pred_op_temp[!in_spline_range(spline, mod)] <- NA # only when the OTM was recording
     }else{
       pred_op_temp <- rep(NA_real_, length(mod))
     }
@@ -82,13 +94,7 @@ predict_thermal_landscape <- function(matches, otm_splines, doy, mod, year = NUL
   # merge landscape with predictions and clean output
   landscape_pred <- merge(landscape, pred, by = "otm_id", all = TRUE)
 
-  # remove predictions that fell outside of the range when OTMs were recording
-  landscape_pred$pred_op_temp <- ifelse(
-    landscape_pred$doy == min_doy & landscape_pred$mod < min_mod, NA,
-    landscape_pred$pred_op_temp)
-  landscape_pred$pred_op_temp <- ifelse(
-    landscape_pred$doy == max_doy & landscape_pred$mod > max_mod, NA,
-    landscape_pred$pred_op_temp)
+  # remove predictions when OTMs were not recording or had no spline
   temps_removed <- sum(is.na(landscape_pred$pred_op_temp))
   if(temps_removed > 0){
     message(paste(round(100 *(temps_removed/nrow(landscape_pred)), digits = 2),

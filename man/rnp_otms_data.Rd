@@ -25,9 +25,10 @@ for each measurement}
 OTM \code{.csv} files. If omitted, it defaults to \code{0}.}
 
 \item{date_col}{An integer >= 1 indicating the column in the OTM \code{.csv} file
-that contains date of the measurement. Dates need to be in MM/DD/YYYY
-format, or in MM/DD/YYYY HH:MM:SS or MM/DD/YYYY HH:MM format if
-\code{time_col} is not specified.}
+that contains date of the measurement. Dates can be in MM/DD/YYYY,
+DD/MM/YYYY or YYYY/MM/DD format (tried in that order, keeping the first
+that reads every row), followed by the time (HH:MM:SS or HH:MM, 24-hour or
+with AM/PM) if \code{time_col} is not specified.}
 
 \item{time_col}{An integer >= 1 indicating the column in the OTM \code{.csv} file
 that contains the time of the measurement. Times need to be in HH:MM:SS or HH:MM
@@ -54,4 +55,32 @@ A \code{tibble} where each row represents a unique operative temperature
 \description{
 Read and processes data from multiple operative temperature model (OTM)
 \code{.csv} files and adds metadata
+}
+\examples{
+# write the recordings of two example OTMs as .csv files, with the date and
+# time in the first column and the temperature in the second
+path <- file.path(tempdir(), "otms")
+dir.create(path, showWarnings = FALSE)
+for(id in c("OTM01", "OTM07")){
+  otm <- otms_data[otms_data$otm_id == id, ]
+  moment <- as.POSIXct(paste0(otm$year, "-01-01"), tz = "UTC") +
+    (otm$doy - 1) * 86400 + otm$mod * 60
+  utils::write.csv(data.frame(date_time = format(moment, "\%m/\%d/\%Y \%H:\%M"),
+                              temperature = otm$op_temp),
+                   file.path(path, paste0(id, ".csv")), row.names = FALSE)
+}
+
+# read and process them
+otms <- rnp_otms_data(path, date_col = 1, op_temp_col = 2,
+                      metadata = otms_metadata)
+head(otms)
+
+# plot the temperature recorded by each OTM over the days of the deployment
+if(requireNamespace("ggplot2", quietly = TRUE)){
+  ggplot2::ggplot(otms, ggplot2::aes(x = doy + mod / 1440, y = op_temp,
+                                     colour = otm_id)) +
+    ggplot2::geom_line() +
+    ggplot2::labs(x = "Day of the year", y = "Operative temperature (\u00b0C)")
+}
+
 }

@@ -9,3 +9,4 @@
 ^vignettes/example\.Rmd\.orig$
 ^sandbox$
 ^vignettes/example\.Rmd$
+^data-raw$

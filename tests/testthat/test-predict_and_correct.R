@@ -40,8 +40,9 @@ test_that("predictions outside the recording window are removed", {
     p <- predict_thermal_landscape(matches, splines, doy = 166:167, mod = c(300, 780, 1300)),
     "were removed"
   )
-  expect_equal(p$doy, c(166, 166, 167, 167))
-  expect_equal(p$mod, c(780, 1300, 300, 780))
+  # splines are not extrapolated before or after the recordings of any day
+  expect_equal(p$doy, c(166, 167))
+  expect_equal(p$mod, c(780, 780))
 })
 
 test_that("flight correction recovers operative temperatures and respects year", {

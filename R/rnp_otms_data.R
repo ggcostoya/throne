@@ -14,9 +14,10 @@
 #' @param rows_skip An integer >= 0 indicating the rows to skip when reading
 #'    OTM \code{.csv} files. If omitted, it defaults to \code{0}.
 #' @param date_col An integer >= 1 indicating the column in the OTM \code{.csv} file
-#'    that contains date of the measurement. Dates need to be in MM/DD/YYYY
-#'    format, or in MM/DD/YYYY HH:MM:SS or MM/DD/YYYY HH:MM format if
-#'    \code{time_col} is not specified.
+#'    that contains date of the measurement. Dates can be in MM/DD/YYYY,
+#'    DD/MM/YYYY or YYYY/MM/DD format (tried in that order, keeping the first
+#'    that reads every row), followed by the time (HH:MM:SS or HH:MM, 24-hour or
+#'    with AM/PM) if \code{time_col} is not specified.
 #' @param time_col An integer >= 1 indicating the column in the OTM \code{.csv} file
 #'    that contains the time of the measurement. Times need to be in HH:MM:SS or HH:MM
 #'    format. If not specified, it will try to extract the date information
@@ -34,6 +35,33 @@
 #'    that occurred in a given \code{year}, date of the year (\code{doy}) and minute of
 #'    the day (\code{mod}). The \code{tibble} will have as many additional columns as
 #'    metadata characteristics included in \code{metadata}.
+#'
+#' @examples
+#' # write the recordings of two example OTMs as .csv files, with the date and
+#' # time in the first column and the temperature in the second
+#' path <- file.path(tempdir(), "otms")
+#' dir.create(path, showWarnings = FALSE)
+#' for(id in c("OTM01", "OTM07")){
+#'   otm <- otms_data[otms_data$otm_id == id, ]
+#'   moment <- as.POSIXct(paste0(otm$year, "-01-01"), tz = "UTC") +
+#'     (otm$doy - 1) * 86400 + otm$mod * 60
+#'   utils::write.csv(data.frame(date_time = format(moment, "%m/%d/%Y %H:%M"),
+#'                               temperature = otm$op_temp),
+#'                    file.path(path, paste0(id, ".csv")), row.names = FALSE)
+#' }
+#'
+#' # read and process them
+#' otms <- rnp_otms_data(path, date_col = 1, op_temp_col = 2,
+#'                       metadata = otms_metadata)
+#' head(otms)
+#'
+#' # plot the temperature recorded by each OTM over the days of the deployment
+#' if(requireNamespace("ggplot2", quietly = TRUE)){
+#'   ggplot2::ggplot(otms, ggplot2::aes(x = doy + mod / 1440, y = op_temp,
+#'                                      colour = otm_id)) +
+#'     ggplot2::geom_line() +
+#'     ggplot2::labs(x = "Day of the year", y = "Operative temperature (\u00b0C)")
+#' }
 #'
 #' @export
 
@@ -110,19 +138,29 @@ rnp_otms_data <- function(path, rows_skip, date_col, time_col, op_temp_col,
     if(op_temp_col > ncol(otm_file)){
       stop(paste(file_name, "has less columns than `op_temp_col`"))}
 
-    # check date and time formats and get year, day of year and minute of day
+    # parse dates and times, trying month-first, day-first and year-first dates
+    # and keeping the first that reads every row
+    date_orders <- c("mdy", "dmy", "ymd")
     if(date_col == time_col){
-      moment <- suppressWarnings(lubridate::parse_date_time(
-        otm_file[, date_col], orders = c("mdy IMSp", "mdy IMp", "mdy HMS", "mdy HM")))
+      for(date_order in date_orders){
+        moment <- suppressWarnings(lubridate::parse_date_time(
+          otm_file[, date_col], orders = paste(date_order, c("IMSp", "IMp", "HMS", "HM"))))
+        if(!anyNA(moment)){break}
+      }
       if(anyNA(moment)){
         stop(paste("incorrect `date` column format for", file_name,
-                   "it should be MM/DD/YYYY HH:MM:SS or MM/DD/YYYY HH:MM"))}
+                   "it should be MM/DD/YYYY HH:MM:SS, DD/MM/YYYY HH:MM:SS or",
+                   "YYYY/MM/DD HH:MM:SS (seconds optional)"))}
       date <- moment
     }else{
-      date <- suppressWarnings(lubridate::mdy(otm_file[, date_col]))
+      for(date_order in date_orders){
+        date <- suppressWarnings(lubridate::parse_date_time(otm_file[, date_col],
+                                                            orders = date_order))
+        if(!anyNA(date)){break}
+      }
       if(anyNA(date)){
         stop(paste("incorrect `date` column format for", file_name,
-                   "it should be MM/DD/YYYY"))}
+                   "it should be MM/DD/YYYY, DD/MM/YYYY or YYYY/MM/DD"))}
       moment <- suppressWarnings(lubridate::parse_date_time(
         otm_file[, time_col], orders = c("IMSp", "IMp", "HMS", "HM")))
       if(anyNA(moment)){
@@ -130,12 +168,21 @@ rnp_otms_data <- function(path, rows_skip, date_col, time_col, op_temp_col,
                    "it should be HH:MM:SS or HH:MM"))}
     }
 
+    # operative temperatures must be numbers
+    op_temp <- suppressWarnings(as.numeric(otm_file[, op_temp_col]))
+    not_numeric <- is.na(op_temp) & !is.na(otm_file[, op_temp_col]) &
+      trimws(as.character(otm_file[, op_temp_col])) != ""
+    if(any(not_numeric)){
+      stop(paste0("non-numeric temperature(s) in ", file_name, " (e.g., '",
+                  otm_file[which(not_numeric)[1], op_temp_col], "'), check `op_temp_col`",
+                  " and that decimals use a point"))}
+
     tick(pb, i)
     data.frame(otm_id = otm_ids[i],
                year = lubridate::year(date),
                doy = lubridate::yday(date),
                mod = lubridate::hour(moment) * 60 + lubridate::minute(moment),
-               op_temp = otm_file[, op_temp_col])
+               op_temp = op_temp)
   })
   close_bar(pb)
   if(verbose){message("OTM data reading and processing complete!")}

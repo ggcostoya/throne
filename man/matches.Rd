@@ -5,7 +5,7 @@
 \alias{matches}
 \title{Example matches data}
 \format{
-A \code{data.frame} of 4180 rows and 5 columns
+A \code{data.frame} of 6169 rows and 5 columns
 \describe{
 \item{x}{A numeric column indicating the horizontal UTM coordinate}
 \item{y}{A numeric column indicating the vertical UTM coordinate}
@@ -22,14 +22,13 @@ matches
 }
 \description{
 A \code{data.frame} indicating the OTM that best described the dynamics of a
-given tile. This data was generated with the \code{match_data} function of
-throne 1.0, which matched many tiles on whole-metre grids using the pooled
-measurements of several tiles (see \code{NEWS.md}), from flights processed
-using \code{rnp_flights_data} with a spatial resolution of 1 m2, an OTM splines
-\code{tibble} generated using \code{gen_otm_splines} setting the
-\code{knot_p = 0.02} built from the \code{otms_data} data set
-that is also included in \code{throne}, and by setting \code{error_max = 100}
-and \code{coverage_per = 0.9}.
+given tile. This data was generated from the \code{flights_data} and
+\code{otms_data} data sets that are also included in \code{throne}: OTM splines
+were generated using \code{gen_otm_splines} setting \code{knot_p = 0.02}, flights
+were corrected using \code{correct_flights_data} with the time correction
+(\code{time_correction_metric = "mean"}), no flight-specific correction and the
+default direct calibration, and tiles were matched using \code{match_data}
+setting \code{error_max = 100} and \code{coverage_per = 0.9}.
 }
 \examples{
 matches

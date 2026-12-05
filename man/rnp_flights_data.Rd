@@ -43,3 +43,29 @@ area-weighted mean of the native pixels that overlap it. Pixels with a value
 of exactly 0 are treated as missing data (the value photogrammetry software
 such as Pix4D writes outside the mapped area) and are excluded from the mean.
 }
+\examples{
+# write two of the example flights as orthomosaics (.tif) in UTM zone 11N
+path <- file.path(tempdir(), "flights")
+dir.create(path, showWarnings = FALSE)
+for(id in c("VAL2_01", "VAL2_11")){
+  mod <- c(VAL2_01 = 515, VAL2_11 = 741)[[id]]
+  flight <- flights_data[flights_data$mod_start == mod, c("x", "y", "surf_temp")]
+  flight_raster <- terra::rast(flight, type = "xyz", crs = "EPSG:32611")
+  terra::writeRaster(flight_raster, file.path(path, paste0(id, ".tif")),
+                     overwrite = TRUE)
+}
+
+# read them back at a resolution of 4 m^2 (2 m tiles)
+flights <- rnp_flights_data(path, flights_metadata, resolution = 4)
+head(flights)
+
+# map the surface temperature of each flight
+if(requireNamespace("ggplot2", quietly = TRUE)){
+  ggplot2::ggplot(flights, ggplot2::aes(x = x, y = y, fill = surf_temp)) +
+    ggplot2::geom_raster() +
+    ggplot2::scale_fill_viridis_c(option = "magma") +
+    ggplot2::facet_wrap(~ mod_start) +
+    ggplot2::coord_equal()
+}
+
+}

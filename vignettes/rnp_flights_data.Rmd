@@ -12,74 +12,71 @@ output:
 ---
 
 ```{r setup, include=FALSE, message = FALSE}
-knitr::opts_chunk$set(echo = TRUE, dev = "ragg_png", dpi = 144,
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center", dev = "ragg_png", dpi = 144,
                       dev.args = list(bg = "transparent"))
 library(throne)
 library(ggplot2)
 library(dplyr)
 library(viridis)
 library(forcats)
+source("plot_theme.R")
 ```
 
 # Overview
 
-The goal of this vignette is to illustrate the process behind the `rnp_flights_data` (**r**ead a**n**d **p**rocess flights data) function of the `throne` package. This function enables processing of raw `.tif` files obtained by combining images collected during a drone flight (see the [Flying drones and obtaining thermal orthomosaics vignette](https://ggcostoya.github.io/throne/articles/drone_setup.html)) into a data frame structure easily manageable in `R`. This data frame will later be related to operative temperature model (**OTM**) data to finally predict thermal landscapes. Below, we highlight the section of the package's workflow that is covered in this vignette:
+The goal of this vignette is to illustrate how the `rnp_flights_data` (**r**ead a**n**d **p**rocess flights data) function of `throne` works. This function turns the raw `.tif` files obtained by combining the images collected during each drone flight (see the [Collect and process thermal images vignette](collect_n_process_thermal_images.html)) into a data frame that is easy to handle in `R`. These data will later be related to operative temperature model (**OTM**) data to predict thermal landscapes. Below, we highlight the part of the workflow covered in this vignette:
 
-```{r show_workflow_image, echo=FALSE, fig.align = 'center', out.width = '100%', fig.width = 9, fig.height = 7.5, fig.alt = "Flow chart of the throne workflow, highlighting the steps covered in this article"}
+```{r show_workflow_image, echo=FALSE, fig.cap = "The part of the <code>throne</code> workflow covered in this article: reading thermal orthomosaics and their metadata into a flights data set with <code>rnp_flights_data()</code>. Highlighted boxes are the steps covered in this article; faded boxes are covered in other articles.", out.width = '100%', fig.width = 9, fig.height = 7.5, fig.alt = "Flow chart of the throne workflow, highlighting the steps covered in this article"}
 throne::plot_throne_workflow(highlight = "rnp_flights_data")
 ```
 
-Next, we present how the `rnp_flights_data` function works by discussing it's inputs, processes and output
+Next, we present how `rnp_flights_data` works by discussing its inputs, processes and output.
 
 # Inputs
 
-The `rnp_flights_data` takes in 3 inputs:
+`rnp_flights_data` takes 3 inputs:
 
-1.  The **`path`** to the directory where all thermal orthomosaics (i.e., `.tif` files) for flights are stored.
-
-2.  A `data.frame` with **`metadata`** for each flight. This `data.frame` must contain specific columns indicating the `flight_id`, the `date` when the flight took place and the times at which the flight started and ended. For more specific information please check the function's documentation [here](https://ggcostoya.github.io/throne/reference/rnp_flights_data.html). Below is an example data set included with `throne` illustrating how the `metadata` should be structured:
+1. **`path`**: the path to the folder where the thermal orthomosaics (`.tif` files) of all flights are stored.
+2. **`metadata`**: a `data.frame` with the metadata of each flight. It must contain specific columns indicating the `flight_id`, the `date` of the flight and the times at which it started and ended. For more details, see the [function's documentation](../reference/rnp_flights_data.html). Below is an example data set included in `throne` that shows how `metadata` should be structured:
 
 ```{r show_head_of_flights_metadata, echo = FALSE}
 flights_metadata
 ```
 
-3. The spatial `resolution` to which the `.tif` files should be summarized to in $m^2$. This parameter will control the spatial resolution of the final output and should be chosen according to the spatial scale of the study organism. The lower boundry for spatial resolution is set to $0.5 m^2$ and while there is no upper boundry we recommend users to set `resolution` to a value that is not larger than the area they are studying. 
+3. **`resolution`**: the spatial resolution, in m², to which the `.tif` files should be summarized. This parameter controls the spatial resolution of the output and should be chosen according to the spatial scale of the study organism. Its lower limit is 0.5 m² and, while there is no upper limit, we recommend not setting `resolution` to a value larger than the study area.
 
 # Processes
 
-To transform the original `.tif` files, the `rnp_flights_data` goes through the following steps for all `.tif` files specified:
+To transform the original `.tif` files, `rnp_flights_data` goes through the following steps for each `.tif` file:
 
-1.  Read each specified `.tif` file as a as a raster object using the `rast` function from the [`terra`](https://rspatial.org/pkg/) package.
-
-2. Re-scale the resolution of the raster object to the desired spatial `resolution` using `terra`'s `aggregate` function.
-
-3. Transform the raster object into a `data.frame`.
-
-4. Add metadata information, including the `year`, day of the year (`doy`) and minute of the day when the flight started (`mod_start`) and ended (`mod_end`). 
+1. **Read** the `.tif` file as a raster object with the `rast` function of the [`terra`](https://rspatial.org/pkg/) package.
+2. **Rescale** the raster to the desired spatial `resolution` with `terra`'s `aggregate` function.
+3. **Convert** the raster into a `data.frame`.
+4. **Add metadata**, including the `year`, the day of the year (`doy`) and the minute of the day when the flight started (`mod_start`) and ended (`mod_end`).
 
 ::: {.callout .callout-note}
-Working `doy` and `mod` allows the user to work with numeric colums. This simplifies the management of the data, as dates and times have unique data formats in the `R` environment that are often difficult to handle and may lead unintended errors. Nonetheless, these formats can be  transformed back into more  interpretable temporal scales for visualization purposes, [by using the `as.Date` function to transform `doy` (also known as Julian date) back into a YYYY-MM-DD format](https://stackoverflow.com/questions/24200014/convert-day-of-year-to-date) and dividing by 60 for `mod` to get hours.
+Working with `doy` and `mod` means working with numeric columns. This simplifies data management, as dates and times have their own formats in `R` that are often difficult to handle and may lead to unintended errors. Nonetheless, they can easily be transformed back into more interpretable scales for visualization: [use the `as.Date` function to transform `doy` (also known as Julian day) back into a YYYY-MM-DD date](https://stackoverflow.com/questions/24200014/convert-day-of-year-to-date), and divide `mod` by 60 to get hours.
 :::
 
 # Output
 
-The final output of `rnp_flights_data` is a `data.frame` with the following columns:
+The output of `rnp_flights_data` is a `data.frame` with the following columns:
 
 - `x` and `y`: [UTM coordinates](https://en.wikipedia.org/wiki/Universal_Transverse_Mercator_coordinate_system).
-- `year`, `doy`, `mod_start`, `mod_end`: The year, day of the year, minute of the day when the flight started and ended respectively.
-- `surf_temp`: Surface IR-measured temperature (°C).
+- `year`, `doy`, `mod_start` and `mod_end`: the year, the day of the year, and the minutes of the day when the flight started and ended.
+- `surf_temp`: the surface temperature measured by the IR camera (°C).
 
-Thus, each row on the `data.frame` will correspond to a unique `surf_temp` measurement on a particular `tile` (a unique `x` and `y` combination) within a specific flight. The number of rows will in turn depend on 1) the number of flights processed and 2) the desired spatial `resolution`. 
+Each row of the `data.frame` is therefore a `surf_temp` measurement of one `tile` (a unique combination of `x` and `y`) in one flight. The number of rows depends on 1) the number of flights processed and 2) the spatial `resolution` chosen.
 
-Below is an example data set showing how the output of `rnp_flights_data` should look like:
+Below is an example data set showing what the output of `rnp_flights_data` looks like:
 
 ```{r show_head_of_the_flights_data, echo = FALSE, warnings = FALSE}
 head(flights_data)
 ```
 
-These data can already be processed to visualize and quantify the thermal characteristics of a study site. Below we illustrate how to visualize this data using `ggplot2` and 4 of the 10 fully processed flights (with a spatial `resolution` of $1m^2$) we include in the `flights_data` example data set that is included with `throne`. Panel titles indicate the hour in which the flight took place.
+These data can already be used to visualize and quantify the thermal characteristics of a study site. Below, we show how to visualize them with `ggplot2`:
 
-```{r plot_example_flight_data, message = FALSE, fig.width = 7, fig.height = 7, fig.align='center'}
+```{r plot_example_flight_data, message = FALSE, fig.width = 7, fig.height = 7.5, fig.cap = "Surface temperature of the study site in 4 of the 10 flights in the <code>flights_data</code> example data set, processed at a spatial <code>resolution</code> of 1 m². Panel titles are the hour of the day of each flight."}
 flights_data |>
   filter(mod_start %in% c(515, 680, 926, 1051)) |>
   filter(surf_temp > 12) |>
@@ -89,25 +86,27 @@ flights_data |>
   geom_raster() +
   scale_fill_viridis("Surface temperature (°C)", option = "magma") +
   facet_wrap(~ fct_reorder(hour, mod_start)) +
-  xlab("Longitude") + ylab("Latitude") +
-  theme_void() +
-  theme(strip.text = element_text(size = 12),
-        legend.position = "top")
+  coord_equal() +
+  theme(axis.title = element_blank(), axis.text = element_blank(),
+        axis.line = element_blank(), axis.ticks = element_blank(),
+        panel.grid = element_blank(), legend.position = "top",
+        legend.key.width = unit(2.5, "lines")) +
+  guides(fill = guide_colorbar(title.position = "top"))
 ```
 
 # Choosing the appropriate spatial resolution
 
-The `rnp_flights_data` function allows the user to specify the spatial `resolution` to which the `.tif` files should be summarized to. This parameter controls the spatial resolution of the final output and should be chosen according to the spatial scale of the study organism. We leave it up to the user to determine the appropriate spatial resolution for their system but we consider it important to highlight that a greater `resolution` will result in a longer processing time in all subsequent steps. To choose the appropriate resolution for their data, we recommend that users run `rnp_flights_data` at multiple spatial resolutions and visualize the output. Below is a plot illustrating one of the flights we include in `throne` as an example processed at 0.5, 1 and 5 $m^2$ of spatial resolution:
+`rnp_flights_data` lets users choose the spatial `resolution` to which the `.tif` files are summarized. We leave it to users to determine the appropriate resolution for their system, but note that a finer `resolution` will result in longer processing times in all subsequent steps. To choose it, we recommend running `rnp_flights_data` at several resolutions and visualizing the output:
 
-```{r plot_flights_at_different_spatial_resolutions, echo=FALSE, out.width = '100%', fig.align = 'center'}
+```{r plot_flights_at_different_spatial_resolutions, echo=FALSE, out.width = '100%', fig.cap = "One of the example flights processed by <code>rnp_flights_data()</code> at spatial resolutions of 0.5, 1 and 5 m². Finer resolutions keep more detail but make every later step slower."}
 knitr::include_graphics("images/rnp_flights_data_resolution_comparison.png")
 ```
 
-Next, we will present how the `throne` package can read and process OTM data and generate OTM and date specific spline models.
+Next, we present how `throne` reads and processes OTM data and generates a spline model for each OTM and day.
 
-# BONUS: Extending the use of `throne`.
+# Bonus: extending the use of `throne`
 
-While ``throne` was designed with drone imagery in mind, users of the package can use any geo-referenced spatial raster that is encoded as a `.tif` file as a source. A potential avenue to extend the use of `throne` is to use satellite thermal imagery as that provided in the [VIIRS](https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/viirs/), [MODIS](https://lpdaac.usgs.gov/products/mod11a1v006/) or [Copernicus](https://climate.copernicus.eu/surface-air-temperature-maps) datasets instead of data from drone flights. Satellite rasters can be treated similarly to drone flights, though each cell will have a much coarser spatial resolution. While this approach is possible, users of `throne` will face a new logistical challenge in the deployment of OTMs. The recommendations provided in the “Collect OTM data” vignette would need to be adapted to a much larger study area. Users would need to deploy OTMs over a large geographical area making sure that representative microhabitats as well as any latitudinal, elevational or other environmental gradients are captured by OTMs. This would allow users to model operative thermal landscapes at much greater spatial scales at the expense of spatial resolution.
+While `throne` was designed with drone imagery in mind, any georeferenced raster saved as a `.tif` file can be used as a source. A potential way to extend the use of `throne` is to use satellite thermal imagery, such as the [VIIRS](https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/viirs/), [MODIS](https://lpdaac.usgs.gov/products/mod11a1v006/) or [Copernicus](https://climate.copernicus.eu/surface-air-temperature-maps) data sets, instead of drone flights. Satellite rasters can be treated like drone flights, although each cell will have a much coarser spatial resolution. While this approach is possible, it brings a new logistical challenge: the deployment of OTMs. The recommendations in the [Collect OTM data](collect_otm_data.html) vignette would need to be adapted to a much larger study area, deploying OTMs over a large geographical region and making sure that they capture representative microhabitats as well as any latitudinal, elevational or other environmental gradients. This would allow users to model operative thermal landscapes at much larger spatial scales, at the expense of spatial resolution.
 
 <nav aria-label="Page navigation">
  <ul class="pagination justify-content-end">

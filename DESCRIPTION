@@ -37,14 +37,13 @@ Suggests:
   forcats,
   knitr,
   rmarkdown,
-  ggpubr,
   tidyr,
   testthat (>= 3.0.0),
   withr,
   ragg,
-  systemfonts
+  systemfonts,
+  gifski
 Config/testthat/edition: 3
-Config/Needs/website: ggnewscale
 URL: https://ggcostoya.github.io/throne/, https://github.com/ggcostoya/throne
 BugReports: https://github.com/ggcostoya/throne/issues
 VignetteBuilder: knitr
