@@ -1,0 +1,51 @@
+## citation for the throne package ##
+
+# year of the package version, from its publication date when installed from CRAN
+year <- if(!is.null(meta$`Date/Publication`)){
+  sub("-.*", "", meta$`Date/Publication`)
+}else{
+  format(Sys.Date(), "%Y")
+}
+
+citHeader("To cite throne in publications, please cite the accompanying paper:")
+
+bibentry(
+  bibtype = "Article",
+  title = "Using aerial thermography to map terrestrial thermal environments in unprecedented detail",
+  author = c(person("Karla", "Alujević"),
+             person("Guillermo", "Garcia-Costoya"),
+             person("Noa", "Ratia"),
+             person("Emma", "Schmitz"),
+             person("Russell S.", "Godkin"),
+             person("Akhila C.", "Gopal"),
+             person("Jelena", "Bujan"),
+             person("Michael L.", "Logan")),
+  journal = "Methods in Ecology and Evolution",
+  year = "2025",
+  volume = "16",
+  number = "8",
+  pages = "1688--1702",
+  doi = "10.1111/2041-210X.70096",
+  textVersion = paste("Alujević, K., Garcia-Costoya, G., Ratia, N., Schmitz, E., Godkin, R. S.,",
+                      "Gopal, A. C., Bujan, J., & Logan, M. L. (2025). Using aerial thermography",
+                      "to map terrestrial thermal environments in unprecedented detail.",
+                      "Methods in Ecology and Evolution, 16(8), 1688-1702.",
+                      "https://doi.org/10.1111/2041-210X.70096")
+)
+
+bibentry(
+  bibtype = "Manual",
+  header = "and the package itself:",
+  title = paste0("throne: ", meta$Title),
+  author = c(person("Karla", "Alujević"),
+             person("Guillermo", "Garcia-Costoya"),
+             person("Noa", "Ratia"),
+             person("Emma", "Schmitz"),
+             person("Russell S.", "Godkin"),
+             person("Jelena", "Bujan"),
+             person("Akhila C.", "Gopal"),
+             person("Michael L.", "Logan")),
+  year = year,
+  note = paste("R package version", meta$Version),
+  url = "https://ggcostoya.github.io/throne/"
+)

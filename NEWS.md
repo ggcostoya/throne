@@ -1,4 +1,4 @@
-# throne (development version)
+# throne 1.1.0
 
 ## New features
 
@@ -162,6 +162,20 @@
 * DESCRIPTION: title in title case, a new Description citing the accompanying
   paper, `BugReports`, removed placeholder author emails and the misspelled
   `Manteiner` field.
+
+* `plot_dynamic_thermal_landscape()` no longer has a default `file`, so it never
+  writes to the working directory unless asked to.
+
+* The field-workflow tutorials and the worked example are now articles on the
+  package website only, and the vignettes use the lightweight
+  `rmarkdown::html_vignette` format, so the package is much smaller. Vignettes
+  only run their code when the suggested packages they use are installed.
+
+* `citation("throne")` now returns the accompanying paper and the package.
+
+* `library(throne)` shows a short banner in interactive sessions, with the
+  version, a link to the guide and how to cite the package. Hide it with
+  `suppressPackageStartupMessages(library(throne))`.
 
 # throne 1.0
 

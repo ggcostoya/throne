@@ -40,8 +40,7 @@
 #'
 #' @md
 #' @export
-plot_dynamic_thermal_landscape <- function(prediction,
-                                           file = "thermal_landscape.gif",
+plot_dynamic_thermal_landscape <- function(prediction, file,
                                            fps = 6, width = 6, height = 6,
                                            dpi = 200, limits = NULL,
                                            title = NULL, loop = TRUE,
@@ -54,6 +53,10 @@ plot_dynamic_thermal_landscape <- function(prediction,
            " package. Install it with install.packages(\"", pkg, "\").",
            call. = FALSE)
     }
+  }
+  if (missing(file) || !is.character(file) || length(file) != 1) {
+    stop("`file` must be the path of the GIF to write, e.g. \"landscape.gif\".",
+         call. = FALSE)
   }
   needed <- c("x", "y", "mod", "pred_op_temp")
   missing <- setdiff(needed, names(prediction))

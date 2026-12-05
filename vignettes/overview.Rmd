@@ -3,16 +3,22 @@ title: "An overview of throne"
 vignette: >
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
-  %\VignetteIndexEntry{Overview}
+  %\VignetteIndexEntry{An overview of throne}
 output:
-  html_document:
+  rmarkdown::html_vignette:
     toc: true
     toc_depth: 2
-    toc_float: true
 ---
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, fig.align = "center", dev = "ragg_png", dpi = 144,
-                      dev.args = list(bg = "transparent"))
+# figures are drawn at full resolution on the website and at a lower one in
+# the package, to keep it small. Code runs only if the suggested packages it
+# uses are installed
+in_pkgdown <- identical(Sys.getenv("IN_PKGDOWN"), "true")
+has_suggested <- all(vapply(c("ggplot2", "ragg", "gifski"), requireNamespace,
+                            logical(1), quietly = TRUE))
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center", dev = "ragg_png",
+                      dpi = if(in_pkgdown){144}else{72}, fig.width = 7, fig.height = 5,
+                      dev.args = list(bg = "transparent"), eval = has_suggested)
 library(throne)
 ```
 
@@ -22,15 +28,17 @@ Welcome to `throne`! This vignette gives a general overview of the aims and func
 
 The overall aim of the `throne` package is to obtain a **spatio-temporally complete prediction of the thermal landscape of an area of interest**. By thermal landscape, we mean a data set of operative temperatures across a specified area at multiple moments in time. To generate these predictions, `throne` integrates spatially complete but temporally discrete thermal data, collected via aerial photogrammetry using **th**ermal imaging dr**one**s (hence `throne`), with spatially discrete but temporally complete operative temperature data, collected via **operative temperature models** (OTMs). The resulting thermal landscapes characterize the thermal properties of a study area at an unprecedented level of detail. Below is an example of the final output of the `throne` package:
 
-```{r final_product_gif, echo=FALSE, message = FALSE, out.width = '75%', fig.cap = "The final output of <code>throne</code>: the predicted operative temperature of every tile of the example study site, every 20 minutes from 05:00 to 21:00 on day 237. Drawn from the example data shipped with the package by <code>plot_dynamic_thermal_landscape()</code>."}
-# predict the example site every 20 minutes and animate it
+```{r final_product_gif, echo=FALSE, message = FALSE, out.width = '75%', fig.cap = paste0("The final output of <code>throne</code>: the predicted operative temperature of every tile of the example study site, every ", if(in_pkgdown){"20 minutes"}else{"hour"}, " from 05:00 to 21:00 on day 237. Drawn from the example data shipped with the package by <code>plot_dynamic_thermal_landscape()</code>.")}
+# predict the example site every 20 minutes and animate it (every hour and at a
+# lower resolution in the package, to keep it small)
 splines <- gen_otm_splines(throne::otms_data, knot_p = 0.1, verbose = FALSE)
+step <- if(in_pkgdown){20}else{60}
 prediction <- predict_thermal_landscape(throne::matches, splines, doy = 237,
-                                        mod = seq(5 * 60, 21 * 60, by = 20))
+                                        mod = seq(5 * 60, 21 * 60, by = step))
 gif <- knitr::fig_path(".gif")
 dir.create(dirname(gif), recursive = TRUE, showWarnings = FALSE)
-plot_dynamic_thermal_landscape(prediction, gif, fps = 6, dpi = 200,
-                               progress = FALSE)
+plot_dynamic_thermal_landscape(prediction, gif, fps = if(in_pkgdown){6}else{2},
+                               dpi = if(in_pkgdown){200}else{60}, progress = FALSE)
 knitr::include_graphics(gif)
 ```
 
@@ -54,11 +62,11 @@ The first step is to collect thermal images with a thermal imaging drone. To do 
 2. Plan and fly multiple flights over the area of interest.
 3. Process the thermal images with photogrammetry software to obtain a thermal orthomosaic (a `.tif` file) for each flight.
 
-Although this step is not done in `R`, we provide a [step-by-step guide](collect_n_process_thermal_images.html) on how to perform each of these tasks, with recommendations on the drone and photogrammetry software to use.
+Although this step is not done in `R`, we provide a [step-by-step guide](https://ggcostoya.github.io/throne/articles/collect_n_process_thermal_images.html) on how to perform each of these tasks, with recommendations on the drone and photogrammetry software to use.
 
 ### 2. Collect OTM data
 
-The second step is to collect operative temperature model (**OTM**) data. We elaborate on this [here](collect_otm_data.html#building-otms) but, in short, an operative temperature is the temperature measured inside an object (a model) with zero heat capacity and the same size, shape and radiative properties as the organism of interest. Measuring operative temperatures (as opposed to air or surface temperatures) is crucial to accurately characterize the thermal environment an organism actually experiences. We also provide a [step-by-step guide](collect_otm_data.html) to collect OTM data, which covers how to:
+The second step is to collect operative temperature model (**OTM**) data. We elaborate on this [here](https://ggcostoya.github.io/throne/articles/collect_otm_data.html#building-otms) but, in short, an operative temperature is the temperature measured inside an object (a model) with zero heat capacity and the same size, shape and radiative properties as the organism of interest. Measuring operative temperatures (as opposed to air or surface temperatures) is crucial to accurately characterize the thermal environment an organism actually experiences. We also provide a [step-by-step guide](https://ggcostoya.github.io/throne/articles/collect_otm_data.html) to collect OTM data, which covers how to:
 
 1. Build OTMs.
 2. Program the temperature loggers that go inside the OTMs.

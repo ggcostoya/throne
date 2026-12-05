@@ -5,26 +5,34 @@ vignette: >
   %\VignetteEncoding{UTF-8}
   %\VignetteIndexEntry{Reading and processing flight data}
 output:
-  html_document:
+  rmarkdown::html_vignette:
     toc: true
     toc_depth: 2
-    toc_float: true
 ---
 
 ```{r setup, include=FALSE, message = FALSE}
-knitr::opts_chunk$set(echo = TRUE, fig.align = "center", dev = "ragg_png", dpi = 144,
-                      dev.args = list(bg = "transparent"))
+# figures are drawn at full resolution on the website and at a lower one in
+# the package, to keep it small. Code runs only if the suggested packages it
+# uses are installed
+in_pkgdown <- identical(Sys.getenv("IN_PKGDOWN"), "true")
+has_suggested <- all(vapply(c("ggplot2", "ragg", "viridis", "forcats"), requireNamespace,
+                            logical(1), quietly = TRUE))
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center", dev = "ragg_png",
+                      dpi = if(in_pkgdown){144}else{72}, fig.width = 7, fig.height = 5,
+                      dev.args = list(bg = "transparent"), eval = has_suggested)
 library(throne)
-library(ggplot2)
-library(dplyr)
-library(viridis)
-library(forcats)
-source("plot_theme.R")
+if(has_suggested){
+  library(ggplot2)
+  library(dplyr)
+  library(viridis)
+  library(forcats)
+  source("plot_theme.R")
+}
 ```
 
 # Overview
 
-The goal of this vignette is to illustrate how the `rnp_flights_data` (**r**ead a**n**d **p**rocess flights data) function of `throne` works. This function turns the raw `.tif` files obtained by combining the images collected during each drone flight (see the [Collect and process thermal images vignette](collect_n_process_thermal_images.html)) into a data frame that is easy to handle in `R`. These data will later be related to operative temperature model (**OTM**) data to predict thermal landscapes. Below, we highlight the part of the workflow covered in this vignette:
+The goal of this vignette is to illustrate how the `rnp_flights_data` (**r**ead a**n**d **p**rocess flights data) function of `throne` works. This function turns the raw `.tif` files obtained by combining the images collected during each drone flight (see the [Collect and process thermal images vignette](https://ggcostoya.github.io/throne/articles/collect_n_process_thermal_images.html)) into a data frame that is easy to handle in `R`. These data will later be related to operative temperature model (**OTM**) data to predict thermal landscapes. Below, we highlight the part of the workflow covered in this vignette:
 
 ```{r show_workflow_image, echo=FALSE, fig.cap = "The part of the <code>throne</code> workflow covered in this article: reading thermal orthomosaics and their metadata into a flights data set with <code>rnp_flights_data()</code>. Highlighted boxes are the steps covered in this article; faded boxes are covered in other articles.", out.width = '100%', fig.width = 9, fig.height = 7.5, fig.alt = "Flow chart of the throne workflow, highlighting the steps covered in this article"}
 throne::plot_throne_workflow(highlight = "rnp_flights_data")
@@ -106,7 +114,7 @@ Next, we present how `throne` reads and processes OTM data and generates a splin
 
 # Bonus: extending the use of `throne`
 
-While `throne` was designed with drone imagery in mind, any georeferenced raster saved as a `.tif` file can be used as a source. A potential way to extend the use of `throne` is to use satellite thermal imagery, such as the [VIIRS](https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/viirs/), [MODIS](https://lpdaac.usgs.gov/products/mod11a1v006/) or [Copernicus](https://climate.copernicus.eu/surface-air-temperature-maps) data sets, instead of drone flights. Satellite rasters can be treated like drone flights, although each cell will have a much coarser spatial resolution. While this approach is possible, it brings a new logistical challenge: the deployment of OTMs. The recommendations in the [Collect OTM data](collect_otm_data.html) vignette would need to be adapted to a much larger study area, deploying OTMs over a large geographical region and making sure that they capture representative microhabitats as well as any latitudinal, elevational or other environmental gradients. This would allow users to model operative thermal landscapes at much larger spatial scales, at the expense of spatial resolution.
+While `throne` was designed with drone imagery in mind, any georeferenced raster saved as a `.tif` file can be used as a source. A potential way to extend the use of `throne` is to use satellite thermal imagery, such as the [VIIRS](https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/viirs/), [MODIS](https://lpdaac.usgs.gov/products/mod11a1v006/) or [Copernicus](https://climate.copernicus.eu/surface-air-temperature-maps) data sets, instead of drone flights. Satellite rasters can be treated like drone flights, although each cell will have a much coarser spatial resolution. While this approach is possible, it brings a new logistical challenge: the deployment of OTMs. The recommendations in the [Collect OTM data](https://ggcostoya.github.io/throne/articles/collect_otm_data.html) vignette would need to be adapted to a much larger study area, deploying OTMs over a large geographical region and making sure that they capture representative microhabitats as well as any latitudinal, elevational or other environmental gradients. This would allow users to model operative thermal landscapes at much larger spatial scales, at the expense of spatial resolution.
 
 <nav aria-label="Page navigation">
  <ul class="pagination justify-content-end">

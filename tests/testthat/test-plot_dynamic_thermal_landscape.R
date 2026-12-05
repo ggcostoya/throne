@@ -35,11 +35,13 @@ test_that("invalid input gives informative errors", {
   skip_if_not_installed("ggplot2")
   skip_if_not_installed("gifski")
 
-  expect_error(plot_dynamic_thermal_landscape(data.frame(x = 1, y = 1)),
-               "must have the columns")
+  gif <- withr::local_tempfile(fileext = ".gif")
   ok <- data.frame(x = 1, y = 1, mod = 60, pred_op_temp = 20)
-  expect_error(plot_dynamic_thermal_landscape(ok, fps = 0), "`fps`")
-  expect_error(plot_dynamic_thermal_landscape(ok[0, ]), "no rows")
+  expect_error(plot_dynamic_thermal_landscape(ok), "`file` must be")
+  expect_error(plot_dynamic_thermal_landscape(data.frame(x = 1, y = 1), gif),
+               "must have the columns")
+  expect_error(plot_dynamic_thermal_landscape(ok, gif, fps = 0), "`fps`")
+  expect_error(plot_dynamic_thermal_landscape(ok[0, ], gif), "no rows")
 })
 
 test_that("values outside `limits` are squished to its ends", {

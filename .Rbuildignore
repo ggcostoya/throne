@@ -6,7 +6,8 @@
 ^\.github$
 ^LICENSE\.md$
 ^case_study_data$
-^vignettes/example\.Rmd\.orig$
 ^sandbox$
-^vignettes/example\.Rmd$
+^vignettes/articles$
 ^data-raw$
+^cran-comments\.md$
+^CRAN-SUBMISSION$

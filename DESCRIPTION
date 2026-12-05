@@ -1,15 +1,15 @@
 Package: throne
 Type: Package
-Title: Predicting Thermal Landscapes in Spatio-Temporally Unprecedented Detail
-Version: 1.0.9000
-Authors@R: c(person("Karla", "Alujević", email = "alujevic@gmail.com", role = "aut"),
-             person("Guillermo", "Garcia-Costoya", email = "ggarciacosto@gmail.com", role = c("aut", "cre")),
-             person("Noa", "Ratia", email = "NoaRatia@hotmail.com", role = "aut"),
-             person("Emma", "Schmitz", role = "aut"),
-             person("Russell D.", "Godkin", role = "aut"),
-             person("Jelena", "Bujan", role = "aut"),
-             person("Akhila C.", "Gopal", email = "akhilagop@gmail.com", role = "aut"),
-             person("Michael", "Logan", email = "mike.logan1983@gmail.com", role = "aut"))
+Title: Predict Thermal Landscapes with Drones and Operative Temperatures
+Version: 1.1.0
+Authors@R: c(person("Karla", "Alujević", email = "alujevic@gmail.com", role = c("aut", "cph")),
+             person("Guillermo", "Garcia-Costoya", email = "ggarciacosto@gmail.com", role = c("aut", "cre", "cph")),
+             person("Noa", "Ratia", email = "NoaRatia@hotmail.com", role = c("aut", "cph")),
+             person("Emma", "Schmitz", role = c("aut", "cph")),
+             person("Russell S.", "Godkin", role = c("aut", "cph")),
+             person("Jelena", "Bujan", role = c("aut", "cph")),
+             person("Akhila C.", "Gopal", email = "akhilagop@gmail.com", role = c("aut", "cph")),
+             person("Michael", "Logan", email = "mike.logan1983@gmail.com", role = c("aut", "cph")))
 Description: Integrates thermal imagery collected with drones (spatially
     complete but temporally discrete) with operative temperature model (OTM)
     measurements on the ground (temporally complete but spatially discrete) to

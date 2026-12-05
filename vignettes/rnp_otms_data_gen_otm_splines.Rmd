@@ -5,24 +5,32 @@ vignette: >
   %\VignetteEncoding{UTF-8}
   %\VignetteIndexEntry{Reading and processing OTM data and generating OTM spline models}
 output:
-  html_document:
+  rmarkdown::html_vignette:
     toc: true
     toc_depth: 2
-    toc_float: true
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, fig.align = "center", dev = "ragg_png", dpi = 144,
-                      dev.args = list(bg = "transparent"))
+# figures are drawn at full resolution on the website and at a lower one in
+# the package, to keep it small. Code runs only if the suggested packages it
+# uses are installed
+in_pkgdown <- identical(Sys.getenv("IN_PKGDOWN"), "true")
+has_suggested <- all(vapply(c("ggplot2", "ragg"), requireNamespace,
+                            logical(1), quietly = TRUE))
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center", dev = "ragg_png",
+                      dpi = if(in_pkgdown){144}else{72}, fig.width = 7, fig.height = 5,
+                      dev.args = list(bg = "transparent"), eval = has_suggested)
 library(throne)
-library(ggplot2)
-library(dplyr)
-source("plot_theme.R")
+if(has_suggested){
+  library(ggplot2)
+  library(dplyr)
+  source("plot_theme.R")
+}
 ```
 
 # Overview
 
-The goal of this vignette is to illustrate how the `rnp_otms_data` (**r**ead a**n**d **p**rocess OTMs data) and `gen_otm_splines` (**gen**erate **OTM** **spline** model**s**) functions of `throne` work. The first function reads one or multiple raw `.csv` files (see the [Collect OTM data vignette](collect_otm_data.html)) with the temperatures recorded by the logger inside each **operative temperature model** (**OTM**) into a data frame in `R`. The second function takes these processed OTM data and fits a cubic spline model to each OTM and day of the year (`doy`), describing the thermal dynamics of each OTM on each day. These spline models will later be used both to [correct the flights data](correct_flights_data.html) and, ultimately, to [predict thermal landscapes](predict_thermal_landscapes.html). Below, we highlight the part of the workflow covered in this vignette:
+The goal of this vignette is to illustrate how the `rnp_otms_data` (**r**ead a**n**d **p**rocess OTMs data) and `gen_otm_splines` (**gen**erate **OTM** **spline** model**s**) functions of `throne` work. The first function reads one or multiple raw `.csv` files (see the [Collect OTM data vignette](https://ggcostoya.github.io/throne/articles/collect_otm_data.html)) with the temperatures recorded by the logger inside each **operative temperature model** (**OTM**) into a data frame in `R`. The second function takes these processed OTM data and fits a cubic spline model to each OTM and day of the year (`doy`), describing the thermal dynamics of each OTM on each day. These spline models will later be used both to [correct the flights data](correct_flights_data.html) and, ultimately, to [predict thermal landscapes](predict_thermal_landscapes.html). Below, we highlight the part of the workflow covered in this vignette:
 
 ```{r show_part_of_workflow_image, echo=FALSE, fig.cap = "The part of the <code>throne</code> workflow covered in this article: reading OTM temperature files and their metadata with <code>rnp_otms_data()</code>, then fitting a spline to each OTM and day with <code>gen_otm_splines()</code>. Highlighted boxes are the steps covered in this article; faded boxes are covered in other articles.", out.width = '100%', fig.width = 9, fig.height = 7.5, fig.alt = "Flow chart of the throne workflow, highlighting the steps covered in this article"}
 throne::plot_throne_workflow(highlight = c("rnp_otms_data", "gen_otm_splines"))

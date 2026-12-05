@@ -5,20 +5,28 @@ vignette: >
   %\VignetteEncoding{UTF-8}
   %\VignetteIndexEntry{Matching flight to OTM data and predicting thermal landscapes}
 output:
-  html_document:
+  rmarkdown::html_vignette:
     toc: true
     toc_depth: 2
-    toc_float: true
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, fig.align = "center", dev = "ragg_png", dpi = 144,
-                      dev.args = list(bg = "transparent"))
+# figures are drawn at full resolution on the website and at a lower one in
+# the package, to keep it small. Code runs only if the suggested packages it
+# uses are installed
+in_pkgdown <- identical(Sys.getenv("IN_PKGDOWN"), "true")
+has_suggested <- all(vapply(c("ggplot2", "ragg", "viridis"), requireNamespace,
+                            logical(1), quietly = TRUE))
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center", dev = "ragg_png",
+                      dpi = if(in_pkgdown){144}else{72}, fig.width = 7, fig.height = 5,
+                      dev.args = list(bg = "transparent"), eval = has_suggested)
 library(throne)
-library(dplyr)
-library(ggplot2)
-library(viridis)
-source("plot_theme.R")
+if(has_suggested){
+  library(dplyr)
+  library(ggplot2)
+  library(viridis)
+  source("plot_theme.R")
+}
 ```
 
 # Overview

@@ -20,7 +20,7 @@ library(viridis)
 library(dplyr)
 library(forcats)
 library(tibble)
-source("plot_theme.R")
+source("../plot_theme.R")
 ```
 
 # Overview
@@ -54,7 +54,7 @@ We flew 3 flights over an area of \~95,000 m², overlapping with the areas surve
 
 ```{r load_and_show_metadata}
 # specify folder where the package data is stored
-folder <- "../" # case_study_data/ sits at the root of the throne repository
+folder <- "../../" # case_study_data/ sits at the root of the throne repository
 
 # load the metadata file for all flights
 load(paste(folder, "case_study_data/c_flights_metadata.RData", sep = ""))

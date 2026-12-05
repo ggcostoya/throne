@@ -3,23 +3,31 @@ title: "Correcting flight data"
 vignette: >
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
-  %\VignetteIndexEntry{Correct flight data}
+  %\VignetteIndexEntry{Correcting flight data}
 output:
-  html_document:
+  rmarkdown::html_vignette:
     toc: true
     toc_depth: 2
-    toc_float: true
 ---
 
 ```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, fig.align = "center", dev = "ragg_png", dpi = 144,
-                      dev.args = list(bg = "transparent"))
+# figures are drawn at full resolution on the website and at a lower one in
+# the package, to keep it small. Code runs only if the suggested packages it
+# uses are installed
+in_pkgdown <- identical(Sys.getenv("IN_PKGDOWN"), "true")
+has_suggested <- all(vapply(c("ggplot2", "ragg", "viridis", "tidyr"), requireNamespace,
+                            logical(1), quietly = TRUE))
+knitr::opts_chunk$set(echo = TRUE, fig.align = "center", dev = "ragg_png",
+                      dpi = if(in_pkgdown){144}else{72}, fig.width = 7, fig.height = 5,
+                      dev.args = list(bg = "transparent"), eval = has_suggested)
 library(throne)
-library(viridis)
-library(ggplot2)
-library(dplyr)
-library(tidyr)
-source("plot_theme.R")
+if(has_suggested){
+  library(viridis)
+  library(ggplot2)
+  library(dplyr)
+  library(tidyr)
+  source("plot_theme.R")
+}
 ```
 
 # Overview
@@ -32,7 +40,7 @@ throne::plot_throne_workflow(highlight = "correct_flights_data")
 
 This correction is needed because of the fundamental difference between the temperatures measured by an IR camera and by an OTM. The measurements of an IR camera are influenced by a wide range of factors, including the emissivity of the object and the conditions in which the image is taken (ambient temperature, amount of light, etc.; see [Playà-Montmany & Tattersall 2021](https://besjournals.onlinelibrary.wiley.com/doi/full/10.1111/2041-210X.13563) for further details).
 
-In contrast, OTMs are designed to match the body temperature of an organism as closely as possible. This is achieved by enclosing a temperature logger inside a structure with a similar size, surface and overall thermal properties to the organism of interest. This method has been used extensively in thermal ecology, and recent advances have minimized the cost of building OTMs while maximizing their accuracy (see [Alujević et al. 2024](https://www.sciencedirect.com/science/article/pii/S0306456523003030)).
+In contrast, OTMs are designed to match the body temperature of an organism as closely as possible. This is achieved by enclosing a temperature logger inside a structure with a similar size, surface and overall thermal properties to the organism of interest. This method has been used extensively in thermal ecology, and recent advances have minimized the cost of building OTMs while maximizing their accuracy (see [Alujević et al. 2024](https://doi.org/10.1016/j.jtherbio.2023.103762)).
 
 As a result, the IR camera of the drone and the OTMs record fundamentally different temperatures. For the temperatures measured by the drone to represent what the organism experiences, they must be corrected so that they describe operative temperatures instead.
 
