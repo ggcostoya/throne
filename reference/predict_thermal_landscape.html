@@ -111,12 +111,12 @@ Only needed when <code>otm_splines</code> contains more than one year.</p></dd>
 <span class="r-in"><span>                                        mod <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">6</span> <span class="op">*</span> <span class="fl">60</span>, <span class="fl">18</span> <span class="op">*</span> <span class="fl">60</span>, by <span class="op">=</span> <span class="fl">180</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">prediction</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   otm_id      x       y coverage doy  mod pred_op_temp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  OTM01 275339 4416522        1 237  360     16.60455</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  OTM01 275339 4416522        1 237  540     37.98403</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  OTM01 275339 4416522        1 237  720     34.61403</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  OTM01 275339 4416522        1 237  900     36.07171</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  OTM01 275339 4416522        1 237 1080     32.14861</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  OTM01 275338 4416498        1 237  360     16.60455</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  OTM01 275350 4416529      0.9 237  360     16.60455</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  OTM01 275350 4416529      0.9 237  540     37.98403</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  OTM01 275350 4416529      0.9 237  720     34.61403</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  OTM01 275350 4416529      0.9 237  900     36.07171</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  OTM01 275350 4416529      0.9 237 1080     32.14861</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  OTM01 275320 4416535      1.0 237  360     16.60455</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># map the predicted operative temperature at each time</span></span></span>
 <span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span></span>

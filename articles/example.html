@@ -117,7 +117,7 @@ occidentalis</em>), a species native to the western US that is locally
 abundant in the study area. This lizard is mostly seen on the rocky
 outcrops that interrupt the landscape, which it uses to bask during the
 day. This example focuses on 10 adult lizards that were followed through
-mark–recapture during August 2022.</p>
+mark–recapture during the summers of 2022 and 2023.</p>
 <div class="figure" style="text-align: center">
 <img src="images/c_study_organism.png" class="r-plt" alt="A western fence lizard basking on a rock in the study area. The colour combination painted on its side (blue–silver–pink) identifies the individual in the field." width="60%"><p class="caption">
 A western fence lizard basking on a rock in the study area. The colour
@@ -132,11 +132,14 @@ individual in the field.
 <div class="section level3">
 <h3 id="collect-and-process-thermal-images">Collect and process thermal images<a class="anchor" aria-label="anchor" href="#collect-and-process-thermal-images"></a>
 </h3>
-<p>We flew 3 flights over an area of ~95,000 m², overlapping with the
-areas surveyed as part of the lizard mark–recapture. Two flights took
-place on the same day (<code>08/04/2022</code>), at <code>07:55</code>
-and <code>11:21</code>, and a third one 2 days later, at
-<code>16:05</code>. Below is the metadata of all flights:</p>
+<p>We flew 6 flights over an area of ~128,000 m², overlapping with most
+of the area surveyed as part of the lizard mark–recapture. The flights
+spread over the 2023 activity season of the lizards, from June to
+September: two took place on the same day (<code>06/14/2023</code>), at
+<code>11:04</code> and <code>12:44</code>, and the other four on
+<code>06/06/2023</code>, <code>07/12/2023</code>,
+<code>08/10/2023</code> and <code>09/17/2023</code>, all in the morning
+or around midday. Below is the metadata of all flights:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># specify folder where the package data is stored</span></span>
 <span><span class="va">folder</span> <span class="op">&lt;-</span> <span class="st">"../../"</span> <span class="co"># case_study_data/ sits at the root of the throne repository</span></span>
@@ -146,52 +149,125 @@ and <code>11:21</code>, and a third one 2 days later, at
 <span></span>
 <span><span class="co"># show metadata</span></span>
 <span><span class="va">c_flights_metadata</span></span></code></pre></div>
-<pre><code><span><span class="co">##    flight_id     date time_start time_end</span></span>
-<span><span class="co">## 1 c_flight_1 8/6/2022      16:05    16:28</span></span>
-<span><span class="co">## 2 c_flight_2 8/4/2022      11:21    11:45</span></span>
-<span><span class="co">## 3 c_flight_3 8/4/2022       7:55     8:19</span></span></code></pre>
+<pre><code><span><span class="co">##             flight_id      date time_start time_end</span></span>
+<span><span class="co">## 1      HE_S3_06062023  6/6/2023       9:03     9:12</span></span>
+<span><span class="co">## 2 HE_S3_06142023_11AM 6/14/2023      11:04    11:15</span></span>
+<span><span class="co">## 3 HE_S3_06142023_12PM 6/14/2023      12:44    12:54</span></span>
+<span><span class="co">## 4      HE_S3_07122023 7/12/2023       9:08     9:16</span></span>
+<span><span class="co">## 5      HE_S3_08102023 8/10/2023       9:50    10:00</span></span>
+<span><span class="co">## 6      HE_S3_09172023 9/17/2023      12:30    12:39</span></span></code></pre>
 <p>All flights were processed with <code>Pix4D</code>, following the
 steps presented in the <a href="collect_n_process_thermal_images.html">Collect and process thermal
-images vignette</a>, to obtain 3 thermal orthomosaics (<code>.tif</code>
+images vignette</a>, to obtain 6 thermal orthomosaics (<code>.tif</code>
 files).</p>
 </div>
 <div class="section level3">
 <h3 id="collect-and-process-operative-temperature-data">Collect and process operative temperature data<a class="anchor" aria-label="anchor" href="#collect-and-process-operative-temperature-data"></a>
 </h3>
-<p>We 3D printed 150 operative temperature models in ABS plastic with
-the same shape and size as the western fence lizard, and painted them to
+<p>We 3D printed 90 operative temperature models in ABS plastic with the
+same shape and size as the western fence lizard, and painted them to
 match its reflective properties. Inside each model, we placed a
-Thermochron iButton logger set to record the temperature every 60
-minutes. We deployed these OTMs randomly across the site since, at the
-time, we did not have the expertise needed for a more informed
-deployment. Fortunately, the sheer number of OTMs allowed us to capture
-a wide enough range of microhabitats.</p>
+Thermochron iButton logger set to record the temperature every 50
+minutes. We divided the site into 9 sectors and, within each sector,
+placed one OTM in each of the 10 microhabitats available to the lizards:
+in the open (<code>free_1</code> and <code>free_2</code>), on the
+ground, under a bush, in a tree, in a rock crevice and on the north-,
+east-, south- and west-facing sides of rocks (<code>rock_n</code>,
+<code>rock_e</code>, <code>rock_s</code> and <code>rock_w</code>). The
+OTMs were deployed on 22 May 2023, retrieved on 1 August to download
+their data, redeployed on 2 August and retrieved for good on 26
+September.</p>
 <div class="figure" style="text-align: center">
-<img src="images/otm_model.png" class="r-plt" alt="One of the 150 operative temperature models used in this study." width="60%"><p class="caption">
-One of the 150 operative temperature models used in this study.
+<img src="images/otm_model.png" class="r-plt" alt="One of the 90 operative temperature models used in this study." width="60%"><p class="caption">
+One of the 90 operative temperature models used in this study.
 </p>
 </div>
-<p>The OTM metadata file we assembled looked like this:</p>
+<p>We left out the OTMs placed in crevices, since the drone cannot see
+inside them and their temperatures can never be matched to those of a
+tile, as well as those whose loggers failed or were lost. The metadata
+of the remaining 75 OTMs looks like this:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># load metadata file </span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/load.html" class="external-link">load</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">folder</span>, <span class="st">"case_study_data/c_otms_metadata.RData"</span>, sep <span class="op">=</span> <span class="st">""</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># show metadata </span></span>
 <span><span class="va">c_otms_metadata</span></span></code></pre></div>
-<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 150 × 3</span></span></span>
-<span><span class="co">##    otm_id latitude longitude</span></span>
-<span><span class="co">##    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 1</span> H1         39.7     -<span style="color: #BB0000;">119.</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> H2         39.7     -<span style="color: #BB0000;">119.</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> H3         39.7     -<span style="color: #BB0000;">119.</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> H4         39.7     -<span style="color: #BB0000;">119.</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> H5         39.7     -<span style="color: #BB0000;">119.</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> H6         39.7     -<span style="color: #BB0000;">119.</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 7</span> H7         39.7     -<span style="color: #BB0000;">119.</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> H8         39.7     -<span style="color: #BB0000;">119.</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> H9         39.7     -<span style="color: #BB0000;">119.</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">10</span> H10        39.7     -<span style="color: #BB0000;">119.</span></span></span>
-<span><span class="co">## <span style="color: #949494;"># ℹ 140 more rows</span></span></span></code></pre>
+<pre><code><span><span class="co">##    otm_id sector microhabitat latitude longitude elevation</span></span>
+<span><span class="co">## 1     H12      1       free_2 39.74869 -119.4601   2422.90</span></span>
+<span><span class="co">## 2     H17      1       rock_w 39.74909 -119.4602   2411.26</span></span>
+<span><span class="co">## 3     H24      1         tree 39.74926 -119.4607   2403.09</span></span>
+<span><span class="co">## 4     H35      1       rock_n 39.74878 -119.4602   2417.55</span></span>
+<span><span class="co">## 5     H44      1       free_1 39.74881 -119.4606   2408.07</span></span>
+<span><span class="co">## 6      H6      1       rock_s 39.74930 -119.4608   2401.15</span></span>
+<span><span class="co">## 7     H62      1       rock_e 39.74885 -119.4605   2408.46</span></span>
+<span><span class="co">## 8     H81      1       ground 39.74878 -119.4604   2411.65</span></span>
+<span><span class="co">## 9     H88      1         bush 39.74906 -119.4605   2407.16</span></span>
+<span><span class="co">## 10    H10      2       rock_s 39.74822 -119.4600   2416.36</span></span>
+<span><span class="co">## 11    H19      2         bush 39.74891 -119.4598   2421.32</span></span>
+<span><span class="co">## 12    H21      2       free_2 39.74918 -119.4598   2423.42</span></span>
+<span><span class="co">## 13    H23      2       ground 39.74878 -119.4599   2421.89</span></span>
+<span><span class="co">## 14    H29      2       rock_n 39.74838 -119.4599   2422.55</span></span>
+<span><span class="co">## 15    H30      2       rock_w 39.74812 -119.4600   2415.61</span></span>
+<span><span class="co">## 16    H45      2         tree 39.74860 -119.4599   2423.55</span></span>
+<span><span class="co">## 17     H8      2       rock_e 39.74845 -119.4601   2423.35</span></span>
+<span><span class="co">## 18     H9      2       free_1 39.74866 -119.4597   2424.44</span></span>
+<span><span class="co">## 19    H27      3       rock_s 39.74794 -119.4603   2407.66</span></span>
+<span><span class="co">## 20     H4      3       free_1 39.74755 -119.4605   2401.47</span></span>
+<span><span class="co">## 21    H41      3       rock_n 39.74771 -119.4602   2408.62</span></span>
+<span><span class="co">## 22    H46      3         bush 39.74766 -119.4604   2402.21</span></span>
+<span><span class="co">## 23    H54      3         tree 39.74802 -119.4605   2404.14</span></span>
+<span><span class="co">## 24    H60      3       rock_w 39.74774 -119.4603   2406.67</span></span>
+<span><span class="co">## 25    H73      3       ground 39.74770 -119.4599   2414.05</span></span>
+<span><span class="co">## 26    H86      3       rock_e 39.74779 -119.4605   2402.00</span></span>
+<span><span class="co">## 27     H2      4       rock_w 39.74851 -119.4593   2423.89</span></span>
+<span><span class="co">## 28    H22      4       ground 39.74796 -119.4592   2415.94</span></span>
+<span><span class="co">## 29    H32      4         tree 39.74799 -119.4589   2415.89</span></span>
+<span><span class="co">## 30    H33      4         bush 39.74807 -119.4589   2418.46</span></span>
+<span><span class="co">## 31    H40      4       rock_n 39.74847 -119.4588   2421.71</span></span>
+<span><span class="co">## 32    H43      4       free_2 39.74832 -119.4586   2422.14</span></span>
+<span><span class="co">## 33     H5      4       rock_s 39.74858 -119.4590   2422.43</span></span>
+<span><span class="co">## 34    H79      4       free_1 39.74841 -119.4592   2421.97</span></span>
+<span><span class="co">## 35    H50      5         tree 39.74796 -119.4583   2421.97</span></span>
+<span><span class="co">## 36    H57      5       free_1 39.74792 -119.4586   2415.38</span></span>
+<span><span class="co">## 37    H59      5       rock_e 39.74812 -119.4581   2420.02</span></span>
+<span><span class="co">## 38    H63      5       free_2 39.74772 -119.4580        NA</span></span>
+<span><span class="co">## 39    H67      5       rock_n 39.74825 -119.4579   2416.37</span></span>
+<span><span class="co">## 40    H71      5       rock_w 39.74800 -119.4584   2421.70</span></span>
+<span><span class="co">## 41    H82      5         bush 39.74762 -119.4585   2409.58</span></span>
+<span><span class="co">## 42    H89      5       ground 39.74761 -119.4584   2409.29</span></span>
+<span><span class="co">## 43    H36      6       rock_w 39.74696 -119.4581   2403.87</span></span>
+<span><span class="co">## 44    H48      6       rock_n 39.74671 -119.4577   2396.97</span></span>
+<span><span class="co">## 45    H49      6       rock_s 39.74648 -119.4580   2393.74</span></span>
+<span><span class="co">## 46    H64      6       free_1 39.74657 -119.4581   2395.05</span></span>
+<span><span class="co">## 47    H65      6       free_2 39.74663 -119.4580   2395.62</span></span>
+<span><span class="co">## 48    H69      6       ground 39.74642 -119.4579   2391.32</span></span>
+<span><span class="co">## 49    H72      6       rock_e 39.74661 -119.4575   2388.56</span></span>
+<span><span class="co">## 50    H74      6         bush 39.74708 -119.4579   2403.87</span></span>
+<span><span class="co">## 51    H76      6         tree 39.74731 -119.4579   2407.73</span></span>
+<span><span class="co">## 52    H16      7         tree 39.74678 -119.4588   2400.44</span></span>
+<span><span class="co">## 53    H28      7         bush 39.74711 -119.4587   2403.94</span></span>
+<span><span class="co">## 54    H34      7       free_2 39.74711 -119.4591   2410.05</span></span>
+<span><span class="co">## 55    H39      7       free_1 39.74650 -119.4587   2396.47</span></span>
+<span><span class="co">## 56    H56      7       rock_s 39.74698 -119.4588   2403.18</span></span>
+<span><span class="co">## 57    H75      7       ground 39.74662 -119.4587   2400.35</span></span>
+<span><span class="co">## 58    H77      7       rock_e 39.74699 -119.4587   2401.94</span></span>
+<span><span class="co">## 59    H78      7       rock_w 39.74702 -119.4586   2401.24</span></span>
+<span><span class="co">## 60    H13      8       rock_s 39.74650 -119.4598   2408.25</span></span>
+<span><span class="co">## 61    H26      8         tree 39.74678 -119.4601   2414.84</span></span>
+<span><span class="co">## 62    H37      8       free_2 39.74624 -119.4598   2408.80</span></span>
+<span><span class="co">## 63    H47      8       rock_n 39.74656 -119.4600   2413.79</span></span>
+<span><span class="co">## 64    H61      8       rock_e 39.74680 -119.4599   2410.40</span></span>
+<span><span class="co">## 65    H70      8       free_1 39.74668 -119.4600   2414.21</span></span>
+<span><span class="co">## 66    H85      8         bush 39.74636 -119.4597   2406.17</span></span>
+<span><span class="co">## 67    H87      8       ground 39.74664 -119.4601   2414.34</span></span>
+<span><span class="co">## 68    H11      9       free_2 39.74589 -119.4596   2410.62</span></span>
+<span><span class="co">## 69    H14      9       rock_w 39.74529 -119.4596   2417.52</span></span>
+<span><span class="co">## 70     H3      9         tree 39.74533 -119.4596   2417.78</span></span>
+<span><span class="co">## 71    H38      9       rock_e 39.74580 -119.4594   2409.13</span></span>
+<span><span class="co">## 72    H42      9       free_1 39.74526 -119.4595   2415.05</span></span>
+<span><span class="co">## 73    H51      9         bush 39.74572 -119.4595   2410.38</span></span>
+<span><span class="co">## 74    H68      9       rock_s 39.74540 -119.4595   2413.35</span></span>
+<span><span class="co">## 75    H90      9       rock_n 39.74601 -119.4593   2405.87</span></span></code></pre>
 </div>
 </div>
 <div class="section level2">
@@ -223,23 +299,24 @@ temperature (<code>surf_temp</code>) measurements collected across all
 flights:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">c_flights_data</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##            x       y surf_temp year doy mod_start mod_end</span></span>
-<span><span class="co">## 163 289237.2 4402770  7.102429 2022 218       965     988</span></span>
-<span><span class="co">## 164 289238.4 4402770 20.579145 2022 218       965     988</span></span>
-<span><span class="co">## 165 289239.6 4402770 20.628806 2022 218       965     988</span></span>
-<span><span class="co">## 166 289240.8 4402770 19.866348 2022 218       965     988</span></span>
-<span><span class="co">## 167 289242.0 4402770 20.161145 2022 218       965     988</span></span>
-<span><span class="co">## 168 289243.2 4402770 20.978074 2022 218       965     988</span></span></code></pre>
+<pre><code><span><span class="co">##          x       y surf_temp year doy mod_start mod_end</span></span>
+<span><span class="co">## 1 289194.0 4402694 -3.760167 2023 157       543     552</span></span>
+<span><span class="co">## 2 289195.2 4402694 -4.806279 2023 157       543     552</span></span>
+<span><span class="co">## 3 289149.6 4402693 -5.457913 2023 157       543     552</span></span>
+<span><span class="co">## 4 289150.8 4402693 -6.301333 2023 157       543     552</span></span>
+<span><span class="co">## 5 289152.0 4402693 -5.530812 2023 157       543     552</span></span>
+<span><span class="co">## 6 289153.2 4402693 -4.836901 2023 157       543     552</span></span></code></pre>
 <p>We can plot these data with <code>ggplot2</code> to already get a
 sense of the thermal characteristics of the study area:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c_flights_data</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>hour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%02d:%02d"</span>, <span class="va">mod_start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">60</span>, <span class="va">mod_start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>hour <span class="op">=</span> <span class="fu">fct_reorder</span><span class="op">(</span><span class="va">hour</span>, <span class="va">mod_start</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>flight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="va">doy</span> <span class="op">-</span> <span class="fl">1</span>, origin <span class="op">=</span> <span class="st">"2023-01-01"</span><span class="op">)</span>, <span class="st">"%d %b"</span><span class="op">)</span>,</span>
+<span>                        <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%02d:%02d"</span>, <span class="va">mod_start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">60</span>, <span class="va">mod_start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>flight <span class="op">=</span> <span class="fu">fct_reorder</span><span class="op">(</span><span class="va">flight</span>, <span class="va">doy</span> <span class="op">*</span> <span class="fl">1440</span> <span class="op">+</span> <span class="va">mod_start</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, fill <span class="op">=</span> <span class="va">surf_temp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_raster</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_fill_viridis</span><span class="op">(</span>option <span class="op">=</span> <span class="st">"magma"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">facet_grid</span><span class="op">(</span>cols <span class="op">=</span> <span class="fu">vars</span><span class="op">(</span><span class="va">hour</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">facet_wrap</span><span class="op">(</span><span class="op">~</span> <span class="va">flight</span>, ncol <span class="op">=</span> <span class="fl">3</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">coord_equal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme</span><span class="op">(</span>axis.title <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.text <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
 <span>        axis.line <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
@@ -248,9 +325,9 @@ sense of the thermal characteristics of the study area:</p>
 <span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Surface temperature (°C)"</span>,</span>
 <span>                               title.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<img src="example_files/figure-html/plot_c_flights_data-1.png" class="r-plt" alt="Surface temperature of the study area in the three flights; panel titles are the time of each flight." width="1152"><p class="caption">
-Surface temperature of the study area in the three flights; panel titles
-are the time of each flight.
+<img src="example_files/figure-html/plot_c_flights_data-1.png" class="r-plt" alt="Surface temperature of the study area in the six flights; panel titles are the date and time of each flight." width="1152"><p class="caption">
+Surface temperature of the study area in the six flights; panel titles
+are the date and time of each flight.
 </p>
 </div>
 </div>
@@ -259,26 +336,33 @@ are the time of each flight.
 </h3>
 <p>The next step is to read and process the data collected by the OTMs,
 with the <code>rnp_otms_data</code> function. Before doing so, we should
-check the structure of the raw OTM <code>.csv</code> files. In this
-example, they look like this:</p>
-<pre><code><span><span class="co">##     raw_date_time temp otm</span></span>
-<span><span class="co">## 1 6/13/2022 14:18 27.0 H22</span></span>
-<span><span class="co">## 2 6/13/2022 15:18 18.0 H22</span></span>
-<span><span class="co">## 3 6/13/2022 16:18 21.5 H22</span></span>
-<span><span class="co">## 4 6/13/2022 17:18 16.0 H22</span></span>
-<span><span class="co">## 5 6/13/2022 18:18 10.0 H22</span></span>
-<span><span class="co">## 6 6/13/2022 19:18  8.0 H22</span></span></code></pre>
+check the structure of the OTM <code>.csv</code> files. The iButtons
+export each deployment to its own <code>.csv</code> file, with a 14-line
+header describing the mission before the measurements. As our OTMs were
+deployed twice, we first merged the two files of each OTM into a single
+one, keeping only the measurements taken between the day after each
+deployment and the day before each retrieval, when the OTMs were in
+place. The code for this step is in
+<code>case_study_data/prep_data_case_study.R</code>. After merging, the
+OTM files look like this:</p>
+<pre><code><span><span class="co">##          date_time temp</span></span>
+<span><span class="co">## 1 05/23/2023 10:22 22.0</span></span>
+<span><span class="co">## 2 05/23/2023 11:12 24.5</span></span>
+<span><span class="co">## 3 05/23/2023 12:02 22.5</span></span>
+<span><span class="co">## 4 05/23/2023 12:52 22.5</span></span>
+<span><span class="co">## 5 05/23/2023 13:42 22.5</span></span>
+<span><span class="co">## 6 05/23/2023 14:32 21.0</span></span></code></pre>
 <p>Looking at this (and other) files, we can tell that there is no need
 to skip any rows when reading them, so we can set the
 <code>rows_skip</code> argument of <code>rnp_otms_data</code> to
 <code>0</code> to start reading from the first row. We can also see that
-the <code>raw_data_time</code> column contains both the date and the
-time of each measurement, so we should set the <code>date_col</code>
-argument to <code>1</code>. We could also specify
-<code>time_col = 1</code>, but that is not necessary: if no
-<code>time_col</code> is specified, <code>rnp_otms_data</code> assumes
-that <code>time_col = date_col</code>. Lastly, the operative
-temperatures are stored in the second column, so we should set the
+the <code>date_time</code> column contains both the date and the time of
+each measurement, so we should set the <code>date_col</code> argument to
+<code>1</code>. We could also specify <code>time_col = 1</code>, but
+that is not necessary: if no <code>time_col</code> is specified,
+<code>rnp_otms_data</code> assumes that
+<code>time_col = date_col</code>. Lastly, the operative temperatures are
+stored in the second column, so we should set the
 <code>op_temp_col</code> argument to <code>2</code>. With this in mind,
 we can read and process the OTM data as follows:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -297,13 +381,20 @@ we can read and process the OTM data as follows:</p>
 observations made by all OTMs:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">c_otms_data</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##   otm_id year doy  mod op_temp latitude longitude        x       y</span></span>
-<span><span class="co">## 1     H1 2022 164  850    17.0 39.74506 -119.4597 289251.9 4402355</span></span>
-<span><span class="co">## 2     H1 2022 164  910    15.0 39.74506 -119.4597 289251.9 4402355</span></span>
-<span><span class="co">## 3     H1 2022 164  970    17.0 39.74506 -119.4597 289251.9 4402355</span></span>
-<span><span class="co">## 4     H1 2022 164 1030    16.0 39.74506 -119.4597 289251.9 4402355</span></span>
-<span><span class="co">## 5     H1 2022 164 1090    15.5 39.74506 -119.4597 289251.9 4402355</span></span>
-<span><span class="co">## 6     H1 2022 164 1150    13.0 39.74506 -119.4597 289251.9 4402355</span></span></code></pre>
+<pre><code><span><span class="co">##   otm_id year doy mod op_temp sector microhabitat latitude longitude elevation</span></span>
+<span><span class="co">## 1    H10 2023 143 630    25.0      2       rock_s 39.74822   -119.46   2416.36</span></span>
+<span><span class="co">## 2    H10 2023 143 680    25.5      2       rock_s 39.74822   -119.46   2416.36</span></span>
+<span><span class="co">## 3    H10 2023 143 730    26.5      2       rock_s 39.74822   -119.46   2416.36</span></span>
+<span><span class="co">## 4    H10 2023 143 780    25.0      2       rock_s 39.74822   -119.46   2416.36</span></span>
+<span><span class="co">## 5    H10 2023 143 830    25.5      2       rock_s 39.74822   -119.46   2416.36</span></span>
+<span><span class="co">## 6    H10 2023 143 880    29.0      2       rock_s 39.74822   -119.46   2416.36</span></span>
+<span><span class="co">##          x       y</span></span>
+<span><span class="co">## 1 289233.7 4402707</span></span>
+<span><span class="co">## 2 289233.7 4402707</span></span>
+<span><span class="co">## 3 289233.7 4402707</span></span>
+<span><span class="co">## 4 289233.7 4402707</span></span>
+<span><span class="co">## 5 289233.7 4402707</span></span>
+<span><span class="co">## 6 289233.7 4402707</span></span></code></pre>
 </div>
 <div class="section level3">
 <h3 id="generate-otm-spline-models">Generate OTM spline models<a class="anchor" aria-label="anchor" href="#generate-otm-spline-models"></a>
@@ -319,32 +410,47 @@ frequency of the OTMs and on the thermal properties of the organism of
 interest. Based on the thermal properties of <em>Sceloporus
 occidentalis</em>, we would ideally want a spline model with 1 knot
 every 15 minutes, the typical time this lizard takes to acclimate to a
-new temperature. However, our OTMs recorded only 1 observation per hour.
-At such a low frequency, we want to preserve as much information on the
-thermal fluctuations of the OTMs as possible, which is why setting
-<code>knot_p = 1</code> works fine. To obtain the spline models, we
-simply run:</p>
+new temperature. However, our OTMs recorded only 1 observation every 50
+minutes. At such a low frequency, we want to preserve as much
+information on the thermal fluctuations of the OTMs as possible, which
+is why setting <code>knot_p = 1</code> works fine. To obtain the spline
+models, we simply run:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c_otms_splines</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/gen_otm_splines.html">gen_otm_splines</a></span><span class="op">(</span>otm_data <span class="op">=</span> <span class="va">c_otms_data</span>, knot_p <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <p>This returns a nested <code>tibble</code> with the model of each
 <code>otm_id</code> and <code>doy</code> (in the <code>spline</code>
-column):</p>
+column). Some OTMs did not record on every day with a flight, because
+their logger stopped or because they were deployed only once. When
+matching, these OTMs would be compared with each tile over fewer flights
+than the rest, so we keep only the 65 OTMs with a spline model on every
+day with a flight:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># days of the year with a flight</span></span>
+<span><span class="va">flight_doys</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">c_flights_data</span><span class="op">$</span><span class="va">doy</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># keep OTMs with a spline model on every day with a flight</span></span>
+<span><span class="va">c_otms_splines</span> <span class="op">&lt;-</span> <span class="va">c_otms_splines</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">otm_id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">flight_doys</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">doy</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">spline</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">ungroup</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>The resulting splines look like this:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c_otms_splines</span></span></code></pre></div>
-<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 11,008 × 8</span></span></span>
-<span><span class="co">##    otm_id  year   doy latitude longitude       x        y spline    </span></span>
-<span><span class="co">##    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;list&gt;</span>    </span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 1</span> H1      <span style="text-decoration: underline;">2</span>022   164     39.7     -<span style="color: #BB0000;">119.</span> <span style="text-decoration: underline;">289</span>252. 4<span style="text-decoration: underline;">402</span>355. <span style="color: #949494;">&lt;smth.spl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> H1      <span style="text-decoration: underline;">2</span>022   165     39.7     -<span style="color: #BB0000;">119.</span> <span style="text-decoration: underline;">289</span>252. 4<span style="text-decoration: underline;">402</span>355. <span style="color: #949494;">&lt;smth.spl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> H1      <span style="text-decoration: underline;">2</span>022   166     39.7     -<span style="color: #BB0000;">119.</span> <span style="text-decoration: underline;">289</span>252. 4<span style="text-decoration: underline;">402</span>355. <span style="color: #949494;">&lt;smth.spl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> H1      <span style="text-decoration: underline;">2</span>022   167     39.7     -<span style="color: #BB0000;">119.</span> <span style="text-decoration: underline;">289</span>252. 4<span style="text-decoration: underline;">402</span>355. <span style="color: #949494;">&lt;smth.spl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> H1      <span style="text-decoration: underline;">2</span>022   168     39.7     -<span style="color: #BB0000;">119.</span> <span style="text-decoration: underline;">289</span>252. 4<span style="text-decoration: underline;">402</span>355. <span style="color: #949494;">&lt;smth.spl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> H1      <span style="text-decoration: underline;">2</span>022   169     39.7     -<span style="color: #BB0000;">119.</span> <span style="text-decoration: underline;">289</span>252. 4<span style="text-decoration: underline;">402</span>355. <span style="color: #949494;">&lt;smth.spl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 7</span> H1      <span style="text-decoration: underline;">2</span>022   170     39.7     -<span style="color: #BB0000;">119.</span> <span style="text-decoration: underline;">289</span>252. 4<span style="text-decoration: underline;">402</span>355. <span style="color: #949494;">&lt;smth.spl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> H1      <span style="text-decoration: underline;">2</span>022   171     39.7     -<span style="color: #BB0000;">119.</span> <span style="text-decoration: underline;">289</span>252. 4<span style="text-decoration: underline;">402</span>355. <span style="color: #949494;">&lt;smth.spl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> H1      <span style="text-decoration: underline;">2</span>022   172     39.7     -<span style="color: #BB0000;">119.</span> <span style="text-decoration: underline;">289</span>252. 4<span style="text-decoration: underline;">402</span>355. <span style="color: #949494;">&lt;smth.spl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">10</span> H1      <span style="text-decoration: underline;">2</span>022   173     39.7     -<span style="color: #BB0000;">119.</span> <span style="text-decoration: underline;">289</span>252. 4<span style="text-decoration: underline;">402</span>355. <span style="color: #949494;">&lt;smth.spl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #949494;"># ℹ 10,998 more rows</span></span></span></code></pre>
+<pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 8,054 × 11</span></span></span>
+<span><span class="co">##    otm_id  year   doy sector microhabitat latitude longitude elevation       x</span></span>
+<span><span class="co">##    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 1</span> H10     <span style="text-decoration: underline;">2</span>023   143      2 rock_s           39.7     -<span style="color: #BB0000;">119.</span>     <span style="text-decoration: underline;">2</span>416. <span style="text-decoration: underline;">289</span>234.</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 2</span> H10     <span style="text-decoration: underline;">2</span>023   144      2 rock_s           39.7     -<span style="color: #BB0000;">119.</span>     <span style="text-decoration: underline;">2</span>416. <span style="text-decoration: underline;">289</span>234.</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 3</span> H10     <span style="text-decoration: underline;">2</span>023   145      2 rock_s           39.7     -<span style="color: #BB0000;">119.</span>     <span style="text-decoration: underline;">2</span>416. <span style="text-decoration: underline;">289</span>234.</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 4</span> H10     <span style="text-decoration: underline;">2</span>023   146      2 rock_s           39.7     -<span style="color: #BB0000;">119.</span>     <span style="text-decoration: underline;">2</span>416. <span style="text-decoration: underline;">289</span>234.</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 5</span> H10     <span style="text-decoration: underline;">2</span>023   147      2 rock_s           39.7     -<span style="color: #BB0000;">119.</span>     <span style="text-decoration: underline;">2</span>416. <span style="text-decoration: underline;">289</span>234.</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 6</span> H10     <span style="text-decoration: underline;">2</span>023   148      2 rock_s           39.7     -<span style="color: #BB0000;">119.</span>     <span style="text-decoration: underline;">2</span>416. <span style="text-decoration: underline;">289</span>234.</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 7</span> H10     <span style="text-decoration: underline;">2</span>023   149      2 rock_s           39.7     -<span style="color: #BB0000;">119.</span>     <span style="text-decoration: underline;">2</span>416. <span style="text-decoration: underline;">289</span>234.</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 8</span> H10     <span style="text-decoration: underline;">2</span>023   150      2 rock_s           39.7     -<span style="color: #BB0000;">119.</span>     <span style="text-decoration: underline;">2</span>416. <span style="text-decoration: underline;">289</span>234.</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 9</span> H10     <span style="text-decoration: underline;">2</span>023   151      2 rock_s           39.7     -<span style="color: #BB0000;">119.</span>     <span style="text-decoration: underline;">2</span>416. <span style="text-decoration: underline;">289</span>234.</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">10</span> H10     <span style="text-decoration: underline;">2</span>023   152      2 rock_s           39.7     -<span style="color: #BB0000;">119.</span>     <span style="text-decoration: underline;">2</span>416. <span style="text-decoration: underline;">289</span>234.</span></span>
+<span><span class="co">## <span style="color: #949494;"># ℹ 8,044 more rows</span></span></span>
+<span><span class="co">## <span style="color: #949494;"># ℹ 2 more variables: y &lt;dbl&gt;, spline &lt;list&gt;</span></span></span></code></pre>
 </div>
 <div class="section level3">
 <h3 id="correcting-flight-data">Correcting flight data<a class="anchor" aria-label="anchor" href="#correcting-flight-data"></a>
@@ -356,20 +462,22 @@ time correction (<code>time_correction = TRUE</code>) using the mean
 bias (<code>time_correction_metric = "mean"</code>), but no
 flight-specific correction
 (<code>flight_specific_correction = FALSE</code>):</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c_flights_data_corr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/correct_flights_data.html">correct_flights_data</a></span><span class="op">(</span>flights_data <span class="op">=</span> <span class="va">c_flights_data</span>, </span>
 <span>                                            otm_splines <span class="op">=</span> <span class="va">c_otms_splines</span>,</span>
 <span>                                            time_correction <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                                            time_correction_metric <span class="op">=</span> <span class="st">"mean"</span>,</span>
 <span>                                            flight_specific_correction <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## Warning: OTM(s) more than one tile away from the flights were dropped: H104,</span></span>
-<span><span class="co">## H105, H107, H108, H109, H111, H112, H113, H114, H115, H116, H117, H118, H120,</span></span>
-<span><span class="co">## H121, H123, H127, H129, H13, H130, H131, H134, H14, H140, H141, H143, H146,</span></span>
-<span><span class="co">## H147, H148, H149, H15, H16, H18, H2, H22, H27, H35, H38, H44, H52, H56, H60,</span></span>
-<span><span class="co">## H62, H66, H82, H85, H9</span></span></code></pre>
-<p>We can visualize the effect of the correction by comparing the
-corrected flights with the original ones:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<pre><code><span><span class="co">## Warning: OTM(s) more than one tile away from the flights were dropped: H10,</span></span>
+<span><span class="co">## H12, H17, H19, H2, H21, H23, H29, H35, H40, H43, H44, H45, H48, H5, H6, H62,</span></span>
+<span><span class="co">## H69, H74, H79, H8, H81, H88, H9</span></span></code></pre>
+<p><code>correct_flights_data</code> warns that some OTMs were dropped:
+these OTMs lie outside the area covered by the flights, so there is no
+tile to compare them with when estimating the correction. They are only
+left out of the correction, and are still used to match the tiles below.
+We can visualize the effect of the correction by comparing the corrected
+flights with the original ones:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># combine the flights before and after correction</span></span>
 <span><span class="fu">bind_rows</span><span class="op">(</span></span>
 <span>  <span class="va">c_flights_data</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>stage <span class="op">=</span> <span class="st">"Before correction"</span>,</span>
@@ -377,12 +485,13 @@ corrected flights with the original ones:</p>
 <span>  <span class="va">c_flights_data_corr</span> <span class="op">|&gt;</span> <span class="fu">mutate</span><span class="op">(</span>stage <span class="op">=</span> <span class="st">"After correction"</span>,</span>
 <span>                                temp <span class="op">=</span> <span class="va">op_temp</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>stage <span class="op">=</span> <span class="fu">fct_inorder</span><span class="op">(</span><span class="va">stage</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>hour <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%02d:%02d"</span>, <span class="va">mod_start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">60</span>, <span class="va">mod_start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">mutate</span><span class="op">(</span>hour <span class="op">=</span> <span class="fu">fct_reorder</span><span class="op">(</span><span class="va">hour</span>, <span class="va">mod_start</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>flight <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="va">doy</span> <span class="op">-</span> <span class="fl">1</span>, origin <span class="op">=</span> <span class="st">"2023-01-01"</span><span class="op">)</span>, <span class="st">"%d %b"</span><span class="op">)</span>,</span>
+<span>                        <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%02d:%02d"</span>, <span class="va">mod_start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%/%</a></span> <span class="fl">60</span>, <span class="va">mod_start</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">mutate</span><span class="op">(</span>flight <span class="op">=</span> <span class="fu">fct_reorder</span><span class="op">(</span><span class="va">flight</span>, <span class="va">doy</span> <span class="op">*</span> <span class="fl">1440</span> <span class="op">+</span> <span class="va">mod_start</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, fill <span class="op">=</span> <span class="va">temp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_raster</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">scale_fill_viridis</span><span class="op">(</span>option <span class="op">=</span> <span class="st">"magma"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu">facet_grid</span><span class="op">(</span>rows <span class="op">=</span> <span class="fu">vars</span><span class="op">(</span><span class="va">stage</span><span class="op">)</span>, cols <span class="op">=</span> <span class="fu">vars</span><span class="op">(</span><span class="va">hour</span><span class="op">)</span>, switch <span class="op">=</span> <span class="st">"y"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">facet_grid</span><span class="op">(</span>rows <span class="op">=</span> <span class="fu">vars</span><span class="op">(</span><span class="va">stage</span><span class="op">)</span>, cols <span class="op">=</span> <span class="fu">vars</span><span class="op">(</span><span class="va">flight</span><span class="op">)</span>, switch <span class="op">=</span> <span class="st">"y"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">coord_equal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">theme</span><span class="op">(</span>axis.title <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.text <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
 <span>        axis.line <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
@@ -391,11 +500,12 @@ corrected flights with the original ones:</p>
 <span>        strip.placement <span class="op">=</span> <span class="st">"outside"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Temperature (°C)"</span>, title.position <span class="op">=</span> <span class="st">"top"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<img src="example_files/figure-html/plot_comparison_pre-post_flight_correction-1.png" class="r-plt" alt="The three flights before (top: surface temperature) and after (bottom: operative temperature) correction with correct_flights_data(), using the time correction with the mean bias and no flight-specific correction." width="1152"><p class="caption">
-The three flights before (top: surface temperature) and after (bottom:
+<img src="example_files/figure-html/plot_comparison_pre-post_flight_correction-1.png" class="r-plt" alt="The six flights before (top: surface temperature) and after (bottom: operative temperature) correction with correct_flights_data(), using the time correction with the mean bias and no flight-specific correction. Panel titles are the date and time of each flight." width="1440"><p class="caption">
+The six flights before (top: surface temperature) and after (bottom:
 operative temperature) correction with
 <code><a href="../reference/correct_flights_data.html">correct_flights_data()</a></code>, using the time correction with the
-mean bias and no flight-specific correction.
+mean bias and no flight-specific correction. Panel titles are the date
+and time of each flight.
 </p>
 </div>
 </div>
@@ -409,10 +519,10 @@ two user-specific inputs: <code>coverage_per</code> and
 <code>error_max</code>. The first one sets the share of flights in which
 a tile must be covered to be considered in the matching. Our flights
 overlapped particularly well:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">c_flights_data_corr</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">y</span>, <span class="va">x</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">summarise</span><span class="op">(</span>coverage_per <span class="op">=</span> <span class="fl">100</span><span class="op">*</span><span class="op">(</span><span class="fu">n</span><span class="op">(</span><span class="op">)</span><span class="op">/</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">summarise</span><span class="op">(</span>coverage_per <span class="op">=</span> <span class="fl">100</span><span class="op">*</span><span class="op">(</span><span class="fu">n</span><span class="op">(</span><span class="op">)</span><span class="op">/</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>coverage_per <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">coverage_per</span> <span class="op">&gt;</span> <span class="fl">100</span>, <span class="fl">100</span>, <span class="va">coverage_per</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_raster</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>fill <span class="op">=</span> <span class="va">coverage_per</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -422,50 +532,53 @@ overlapped particularly well:</p>
 <span>        axis.line <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>, axis.ticks <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span>,</span>
 <span>        panel.grid <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<img src="example_files/figure-html/plot_coverage_across_flights-1.png" class="r-plt" alt="Coverage of each tile across the three flights. Most of the site was covered by all three flights." width="720"><p class="caption">
-Coverage of each tile across the three flights. Most of the site was
-covered by all three flights.
+<img src="example_files/figure-html/plot_coverage_across_flights-1.png" class="r-plt" alt="Coverage of each tile across the six flights. Almost all of the site was covered by all six flights; only a thin strip along its edges was missed by some of them." width="720"><p class="caption">
+Coverage of each tile across the six flights. Almost all of the site was
+covered by all six flights; only a thin strip along its edges was missed
+by some of them.
 </p>
 </div>
-<p>In our case, we can set <code>coverage_per = 1</code> to make sure
-that only the areas covered by all flights are considered, although with
-a larger number of flights we would recommend
-<code>coverage_per = 0.9</code>. The second input
+<p>Here, we follow our own recommendation and set
+<code>coverage_per = 0.9</code>. With six flights, this means that a
+tile must be covered by all of them to be considered, since a tile
+missed by a single flight has a coverage of 5/6 (83%). The second input
 (<code>error_max</code>) sets the maximum mean absolute error allowed
 between the thermal dynamics of a tile and those of its OTM. If the mean
 absolute difference between a tile and the OTM that best describes it is
 larger than <code>error_max</code>, the tile is not matched to any OTM
-and is left out. Here, we follow our own recommendations and set
+and is left out. Here, we also follow our own recommendations and set
 <code>error_max = 5</code>. We can now run <code>match_data</code> as
 follows:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">c_matches</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/match_data.html">match_data</a></span><span class="op">(</span>flights_data <span class="op">=</span> <span class="va">c_flights_data_corr</span>, otm_splines <span class="op">=</span> <span class="va">c_otms_splines</span>, coverage_per <span class="op">=</span> <span class="fl">1</span>, error_max <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">c_matches</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/match_data.html">match_data</a></span><span class="op">(</span>flights_data <span class="op">=</span> <span class="va">c_flights_data_corr</span>, otm_splines <span class="op">=</span> <span class="va">c_otms_splines</span>, coverage_per <span class="op">=</span> <span class="fl">0.9</span>, error_max <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
 <p>The result is a matches <code>tibble</code> with the OTM that best
 describes the dynamics of each tile of the site:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">c_matches</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##            x       y coverage      error otm_id</span></span>
-<span><span class="co">## 63  289065.6 4402654        1 11.8962132   H129</span></span>
-<span><span class="co">## 114 289066.8 4402654        1  1.5364074    H39</span></span>
-<span><span class="co">## 184 289068.0 4402654        1  0.4646073    H89</span></span>
-<span><span class="co">## 220 289068.0 4402686        1 10.3619358    H93</span></span>
-<span><span class="co">## 279 289069.2 4402654        1  0.2772866    H49</span></span>
-<span><span class="co">## 328 289069.2 4402686        1  2.7483973    H32</span></span></code></pre>
+<pre><code><span><span class="co">##          x       y coverage    error otm_id</span></span>
+<span><span class="co">## 1 289087.2 4402423        1 1.840224    H26</span></span>
+<span><span class="co">## 2 289087.2 4402424        1 1.929732    H50</span></span>
+<span><span class="co">## 3 289087.2 4402426        1 2.293020    H50</span></span>
+<span><span class="co">## 4 289087.2 4402427        1 1.712268     H3</span></span>
+<span><span class="co">## 5 289087.2 4402428        1 1.500413    H26</span></span>
+<span><span class="co">## 6 289087.2 4402429        1 1.868286    H50</span></span></code></pre>
 <p>We can visualize the results of the matching as shown below:</p>
 <div class="figure" style="text-align: center">
-<img src="example_files/figure-html/plot_assigned_OTM_id_map-1.png" class="r-plt" alt="OTM assigned to each tile by match_data(); each colour is a different OTM. Without any user input, the matching picked up the topography of the site, assigning different OTMs to the east- and west-facing sides of the ridge that divides it." width="504"><p class="caption">
+<img src="example_files/figure-html/plot_assigned_OTM_id_map-1.png" class="r-plt" alt="OTM assigned to each tile by match_data(); each colour is a different OTM. Many OTMs have similar thermal dynamics, so neighbouring tiles are often matched to different OTMs, but the matching still picks up broad patterns of the site, such as the different OTMs assigned to the east- and west-facing sides of the ridge that divides it." width="504"><p class="caption">
 OTM assigned to each tile by <code><a href="../reference/match_data.html">match_data()</a></code>; each colour is a
-different OTM. Without any user input, the matching picked up the
-topography of the site, assigning different OTMs to the east- and
-west-facing sides of the ridge that divides it.
+different OTM. Many OTMs have similar thermal dynamics, so neighbouring
+tiles are often matched to different OTMs, but the matching still picks
+up broad patterns of the site, such as the different OTMs assigned to
+the east- and west-facing sides of the ridge that divides it.
 </p>
 </div>
 <div class="figure" style="text-align: center">
-<img src="example_files/figure-html/plot_matching_error-1.png" class="r-plt" alt="Matching error of each tile: the mean absolute difference between its temperatures and those of its OTM (tiles with errors of 10 °C or more are not shown). The error was generally low, and very few tiles exceeded error_max = 5 and were left without an OTM." width="648"><p class="caption">
+<img src="example_files/figure-html/plot_matching_error-1.png" class="r-plt" alt="Matching error of each tile: the mean absolute difference between its temperatures and those of its OTM (tiles with errors of 10 °C or more are not shown). The error was generally low, around 2 °C, and almost no tiles (0.01%) exceeded error_max = 5 and were left without an OTM." width="648"><p class="caption">
 Matching error of each tile: the mean absolute difference between its
 temperatures and those of its OTM (tiles with errors of 10 °C or more
-are not shown). The error was generally low, and very few tiles exceeded
-<code>error_max = 5</code> and were left without an OTM.
+are not shown). The error was generally low, around 2 °C, and almost no
+tiles (0.01%) exceeded <code>error_max = 5</code> and were left without
+an OTM.
 </p>
 </div>
 </div>
@@ -478,14 +591,14 @@ example, below we predict the thermal landscape every hour between 06:00
 (<code>mod = 360</code>) and 21:00 (<code>mod = 1260</code>) on 10
 August (<code>doy = 222</code>). To obtain this prediction, we simply
 run:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example_prediction</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/predict_thermal_landscape.html">predict_thermal_landscape</a></span><span class="op">(</span></span>
 <span>  matches <span class="op">=</span> <span class="va">c_matches</span>, </span>
 <span>  otm_splines <span class="op">=</span> <span class="va">c_otms_splines</span>,</span>
 <span>  doy <span class="op">=</span> <span class="fl">222</span>,</span>
 <span>  mod <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">360</span>,<span class="fl">1260</span>, by <span class="op">=</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>We can visualize some of these predictions as follows:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example_prediction</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">mod</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6</span><span class="op">*</span><span class="fl">60</span>, <span class="fl">9</span><span class="op">*</span><span class="fl">60</span>, <span class="fl">13</span><span class="op">*</span><span class="fl">60</span>, <span class="fl">19</span><span class="op">*</span><span class="fl">60</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -515,9 +628,12 @@ the day). Blank tiles could not be matched to any OTM.
 <p>Once we have predicted the thermal landscape, we can use it to infer
 characteristics of the thermal environment experienced by the organism
 of interest. As an example, here we combine the thermal landscape
-prediction with the home ranges of 10 lizards of our population. Below
-is the mark–recapture data set we use:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+prediction with the home ranges of 10 lizards of our population. The
+home ranges of 2 of them (<code>H020</code> and <code>H032</code>) lie
+at the northern edge of the study area, outside the area covered by the
+flights, so the analyses below include the other 8. Below is the
+mark–recapture data set we use:</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lizard_mr</span></span></code></pre></div>
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 36 × 7</span></span></span>
 <span><span class="co">##    id    sex    year   doy   mod        y       x</span></span>
@@ -537,7 +653,7 @@ is the mark–recapture data set we use:</p>
 home range of each individual as a minimum convex polygon. As an
 example, we can plot the home range of each individual on top of the
 thermal landscape predicted for 10:00:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">ggplot</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">geom_raster</span><span class="op">(</span>data <span class="op">=</span> <span class="va">example_prediction</span> <span class="op">|&gt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">mod</span> <span class="op">==</span> <span class="fl">10</span><span class="op">*</span><span class="fl">60</span><span class="op">)</span>,</span>
 <span>              <span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span>, fill <span class="op">=</span> <span class="va">pred_op_temp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
@@ -551,10 +667,10 @@ thermal landscape predicted for 10:00:</p>
 <span>        panel.grid <span class="op">=</span> <span class="fu">element_blank</span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">guides</span><span class="op">(</span>fill <span class="op">=</span> <span class="fu">guide_colorbar</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Predicted operative\ntemperature (°C)"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<img src="example_files/figure-html/plot_lizard_territories_on_top_of_thermal_landscape-1.png" class="r-plt" alt="Home ranges of the 10 lizards (white outlines; minimum convex polygons from the mark–recapture data) on top of the thermal landscape predicted for 10:00." width="864"><p class="caption">
-Home ranges of the 10 lizards (white outlines; minimum convex polygons
-from the mark–recapture data) on top of the thermal landscape predicted
-for 10:00.
+<img src="example_files/figure-html/plot_lizard_territories_on_top_of_thermal_landscape-1.png" class="r-plt" alt="Home ranges of the 8 lizards within the area covered by the flights (white outlines; minimum convex polygons from the mark–recapture data) on top of the thermal landscape predicted for 10:00." width="864"><p class="caption">
+Home ranges of the 8 lizards within the area covered by the flights
+(white outlines; minimum convex polygons from the mark–recapture data)
+on top of the thermal landscape predicted for 10:00.
 </p>
 </div>
 <p>We can then calculate the predicted operative temperatures
@@ -562,7 +678,7 @@ experienced by each individual within its home range. To do so, we keep
 the tiles whose centre falls inside the minimum convex polygon of each
 lizard, using the <code>terra</code> package (which <code>throne</code>
 already depends on):</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># tile centres of the prediction as spatial points</span></span>
 <span><span class="va">tiles</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">example_prediction</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">tiles_points</span> <span class="op">&lt;-</span> <span class="fu">terra</span><span class="fu">::</span><span class="fu"><a href="https://rspatial.github.io/terra/reference/vect.html" class="external-link">vect</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">tiles</span><span class="op">)</span>, geom <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="st">"y"</span><span class="op">)</span><span class="op">)</span></span>
@@ -590,9 +706,10 @@ already depends on):</p>
 <span><span class="va">example_pred_lizards</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">example_pred_lizards</span><span class="op">)</span></span></code></pre></div>
 <p>Each tile is 1.2 × 1.2 m, so the area of the tiles selected for each
 lizard (<code>tiles_area_m2</code>) closely matches the area of its home
-range polygon (<code>mcp_area_m2</code>, calculated with the shoelace
-formula from its vertices):</p>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+range polygon (for <code>H009</code>, part of whose home range lies just
+outside the flights, it is slightly smaller) (<code>mcp_area_m2</code>,
+calculated with the shoelace formula from its vertices):</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># area of each home range polygon</span></span>
 <span><span class="va">mcp_areas</span> <span class="op">&lt;-</span> <span class="va">lizard_mr</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -605,17 +722,15 @@ formula from its vertices):</p>
 <span>  <span class="fu">count</span><span class="op">(</span><span class="va">id</span>, name <span class="op">=</span> <span class="st">"tiles"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>tiles_area_m2 <span class="op">=</span> <span class="va">tiles</span> <span class="op">*</span> <span class="fl">1.2</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">left_join</span><span class="op">(</span><span class="va">mcp_areas</span>, by <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##      id tiles tiles_area_m2 mcp_area_m2</span></span>
-<span><span class="co">## 1  H005   214        308.16   308.42017</span></span>
-<span><span class="co">## 2  H009  1833       2639.52  2641.04968</span></span>
-<span><span class="co">## 3  H020   374        538.56   536.86450</span></span>
-<span><span class="co">## 4  H026    40         57.60    59.01868</span></span>
-<span><span class="co">## 5  H032   155        223.20   224.64185</span></span>
-<span><span class="co">## 6  H065   878       1264.32  1253.17151</span></span>
-<span><span class="co">## 7  H097   141        203.04   203.70740</span></span>
-<span><span class="co">## 8  H117    80        115.20   116.13318</span></span>
-<span><span class="co">## 9  H134   117        168.48   168.96130</span></span>
-<span><span class="co">## 10 H137    73        105.12    99.94897</span></span></code></pre>
+<pre><code><span><span class="co">##     id tiles tiles_area_m2 mcp_area_m2</span></span>
+<span><span class="co">## 1 H005   214        308.16   308.42017</span></span>
+<span><span class="co">## 2 H009  1774       2554.56  2641.04968</span></span>
+<span><span class="co">## 3 H026    40         57.60    59.01868</span></span>
+<span><span class="co">## 4 H065   878       1264.32  1253.17151</span></span>
+<span><span class="co">## 5 H097   141        203.04   203.70740</span></span>
+<span><span class="co">## 6 H117    80        115.20   116.13318</span></span>
+<span><span class="co">## 7 H134   117        168.48   168.96130</span></span>
+<span><span class="co">## 8 H137    73        105.12    99.94897</span></span></code></pre>
 <div class="callout callout-note">
 <p>Here, home ranges are estimated as minimum convex polygons, the
 simplest home-range estimator. Other estimators (e.g., kernel density or
@@ -626,7 +741,7 @@ Spatial Data with R”</a>.</p>
 </div>
 <p>We can visualize the mean predicted operative temperature experienced
 by each individual within its home range as follows:</p>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example_pred_lizards</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">pred_op_temp</span>, y <span class="op">=</span> <span class="va">id</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">stat_summary</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>col <span class="op">=</span> <span class="va">id</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">1</span>, size <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
@@ -640,7 +755,7 @@ range of each lizard.
 </div>
 <p>As seen above, individuals experience substantially different thermal
 environments on average, but how does this change over the day?</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example_pred_lizards</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">ggplot</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>x <span class="op">=</span> <span class="va">mod</span><span class="op">/</span><span class="fl">60</span>, y <span class="op">=</span> <span class="va">pred_op_temp</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu">stat_summary</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span>col <span class="op">=</span> <span class="va">id</span><span class="op">)</span>, geom <span class="op">=</span> <span class="st">"line"</span>, linewidth <span class="op">=</span> <span class="fl">1.2</span>, alpha <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
@@ -662,7 +777,7 @@ range</strong>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>T</mi><mrow><mi>p</mi><mi>r</mi><mi>e</mi><mi>f</mi></mrow></msub><annotation encoding="application/x-tex">T_{pref}</annotation></semantics></math>)
 of the species, between 30 and 35 °C. We can visualize this percentage
 by hour of the day as follows:</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example_pred_lizards</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">mutate</span><span class="op">(</span>at_tpref <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">pred_op_temp</span> <span class="op">&gt;=</span> <span class="fl">30</span> <span class="op">&amp;</span> <span class="va">pred_op_temp</span> <span class="op">&lt;=</span> <span class="fl">35</span>, <span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">group_by</span><span class="op">(</span><span class="va">mod</span>, <span class="va">id</span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">summarise</span><span class="op">(</span>at_tpref <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">at_tpref</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>

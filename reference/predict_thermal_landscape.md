@@ -60,12 +60,12 @@ prediction <- predict_thermal_landscape(matches, otm_splines, doy = 237,
                                         mod = seq(6 * 60, 18 * 60, by = 180))
 head(prediction)
 #>   otm_id      x       y coverage doy  mod pred_op_temp
-#> 1  OTM01 275339 4416522        1 237  360     16.60455
-#> 2  OTM01 275339 4416522        1 237  540     37.98403
-#> 3  OTM01 275339 4416522        1 237  720     34.61403
-#> 4  OTM01 275339 4416522        1 237  900     36.07171
-#> 5  OTM01 275339 4416522        1 237 1080     32.14861
-#> 6  OTM01 275338 4416498        1 237  360     16.60455
+#> 1  OTM01 275350 4416529      0.9 237  360     16.60455
+#> 2  OTM01 275350 4416529      0.9 237  540     37.98403
+#> 3  OTM01 275350 4416529      0.9 237  720     34.61403
+#> 4  OTM01 275350 4416529      0.9 237  900     36.07171
+#> 5  OTM01 275350 4416529      0.9 237 1080     32.14861
+#> 6  OTM01 275320 4416535      1.0 237  360     16.60455
 
 # map the predicted operative temperature at each time
 if(requireNamespace("ggplot2", quietly = TRUE)){

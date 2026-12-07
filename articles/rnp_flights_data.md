@@ -44,15 +44,15 @@ processes and output.
 
     ##    flight_id      date time_start time_end
     ## 1    VAL2_01 8/24/2023       8:35     8:39
-    ## 6    VAL2_06 8/24/2023      10:38    10:42
-    ## 7    VAL2_07 8/24/2023      10:57    11:01
-    ## 8    VAL2_08 8/24/2023      11:20    11:24
-    ## 11   VAL2_11 8/24/2023      12:21    12:25
-    ## 12   VAL2_12 8/25/2023      10:27    10:31
-    ## 13   VAL2_13 8/25/2023      10:49    10:53
-    ## 25   VAL2_25 8/26/2023      15:26    15:30
-    ## 27   VAL2_27 8/26/2023      16:16    16:20
-    ## 30   VAL2_30 8/26/2023      17:31    17:35
+    ## 2    VAL2_06 8/24/2023      10:38    10:42
+    ## 3    VAL2_07 8/24/2023      10:57    11:01
+    ## 4    VAL2_08 8/24/2023      11:20    11:24
+    ## 5    VAL2_11 8/24/2023      12:21    12:25
+    ## 6    VAL2_12 8/25/2023      10:27    10:31
+    ## 7    VAL2_13 8/25/2023      10:49    10:53
+    ## 8    VAL2_25 8/26/2023      15:26    15:30
+    ## 9    VAL2_27 8/26/2023      16:16    16:20
+    ## 10   VAL2_30 8/26/2023      17:31    17:35
 
 3.  **`resolution`**: the spatial resolution, in m², to which the `.tif`
     files should be summarized. This parameter controls the spatial
@@ -103,13 +103,13 @@ spatial `resolution` chosen.
 Below is an example data set showing what the output of
 `rnp_flights_data` looks like:
 
-    ##         x       y surf_temp year doy mod_start mod_end
-    ## 75 275330 4416550  25.82156 2023 236       515     519
-    ## 76 275331 4416550  25.08232 2023 236       515     519
-    ## 77 275332 4416550  23.77567 2023 236       515     519
-    ## 78 275333 4416550  24.48907 2023 236       515     519
-    ## 79 275334 4416550  19.89712 2023 236       515     519
-    ## 80 275335 4416550  10.46925 2023 236       515     519
+    ##        x       y surf_temp year doy mod_start mod_end
+    ## 1 275329 4416550  29.97733 2023 236       515     519
+    ## 2 275330 4416550  28.56635 2023 236       515     519
+    ## 3 275331 4416550  25.29904 2023 236       515     519
+    ## 4 275332 4416550  25.58938 2023 236       515     519
+    ## 5 275333 4416550  26.64687 2023 236       515     519
+    ## 6 275334 4416550  26.67297 2023 236       515     519
 
 These data can already be used to visualize and quantify the thermal
 characteristics of a study site. Below, we show how to visualize them

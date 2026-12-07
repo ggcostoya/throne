@@ -167,12 +167,12 @@ to obtain these data, <code>eval_flights_correction</code>:</p>
 <code class="sourceCode R"><span><span class="co"># evaluate flights correction</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/eval_flights_correction.html">eval_flights_correction</a></span><span class="op">(</span><span class="va">flights_data</span>, <span class="va">otms_splines</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##        x       y year doy mod_start mod_end surf_temp  op_temp</span></span>
-<span><span class="co">## 1 275285 4416482 2023 236       515     519  20.36518 19.57843</span></span>
-<span><span class="co">## 2 275285 4416485 2023 236       515     519  21.53136 31.43599</span></span>
-<span><span class="co">## 3 275285 4416491 2023 236       515     519  17.11944 17.67412</span></span>
-<span><span class="co">## 4 275286 4416495 2023 236       515     519  21.85653 23.97190</span></span>
-<span><span class="co">## 5 275287 4416498 2023 236       515     519  23.37091 31.99681</span></span>
-<span><span class="co">## 6 275288 4416486 2023 236       515     519  25.09869 21.50428</span></span></code></pre>
+<span><span class="co">## 1 275285 4416482 2023 236       515     519  21.57494 19.57843</span></span>
+<span><span class="co">## 2 275285 4416485 2023 236       515     519  23.04107 31.43599</span></span>
+<span><span class="co">## 3 275285 4416491 2023 236       515     519  17.21970 17.67412</span></span>
+<span><span class="co">## 4 275286 4416495 2023 236       515     519  21.40226 23.97190</span></span>
+<span><span class="co">## 5 275287 4416498 2023 236       515     519  23.26772 31.99681</span></span>
+<span><span class="co">## 6 275288 4416486 2023 236       515     519  22.77041 21.50428</span></span></code></pre>
 <div class="callout callout-note">
 <p>The <code>data.frame</code> above contains the <code>mod_start</code>
 and <code>mod_end</code> columns, the <code>mod</code> at which each
@@ -205,11 +205,11 @@ linear regression between <code>surf_temp</code> and
 <span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">surf_temp</span> <span class="op">~</span> <span class="va">op_temp</span>, data <span class="op">=</span> <span class="va">correction_data</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">$</span><span class="va">coefficients</span></span></code></pre></div>
 <pre><code><span><span class="co">##               Estimate Std. Error   t value     Pr(&gt;|t|)</span></span>
-<span><span class="co">## (Intercept) 12.1501683 1.45271222  8.363782 1.685716e-15</span></span>
-<span><span class="co">## op_temp      0.6059729 0.03658133 16.565085 2.236395e-45</span></span></code></pre>
+<span><span class="co">## (Intercept) 11.6439731 1.40967481  8.260042 3.629117e-15</span></span>
+<span><span class="co">## op_temp      0.6132349 0.03550305 17.272737 5.356530e-48</span></span></code></pre>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 0.4517634</span></span></code></pre>
+<pre><code><span><span class="co">## [1] 0.476329</span></span></code></pre>
 <p>The <code>(Intercept)</code> and the slope (i.e., the
 <code>Estimate</code> of <code>op_temp</code> above) are
 <code>12.15</code> and <code>0.6</code>, when ideally they should be
@@ -271,11 +271,11 @@ scatter around the fit is smaller than before the correction (Figure 2).
 <span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">surf_temp_corr</span> <span class="op">~</span> <span class="va">op_temp</span>, data <span class="op">=</span> <span class="va">correction_data</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">$</span><span class="va">coefficients</span></span></code></pre></div>
 <pre><code><span><span class="co">##               Estimate Std. Error  t value     Pr(&gt;|t|)</span></span>
-<span><span class="co">## (Intercept) 16.0349437 1.13967755 14.06972 1.309373e-35</span></span>
-<span><span class="co">## op_temp      0.5899107 0.02869868 20.55532 3.345447e-61</span></span></code></pre>
+<span><span class="co">## (Intercept) 15.3505680 1.08998888 14.08323 1.477131e-35</span></span>
+<span><span class="co">## op_temp      0.6073218 0.02745167 22.12331 5.183951e-67</span></span></code></pre>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 0.5592448</span></span></code></pre>
+<pre><code><span><span class="co">## [1] 0.5987476</span></span></code></pre>
 <p>Although the model’s intercept and slope have worsened (from
 <code>12.15</code> to <code>16</code> and from <code>0.6</code> to
 <code>0.58</code>), its
@@ -311,16 +311,16 @@ flight. Below is an example of how to run
 <pre><code><span><span class="co">## <span style="color: #949494;"># A tibble: 10 × 13</span></span></span>
 <span><span class="co">##     year   doy mod_start mod_end mean_bias median_bias mode_bias sd_bias</span></span>
 <span><span class="co">##    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 1</span>  <span style="text-decoration: underline;">2</span>023   236       515     519     4.57        5.02      5.45     4.65</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 2</span>  <span style="text-decoration: underline;">2</span>023   236       638     642    -<span style="color: #BB0000;">0.441</span>       0.202    -<span style="color: #BB0000;">1.67</span>     4.69</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 3</span>  <span style="text-decoration: underline;">2</span>023   236       657     661     1.19        0.736    -<span style="color: #BB0000;">0.8</span>      4.66</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 4</span>  <span style="text-decoration: underline;">2</span>023   236       680     684     1.14        1.48      1.8      4.47</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 5</span>  <span style="text-decoration: underline;">2</span>023   236       741     745     8.49        7.79     10.8      4.37</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 6</span>  <span style="text-decoration: underline;">2</span>023   237       627     631     1.11        1.09      2.6      4.62</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 7</span>  <span style="text-decoration: underline;">2</span>023   237       649     653     1.22        1.24      0.133    4.76</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 8</span>  <span style="text-decoration: underline;">2</span>023   238       926     930     3.20        4.56      5.4      5.02</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;"> 9</span>  <span style="text-decoration: underline;">2</span>023   238       976     980     6.30        6.04      5.77     5.52</span></span>
-<span><span class="co">## <span style="color: #BCBCBC;">10</span>  <span style="text-decoration: underline;">2</span>023   238      <span style="text-decoration: underline;">1</span>051    <span style="text-decoration: underline;">1</span>055     5.99        5.89      6.62     3.93</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 1</span>  <span style="text-decoration: underline;">2</span>023   236       515     519     4.62       6.20        8.9     4.55</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 2</span>  <span style="text-decoration: underline;">2</span>023   236       638     642    -<span style="color: #BB0000;">0.343</span>      0.040<span style="text-decoration: underline;">3</span>     -<span style="color: #BB0000;">0.78</span>    4.71</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 3</span>  <span style="text-decoration: underline;">2</span>023   236       657     661     1.74       2.58        1.7     4.52</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 4</span>  <span style="text-decoration: underline;">2</span>023   236       680     684     1.73       1.52        1.25    4.08</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 5</span>  <span style="text-decoration: underline;">2</span>023   236       741     745     8.44       7.94        8.25    4.41</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 6</span>  <span style="text-decoration: underline;">2</span>023   237       627     631     0.776      0.894       1.1     4.76</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 7</span>  <span style="text-decoration: underline;">2</span>023   237       649     653     1.23       1.37       -<span style="color: #BB0000;">0.95</span>    4.61</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 8</span>  <span style="text-decoration: underline;">2</span>023   238       926     930     3.62       5.41        6.65    4.49</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;"> 9</span>  <span style="text-decoration: underline;">2</span>023   238       976     980     7.27       8.10        9.33    4.51</span></span>
+<span><span class="co">## <span style="color: #BCBCBC;">10</span>  <span style="text-decoration: underline;">2</span>023   238      <span style="text-decoration: underline;">1</span>051    <span style="text-decoration: underline;">1</span>055     5.66       5.49        5.8     4.05</span></span>
 <span><span class="co">## <span style="color: #949494;"># ℹ 5 more variables: skewness_bias &lt;dbl&gt;, max_bias &lt;dbl&gt;, min_bias &lt;dbl&gt;,</span></span></span>
 <span><span class="co">## <span style="color: #949494;">#   max_abs_bias &lt;dbl&gt;, min_abs_bias &lt;dbl&gt;</span></span></span></code></pre>
 <p>These summary statistics can also be used to visualize the bias of
@@ -405,23 +405,23 @@ temperatures:</p>
 <span><span class="va">mod1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">surf_temp</span> <span class="op">~</span> <span class="va">op_temp</span>, data <span class="op">=</span> <span class="va">correction_data</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod1</span><span class="op">)</span><span class="op">$</span><span class="va">coefficients</span></span></code></pre></div>
 <pre><code><span><span class="co">##               Estimate Std. Error   t value     Pr(&gt;|t|)</span></span>
-<span><span class="co">## (Intercept) 12.1501683 1.45271222  8.363782 1.685716e-15</span></span>
-<span><span class="co">## op_temp      0.6059729 0.03658133 16.565085 2.236395e-45</span></span></code></pre>
+<span><span class="co">## (Intercept) 11.6439731 1.40967481  8.260042 3.629117e-15</span></span>
+<span><span class="co">## op_temp      0.6132349 0.03550305 17.272737 5.356530e-48</span></span></code></pre>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod1</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 0.4517634</span></span></code></pre>
+<pre><code><span><span class="co">## [1] 0.476329</span></span></code></pre>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># run model assuming no time correction but flight specific correction</span></span>
 <span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">surf_temp</span> <span class="op">~</span> <span class="va">op_temp</span> <span class="op">+</span> <span class="va">doy</span> <span class="op">+</span> <span class="va">mod_start</span>, data <span class="op">=</span> <span class="va">correction_data</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod2</span><span class="op">)</span><span class="op">$</span><span class="va">coefficients</span></span></code></pre></div>
 <pre><code><span><span class="co">##                  Estimate   Std. Error   t value     Pr(&gt;|t|)</span></span>
-<span><span class="co">## (Intercept) -2.683225e+02 1.212445e+02 -2.213069 2.757467e-02</span></span>
-<span><span class="co">## op_temp      6.364703e-01 3.757752e-02 16.937531 8.784397e-47</span></span>
-<span><span class="co">## doy          1.209171e+00 5.189914e-01  2.329848 2.041510e-02</span></span>
-<span><span class="co">## mod_start   -9.446292e-03 2.767644e-03 -3.413117 7.219671e-04</span></span></code></pre>
+<span><span class="co">## (Intercept) -306.28127096 1.170074e+02 -2.617623 9.267359e-03</span></span>
+<span><span class="co">## op_temp        0.64888486 3.614299e-02 17.953268 1.343485e-50</span></span>
+<span><span class="co">## doy            1.37077959 5.007827e-01  2.737274 6.534977e-03</span></span>
+<span><span class="co">## mod_start     -0.01081634 2.657258e-03 -4.070490 5.892426e-05</span></span></code></pre>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod2</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 0.4715391</span></span></code></pre>
+<pre><code><span><span class="co">## [1] 0.503393</span></span></code></pre>
 <p>These corrections can be applied on top of the time correction
 performed earlier:</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
@@ -429,23 +429,23 @@ performed earlier:</p>
 <span><span class="va">mod3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">surf_temp_corr</span> <span class="op">~</span> <span class="va">op_temp</span>, data <span class="op">=</span> <span class="va">correction_data</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod3</span><span class="op">)</span><span class="op">$</span><span class="va">coefficients</span></span></code></pre></div>
 <pre><code><span><span class="co">##               Estimate Std. Error  t value     Pr(&gt;|t|)</span></span>
-<span><span class="co">## (Intercept) 16.0349437 1.13967755 14.06972 1.309373e-35</span></span>
-<span><span class="co">## op_temp      0.5899107 0.02869868 20.55532 3.345447e-61</span></span></code></pre>
+<span><span class="co">## (Intercept) 15.3505680 1.08998888 14.08323 1.477131e-35</span></span>
+<span><span class="co">## op_temp      0.6073218 0.02745167 22.12331 5.183951e-67</span></span></code></pre>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod3</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 0.5592448</span></span></code></pre>
+<pre><code><span><span class="co">## [1] 0.5987476</span></span></code></pre>
 <div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># run linear model assuming time correction and flight specific correction</span></span>
 <span><span class="va">mod4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">surf_temp_corr</span> <span class="op">~</span> <span class="va">op_temp</span> <span class="op">+</span> <span class="va">doy</span> <span class="op">+</span> <span class="va">mod_start</span>, data <span class="op">=</span> <span class="va">correction_data</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod4</span><span class="op">)</span><span class="op">$</span><span class="va">coefficients</span></span></code></pre></div>
-<pre><code><span><span class="co">##                 Estimate  Std. Error    t value     Pr(&gt;|t|)</span></span>
-<span><span class="co">## (Intercept) 53.353422124 94.22805058  0.5662159 5.716307e-01</span></span>
-<span><span class="co">## op_temp      0.553774534  0.02920426 18.9621149 8.428119e-55</span></span>
-<span><span class="co">## doy         -0.170583405  0.40334649 -0.4229203 6.726281e-01</span></span>
-<span><span class="co">## mod_start    0.006013041  0.00215094  2.7955409 5.483729e-03</span></span></code></pre>
+<pre><code><span><span class="co">##                 Estimate   Std. Error    t value     Pr(&gt;|t|)</span></span>
+<span><span class="co">## (Intercept) 58.130883412 90.372860495  0.6432339 5.205246e-01</span></span>
+<span><span class="co">## op_temp      0.573476281  0.027915723 20.5431285 9.437890e-61</span></span>
+<span><span class="co">## doy         -0.193376067  0.386788956 -0.4999524 6.174459e-01</span></span>
+<span><span class="co">## mod_start    0.005809952  0.002052383  2.8308320 4.930945e-03</span></span></code></pre>
 <div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">mod4</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 0.5830597</span></span></code></pre>
+<pre><code><span><span class="co">## [1] 0.6203223</span></span></code></pre>
 <p>As shown above, the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>R</mi><mn>2</mn></msup><annotation encoding="application/x-tex">R^2</annotation></semantics></math>
 of the models increases when both the time and the flight-specific
@@ -546,12 +546,12 @@ we show the data before and after applying the correction by both time
 <span><span class="co"># show output of correction</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">flights_data_corr</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##        x       y year doy mod_start mod_end  op_temp</span></span>
-<span><span class="co">## 1 275330 4416550 2023 236       515     519 30.74628</span></span>
-<span><span class="co">## 2 275331 4416550 2023 236       515     519 30.05121</span></span>
-<span><span class="co">## 3 275332 4416550 2023 236       515     519 28.82265</span></span>
-<span><span class="co">## 4 275333 4416550 2023 236       515     519 29.49341</span></span>
-<span><span class="co">## 5 275334 4416550 2023 236       515     519 25.17588</span></span>
-<span><span class="co">## 6 275335 4416550 2023 236       515     519 16.31144</span></span></code></pre>
+<span><span class="co">## 1 275329 4416550 2023 236       515     519 34.62262</span></span>
+<span><span class="co">## 2 275330 4416550 2023 236       515     519 33.23451</span></span>
+<span><span class="co">## 3 275331 4416550 2023 236       515     519 30.02014</span></span>
+<span><span class="co">## 4 275332 4416550 2023 236       515     519 30.30578</span></span>
+<span><span class="co">## 5 275333 4416550 2023 236       515     519 31.34613</span></span>
+<span><span class="co">## 6 275334 4416550 2023 236       515     519 31.37181</span></span></code></pre>
 <div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># merge and compare data</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/merge.html" class="external-link">merge</a></span><span class="op">(</span><span class="va">flights_data</span>, <span class="va">flights_data_corr</span>, </span>

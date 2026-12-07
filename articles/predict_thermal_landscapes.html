@@ -177,14 +177,13 @@ between its temperatures and the tile’s. The figure below illustrates
 the logic of this approach.</li>
 </ol>
 <div class="figure" style="text-align: center">
-<img src="predict_thermal_landscapes_files/figure-html/plot_match_between_OTM_and_flight_temperature-1.png" class="r-plt" alt="How a tile is matched to an OTM. Dots are the temperatures of one tile in every flight on days of the year 236, 237 and 238 (panels), corrected with correct_flights_data(); lines are the temperatures predicted by the splines of two OTMs on the same days. match_data() would assign this tile to OTM25, whose predictions are on average closer to the tile's measurements than those of OTM05." width="1152"><p class="caption">
+<img src="predict_thermal_landscapes_files/figure-html/plot_match_between_OTM_and_flight_temperature-1.png" class="r-plt" alt="How a tile is matched to an OTM. Dots are the temperatures of one tile in every flight on days of the year 236, 237 and 238 (panels), corrected with correct_flights_data(); lines are the temperatures predicted by the splines of two OTMs on the same days. Between these two OTMs, match_data() would prefer OTM25, whose predictions are on average closer to the tile's measurements than those of OTM05." width="1152"><p class="caption">
 How a tile is matched to an OTM. Dots are the temperatures of one tile
 in every flight on days of the year 236, 237 and 238 (panels), corrected
 with <code><a href="../reference/correct_flights_data.html">correct_flights_data()</a></code>; lines are the temperatures
-predicted by the splines of two OTMs on the same days.
-<code><a href="../reference/match_data.html">match_data()</a></code> would assign this tile to OTM25, whose
-predictions are on average closer to the tile’s measurements than those
-of OTM05.
+predicted by the splines of two OTMs on the same days. Between these two
+OTMs, <code><a href="../reference/match_data.html">match_data()</a></code> would prefer OTM25, whose predictions
+are on average closer to the tile’s measurements than those of OTM05.
 </p>
 </div>
 <div class="callout callout-note">
@@ -218,7 +217,7 @@ Black dots mark the OTMs; the error is low around them and across most
 of the site.
 </p>
 </div>
-<p>The matching error is below 4.2 °C in 99% of tiles, a good indication
+<p>The matching error is below 3.6 °C in 99% of tiles, a good indication
 that the OTMs are well suited to describe the thermal dynamics of the
 area of interest:</p>
 <div class="figure" style="text-align: center">
@@ -244,12 +243,12 @@ would be run and its output:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">throne</span><span class="fu">::</span><span class="va"><a href="../reference/matches.html">matches</a></span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##        x       y coverage    error otm_id</span></span>
-<span><span class="co">## 1 275257 4416488      0.9 1.311114  OTM02</span></span>
-<span><span class="co">## 2 275257 4416489      0.9 1.854052  OTM23</span></span>
-<span><span class="co">## 3 275257 4416490      0.9 3.735058  OTM02</span></span>
-<span><span class="co">## 4 275257 4416494      0.9 1.844453  OTM02</span></span>
-<span><span class="co">## 5 275257 4416495      0.9 2.546793  OTM02</span></span>
-<span><span class="co">## 6 275257 4416496      0.9 3.848476  OTM03</span></span></code></pre>
+<span><span class="co">## 1 275256 4416489      0.9 1.613799  OTM23</span></span>
+<span><span class="co">## 2 275256 4416490      0.9 2.192138  OTM02</span></span>
+<span><span class="co">## 3 275256 4416495      0.9 2.120993  OTM02</span></span>
+<span><span class="co">## 4 275257 4416487      0.9 1.605855  OTM02</span></span>
+<span><span class="co">## 5 275257 4416488      0.9 1.585577  OTM02</span></span>
+<span><span class="co">## 6 275257 4416489      0.9 1.310508  OTM11</span></span></code></pre>
 <div class="callout callout-note">
 <p>The example <code>matches</code> data set shown above, which can be
 accessed by calling <code>matches</code>, was generated with
@@ -347,16 +346,16 @@ hour of <code>doy = 237</code> (i.e., 24 August):</p>
 <span>                                                        doy <span class="op">=</span> <span class="fl">237</span>, </span>
 <span>                                                        mod <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">1440</span>, by <span class="op">=</span> <span class="fl">60</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="co"># every hour)</span></span></code></pre></div>
 <pre><code><span><span class="co">##    user  system elapsed </span></span>
-<span><span class="co">##   0.421   0.000   0.421</span></span></code></pre>
+<span><span class="co">##    0.26    0.00    0.26</span></span></code></pre>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">prediction_237</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##   otm_id      x       y coverage doy mod pred_op_temp</span></span>
-<span><span class="co">## 1  OTM01 275339 4416522        1 237   0     21.50141</span></span>
-<span><span class="co">## 2  OTM01 275339 4416522        1 237  60     21.27824</span></span>
-<span><span class="co">## 3  OTM01 275339 4416522        1 237 120     20.07036</span></span>
-<span><span class="co">## 4  OTM01 275339 4416522        1 237 180     19.05241</span></span>
-<span><span class="co">## 5  OTM01 275339 4416522        1 237 240     17.58155</span></span>
-<span><span class="co">## 6  OTM01 275339 4416522        1 237 300     17.03824</span></span></code></pre>
+<span><span class="co">## 1  OTM01 275350 4416529      0.9 237   0     21.50141</span></span>
+<span><span class="co">## 2  OTM01 275350 4416529      0.9 237  60     21.27824</span></span>
+<span><span class="co">## 3  OTM01 275350 4416529      0.9 237 120     20.07036</span></span>
+<span><span class="co">## 4  OTM01 275350 4416529      0.9 237 180     19.05241</span></span>
+<span><span class="co">## 5  OTM01 275350 4416529      0.9 237 240     17.58155</span></span>
+<span><span class="co">## 6  OTM01 275350 4416529      0.9 237 300     17.03824</span></span></code></pre>
 <div class="callout callout-note">
 <p><code>predict_thermal_landscape</code> only predicts the temperature
 of a tile at times when its OTM was logging temperatures, i.e., when the

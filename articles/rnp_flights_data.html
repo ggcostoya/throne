@@ -121,15 +121,15 @@ structured:</li>
 </ol>
 <pre><code><span><span class="co">##    flight_id      date time_start time_end</span></span>
 <span><span class="co">## 1    VAL2_01 8/24/2023       8:35     8:39</span></span>
-<span><span class="co">## 6    VAL2_06 8/24/2023      10:38    10:42</span></span>
-<span><span class="co">## 7    VAL2_07 8/24/2023      10:57    11:01</span></span>
-<span><span class="co">## 8    VAL2_08 8/24/2023      11:20    11:24</span></span>
-<span><span class="co">## 11   VAL2_11 8/24/2023      12:21    12:25</span></span>
-<span><span class="co">## 12   VAL2_12 8/25/2023      10:27    10:31</span></span>
-<span><span class="co">## 13   VAL2_13 8/25/2023      10:49    10:53</span></span>
-<span><span class="co">## 25   VAL2_25 8/26/2023      15:26    15:30</span></span>
-<span><span class="co">## 27   VAL2_27 8/26/2023      16:16    16:20</span></span>
-<span><span class="co">## 30   VAL2_30 8/26/2023      17:31    17:35</span></span></code></pre>
+<span><span class="co">## 2    VAL2_06 8/24/2023      10:38    10:42</span></span>
+<span><span class="co">## 3    VAL2_07 8/24/2023      10:57    11:01</span></span>
+<span><span class="co">## 4    VAL2_08 8/24/2023      11:20    11:24</span></span>
+<span><span class="co">## 5    VAL2_11 8/24/2023      12:21    12:25</span></span>
+<span><span class="co">## 6    VAL2_12 8/25/2023      10:27    10:31</span></span>
+<span><span class="co">## 7    VAL2_13 8/25/2023      10:49    10:53</span></span>
+<span><span class="co">## 8    VAL2_25 8/26/2023      15:26    15:30</span></span>
+<span><span class="co">## 9    VAL2_27 8/26/2023      16:16    16:20</span></span>
+<span><span class="co">## 10   VAL2_30 8/26/2023      17:31    17:35</span></span></code></pre>
 <ol start="3" style="list-style-type: decimal">
 <li>
 <strong><code>resolution</code></strong>: the spatial resolution, in
@@ -199,13 +199,13 @@ number of rows depends on 1) the number of flights processed and 2) the
 spatial <code>resolution</code> chosen.</p>
 <p>Below is an example data set showing what the output of
 <code>rnp_flights_data</code> looks like:</p>
-<pre><code><span><span class="co">##         x       y surf_temp year doy mod_start mod_end</span></span>
-<span><span class="co">## 75 275330 4416550  25.82156 2023 236       515     519</span></span>
-<span><span class="co">## 76 275331 4416550  25.08232 2023 236       515     519</span></span>
-<span><span class="co">## 77 275332 4416550  23.77567 2023 236       515     519</span></span>
-<span><span class="co">## 78 275333 4416550  24.48907 2023 236       515     519</span></span>
-<span><span class="co">## 79 275334 4416550  19.89712 2023 236       515     519</span></span>
-<span><span class="co">## 80 275335 4416550  10.46925 2023 236       515     519</span></span></code></pre>
+<pre><code><span><span class="co">##        x       y surf_temp year doy mod_start mod_end</span></span>
+<span><span class="co">## 1 275329 4416550  29.97733 2023 236       515     519</span></span>
+<span><span class="co">## 2 275330 4416550  28.56635 2023 236       515     519</span></span>
+<span><span class="co">## 3 275331 4416550  25.29904 2023 236       515     519</span></span>
+<span><span class="co">## 4 275332 4416550  25.58938 2023 236       515     519</span></span>
+<span><span class="co">## 5 275333 4416550  26.64687 2023 236       515     519</span></span>
+<span><span class="co">## 6 275334 4416550  26.67297 2023 236       515     519</span></span></code></pre>
 <p>These data can already be used to visualize and quantify the thermal
 characteristics of a study site. Below, we show how to visualize them
 with <code>ggplot2</code>:</p>

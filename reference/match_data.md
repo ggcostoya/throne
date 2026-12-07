@@ -80,18 +80,18 @@ flights_data_corr <- correct_flights_data(flights_data, otm_splines,
 
 # match every tile to the OTM that best describes it
 matches <- match_data(flights_data_corr, otm_splines, coverage_per = 0.9)
-#> Coverage was >= 90% in 69.24% of tiles
+#> Coverage was >= 90% in 69.56% of tiles
 #> Matching tiles to OTMs...
 #> 0% of tiles could not be assigned to any OTM
 #> Done!
 head(matches)
 #>        x       y coverage    error otm_id
-#> 1 275257 4416488      0.9 1.167375  OTM11
-#> 2 275257 4416489      0.9 1.498939  OTM37
-#> 3 275257 4416490      0.9 3.235628  OTM02
-#> 4 275257 4416494      0.9 1.830365  OTM02
-#> 5 275257 4416495      0.9 2.325566  OTM02
-#> 6 275257 4416496      0.9 3.681446  OTM02
+#> 1 275256 4416489      0.9 1.475874  OTM37
+#> 2 275256 4416490      0.9 1.990919  OTM02
+#> 3 275256 4416495      0.9 1.937987  OTM02
+#> 4 275257 4416487      0.9 1.414743  OTM02
+#> 5 275257 4416488      0.9 1.651599  OTM02
+#> 6 275257 4416489      0.9 1.214081  OTM37
 
 # map the matching error
 if(requireNamespace("ggplot2", quietly = TRUE)){

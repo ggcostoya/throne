@@ -42,7 +42,7 @@ occidentalis*), a species native to the western US that is locally
 abundant in the study area. This lizard is mostly seen on the rocky
 outcrops that interrupt the landscape, which it uses to bask during the
 day. This example focuses on 10 adult lizards that were followed through
-mark–recapture during August 2022.
+mark–recapture during the summers of 2022 and 2023.
 
 ![A western fence lizard basking on a rock in the study area. The colour
 combination painted on its side (blue–silver–pink) identifies the
@@ -56,10 +56,13 @@ individual in the field.
 
 ### Collect and process thermal images
 
-We flew 3 flights over an area of ~95,000 m², overlapping with the areas
-surveyed as part of the lizard mark–recapture. Two flights took place on
-the same day (`08/04/2022`), at `07:55` and `11:21`, and a third one 2
-days later, at `16:05`. Below is the metadata of all flights:
+We flew 6 flights over an area of ~128,000 m², overlapping with most of
+the area surveyed as part of the lizard mark–recapture. The flights
+spread over the 2023 activity season of the lizards, from June to
+September: two took place on the same day (`06/14/2023`), at `11:04` and
+`12:44`, and the other four on `06/06/2023`, `07/12/2023`, `08/10/2023`
+and `09/17/2023`, all in the morning or around midday. Below is the
+metadata of all flights:
 
 ``` r
 
@@ -73,33 +76,42 @@ load(paste(folder, "case_study_data/c_flights_metadata.RData", sep = ""))
 c_flights_metadata
 ```
 
-    ##    flight_id     date time_start time_end
-    ## 1 c_flight_1 8/6/2022      16:05    16:28
-    ## 2 c_flight_2 8/4/2022      11:21    11:45
-    ## 3 c_flight_3 8/4/2022       7:55     8:19
+    ##             flight_id      date time_start time_end
+    ## 1      HE_S3_06062023  6/6/2023       9:03     9:12
+    ## 2 HE_S3_06142023_11AM 6/14/2023      11:04    11:15
+    ## 3 HE_S3_06142023_12PM 6/14/2023      12:44    12:54
+    ## 4      HE_S3_07122023 7/12/2023       9:08     9:16
+    ## 5      HE_S3_08102023 8/10/2023       9:50    10:00
+    ## 6      HE_S3_09172023 9/17/2023      12:30    12:39
 
 All flights were processed with `Pix4D`, following the steps presented
 in the [Collect and process thermal images
 vignette](https://ggcostoya.github.io/throne/articles/collect_n_process_thermal_images.md),
-to obtain 3 thermal orthomosaics (`.tif` files).
+to obtain 6 thermal orthomosaics (`.tif` files).
 
 ### Collect and process operative temperature data
 
-We 3D printed 150 operative temperature models in ABS plastic with the
+We 3D printed 90 operative temperature models in ABS plastic with the
 same shape and size as the western fence lizard, and painted them to
 match its reflective properties. Inside each model, we placed a
-Thermochron iButton logger set to record the temperature every 60
-minutes. We deployed these OTMs randomly across the site since, at the
-time, we did not have the expertise needed for a more informed
-deployment. Fortunately, the sheer number of OTMs allowed us to capture
-a wide enough range of microhabitats.
+Thermochron iButton logger set to record the temperature every 50
+minutes. We divided the site into 9 sectors and, within each sector,
+placed one OTM in each of the 10 microhabitats available to the lizards:
+in the open (`free_1` and `free_2`), on the ground, under a bush, in a
+tree, in a rock crevice and on the north-, east-, south- and west-facing
+sides of rocks (`rock_n`, `rock_e`, `rock_s` and `rock_w`). The OTMs
+were deployed on 22 May 2023, retrieved on 1 August to download their
+data, redeployed on 2 August and retrieved for good on 26 September.
 
-![One of the 150 operative temperature models used in this
+![One of the 90 operative temperature models used in this
 study.](images/otm_model.png)
 
-One of the 150 operative temperature models used in this study.
+One of the 90 operative temperature models used in this study.
 
-The OTM metadata file we assembled looked like this:
+We left out the OTMs placed in crevices, since the drone cannot see
+inside them and their temperatures can never be matched to those of a
+tile, as well as those whose loggers failed or were lost. The metadata
+of the remaining 75 OTMs looks like this:
 
 ``` r
 
@@ -110,20 +122,82 @@ load(paste(folder, "case_study_data/c_otms_metadata.RData", sep = ""))
 c_otms_metadata
 ```
 
-    ## # A tibble: 150 × 3
-    ##    otm_id latitude longitude
-    ##    <chr>     <dbl>     <dbl>
-    ##  1 H1         39.7     -119.
-    ##  2 H2         39.7     -119.
-    ##  3 H3         39.7     -119.
-    ##  4 H4         39.7     -119.
-    ##  5 H5         39.7     -119.
-    ##  6 H6         39.7     -119.
-    ##  7 H7         39.7     -119.
-    ##  8 H8         39.7     -119.
-    ##  9 H9         39.7     -119.
-    ## 10 H10        39.7     -119.
-    ## # ℹ 140 more rows
+    ##    otm_id sector microhabitat latitude longitude elevation
+    ## 1     H12      1       free_2 39.74869 -119.4601   2422.90
+    ## 2     H17      1       rock_w 39.74909 -119.4602   2411.26
+    ## 3     H24      1         tree 39.74926 -119.4607   2403.09
+    ## 4     H35      1       rock_n 39.74878 -119.4602   2417.55
+    ## 5     H44      1       free_1 39.74881 -119.4606   2408.07
+    ## 6      H6      1       rock_s 39.74930 -119.4608   2401.15
+    ## 7     H62      1       rock_e 39.74885 -119.4605   2408.46
+    ## 8     H81      1       ground 39.74878 -119.4604   2411.65
+    ## 9     H88      1         bush 39.74906 -119.4605   2407.16
+    ## 10    H10      2       rock_s 39.74822 -119.4600   2416.36
+    ## 11    H19      2         bush 39.74891 -119.4598   2421.32
+    ## 12    H21      2       free_2 39.74918 -119.4598   2423.42
+    ## 13    H23      2       ground 39.74878 -119.4599   2421.89
+    ## 14    H29      2       rock_n 39.74838 -119.4599   2422.55
+    ## 15    H30      2       rock_w 39.74812 -119.4600   2415.61
+    ## 16    H45      2         tree 39.74860 -119.4599   2423.55
+    ## 17     H8      2       rock_e 39.74845 -119.4601   2423.35
+    ## 18     H9      2       free_1 39.74866 -119.4597   2424.44
+    ## 19    H27      3       rock_s 39.74794 -119.4603   2407.66
+    ## 20     H4      3       free_1 39.74755 -119.4605   2401.47
+    ## 21    H41      3       rock_n 39.74771 -119.4602   2408.62
+    ## 22    H46      3         bush 39.74766 -119.4604   2402.21
+    ## 23    H54      3         tree 39.74802 -119.4605   2404.14
+    ## 24    H60      3       rock_w 39.74774 -119.4603   2406.67
+    ## 25    H73      3       ground 39.74770 -119.4599   2414.05
+    ## 26    H86      3       rock_e 39.74779 -119.4605   2402.00
+    ## 27     H2      4       rock_w 39.74851 -119.4593   2423.89
+    ## 28    H22      4       ground 39.74796 -119.4592   2415.94
+    ## 29    H32      4         tree 39.74799 -119.4589   2415.89
+    ## 30    H33      4         bush 39.74807 -119.4589   2418.46
+    ## 31    H40      4       rock_n 39.74847 -119.4588   2421.71
+    ## 32    H43      4       free_2 39.74832 -119.4586   2422.14
+    ## 33     H5      4       rock_s 39.74858 -119.4590   2422.43
+    ## 34    H79      4       free_1 39.74841 -119.4592   2421.97
+    ## 35    H50      5         tree 39.74796 -119.4583   2421.97
+    ## 36    H57      5       free_1 39.74792 -119.4586   2415.38
+    ## 37    H59      5       rock_e 39.74812 -119.4581   2420.02
+    ## 38    H63      5       free_2 39.74772 -119.4580        NA
+    ## 39    H67      5       rock_n 39.74825 -119.4579   2416.37
+    ## 40    H71      5       rock_w 39.74800 -119.4584   2421.70
+    ## 41    H82      5         bush 39.74762 -119.4585   2409.58
+    ## 42    H89      5       ground 39.74761 -119.4584   2409.29
+    ## 43    H36      6       rock_w 39.74696 -119.4581   2403.87
+    ## 44    H48      6       rock_n 39.74671 -119.4577   2396.97
+    ## 45    H49      6       rock_s 39.74648 -119.4580   2393.74
+    ## 46    H64      6       free_1 39.74657 -119.4581   2395.05
+    ## 47    H65      6       free_2 39.74663 -119.4580   2395.62
+    ## 48    H69      6       ground 39.74642 -119.4579   2391.32
+    ## 49    H72      6       rock_e 39.74661 -119.4575   2388.56
+    ## 50    H74      6         bush 39.74708 -119.4579   2403.87
+    ## 51    H76      6         tree 39.74731 -119.4579   2407.73
+    ## 52    H16      7         tree 39.74678 -119.4588   2400.44
+    ## 53    H28      7         bush 39.74711 -119.4587   2403.94
+    ## 54    H34      7       free_2 39.74711 -119.4591   2410.05
+    ## 55    H39      7       free_1 39.74650 -119.4587   2396.47
+    ## 56    H56      7       rock_s 39.74698 -119.4588   2403.18
+    ## 57    H75      7       ground 39.74662 -119.4587   2400.35
+    ## 58    H77      7       rock_e 39.74699 -119.4587   2401.94
+    ## 59    H78      7       rock_w 39.74702 -119.4586   2401.24
+    ## 60    H13      8       rock_s 39.74650 -119.4598   2408.25
+    ## 61    H26      8         tree 39.74678 -119.4601   2414.84
+    ## 62    H37      8       free_2 39.74624 -119.4598   2408.80
+    ## 63    H47      8       rock_n 39.74656 -119.4600   2413.79
+    ## 64    H61      8       rock_e 39.74680 -119.4599   2410.40
+    ## 65    H70      8       free_1 39.74668 -119.4600   2414.21
+    ## 66    H85      8         bush 39.74636 -119.4597   2406.17
+    ## 67    H87      8       ground 39.74664 -119.4601   2414.34
+    ## 68    H11      9       free_2 39.74589 -119.4596   2410.62
+    ## 69    H14      9       rock_w 39.74529 -119.4596   2417.52
+    ## 70     H3      9         tree 39.74533 -119.4596   2417.78
+    ## 71    H38      9       rock_e 39.74580 -119.4594   2409.13
+    ## 72    H42      9       free_1 39.74526 -119.4595   2415.05
+    ## 73    H51      9         bush 39.74572 -119.4595   2410.38
+    ## 74    H68      9       rock_s 39.74540 -119.4595   2413.35
+    ## 75    H90      9       rock_n 39.74601 -119.4593   2405.87
 
 ## R workflow
 
@@ -158,13 +232,13 @@ The result is a flights data `tibble` with all the surface temperature
 head(c_flights_data)
 ```
 
-    ##            x       y surf_temp year doy mod_start mod_end
-    ## 163 289237.2 4402770  7.102429 2022 218       965     988
-    ## 164 289238.4 4402770 20.579145 2022 218       965     988
-    ## 165 289239.6 4402770 20.628806 2022 218       965     988
-    ## 166 289240.8 4402770 19.866348 2022 218       965     988
-    ## 167 289242.0 4402770 20.161145 2022 218       965     988
-    ## 168 289243.2 4402770 20.978074 2022 218       965     988
+    ##          x       y surf_temp year doy mod_start mod_end
+    ## 1 289194.0 4402694 -3.760167 2023 157       543     552
+    ## 2 289195.2 4402694 -4.806279 2023 157       543     552
+    ## 3 289149.6 4402693 -5.457913 2023 157       543     552
+    ## 4 289150.8 4402693 -6.301333 2023 157       543     552
+    ## 5 289152.0 4402693 -5.530812 2023 157       543     552
+    ## 6 289153.2 4402693 -4.836901 2023 157       543     552
 
 We can plot these data with `ggplot2` to already get a sense of the
 thermal characteristics of the study area:
@@ -172,12 +246,13 @@ thermal characteristics of the study area:
 ``` r
 
 c_flights_data |>
-  mutate(hour = sprintf("%02d:%02d", mod_start %/% 60, mod_start %% 60)) |>
-  mutate(hour = fct_reorder(hour, mod_start)) |>
+  mutate(flight = paste(format(as.Date(doy - 1, origin = "2023-01-01"), "%d %b"),
+                        sprintf("%02d:%02d", mod_start %/% 60, mod_start %% 60))) |>
+  mutate(flight = fct_reorder(flight, doy * 1440 + mod_start)) |>
   ggplot(aes(x = x, y = y, fill = surf_temp)) +
   geom_raster() +
   scale_fill_viridis(option = "magma") +
-  facet_grid(cols = vars(hour)) +
+  facet_wrap(~ flight, ncol = 3) +
   coord_equal() +
   theme(axis.title = element_blank(), axis.text = element_blank(),
         axis.line = element_blank(), axis.ticks = element_blank(),
@@ -187,35 +262,41 @@ c_flights_data |>
                                title.position = "top"))
 ```
 
-![Surface temperature of the study area in the three flights; panel
-titles are the time of each
+![Surface temperature of the study area in the six flights; panel titles
+are the date and time of each
 flight.](example_files/figure-html/plot_c_flights_data-1.png)
 
-Surface temperature of the study area in the three flights; panel titles
-are the time of each flight.
+Surface temperature of the study area in the six flights; panel titles
+are the date and time of each flight.
 
 ### Reading and processing OTMs data
 
 The next step is to read and process the data collected by the OTMs,
 with the `rnp_otms_data` function. Before doing so, we should check the
-structure of the raw OTM `.csv` files. In this example, they look like
-this:
+structure of the OTM `.csv` files. The iButtons export each deployment
+to its own `.csv` file, with a 14-line header describing the mission
+before the measurements. As our OTMs were deployed twice, we first
+merged the two files of each OTM into a single one, keeping only the
+measurements taken between the day after each deployment and the day
+before each retrieval, when the OTMs were in place. The code for this
+step is in `case_study_data/prep_data_case_study.R`. After merging, the
+OTM files look like this:
 
-    ##     raw_date_time temp otm
-    ## 1 6/13/2022 14:18 27.0 H22
-    ## 2 6/13/2022 15:18 18.0 H22
-    ## 3 6/13/2022 16:18 21.5 H22
-    ## 4 6/13/2022 17:18 16.0 H22
-    ## 5 6/13/2022 18:18 10.0 H22
-    ## 6 6/13/2022 19:18  8.0 H22
+    ##          date_time temp
+    ## 1 05/23/2023 10:22 22.0
+    ## 2 05/23/2023 11:12 24.5
+    ## 3 05/23/2023 12:02 22.5
+    ## 4 05/23/2023 12:52 22.5
+    ## 5 05/23/2023 13:42 22.5
+    ## 6 05/23/2023 14:32 21.0
 
 Looking at this (and other) files, we can tell that there is no need to
 skip any rows when reading them, so we can set the `rows_skip` argument
 of `rnp_otms_data` to `0` to start reading from the first row. We can
-also see that the `raw_data_time` column contains both the date and the
-time of each measurement, so we should set the `date_col` argument to
-`1`. We could also specify `time_col = 1`, but that is not necessary: if
-no `time_col` is specified, `rnp_otms_data` assumes that
+also see that the `date_time` column contains both the date and the time
+of each measurement, so we should set the `date_col` argument to `1`. We
+could also specify `time_col = 1`, but that is not necessary: if no
+`time_col` is specified, `rnp_otms_data` assumes that
 `time_col = date_col`. Lastly, the operative temperatures are stored in
 the second column, so we should set the `op_temp_col` argument to `2`.
 With this in mind, we can read and process the OTM data as follows:
@@ -243,13 +324,20 @@ OTMs:
 head(c_otms_data)
 ```
 
-    ##   otm_id year doy  mod op_temp latitude longitude        x       y
-    ## 1     H1 2022 164  850    17.0 39.74506 -119.4597 289251.9 4402355
-    ## 2     H1 2022 164  910    15.0 39.74506 -119.4597 289251.9 4402355
-    ## 3     H1 2022 164  970    17.0 39.74506 -119.4597 289251.9 4402355
-    ## 4     H1 2022 164 1030    16.0 39.74506 -119.4597 289251.9 4402355
-    ## 5     H1 2022 164 1090    15.5 39.74506 -119.4597 289251.9 4402355
-    ## 6     H1 2022 164 1150    13.0 39.74506 -119.4597 289251.9 4402355
+    ##   otm_id year doy mod op_temp sector microhabitat latitude longitude elevation
+    ## 1    H10 2023 143 630    25.0      2       rock_s 39.74822   -119.46   2416.36
+    ## 2    H10 2023 143 680    25.5      2       rock_s 39.74822   -119.46   2416.36
+    ## 3    H10 2023 143 730    26.5      2       rock_s 39.74822   -119.46   2416.36
+    ## 4    H10 2023 143 780    25.0      2       rock_s 39.74822   -119.46   2416.36
+    ## 5    H10 2023 143 830    25.5      2       rock_s 39.74822   -119.46   2416.36
+    ## 6    H10 2023 143 880    29.0      2       rock_s 39.74822   -119.46   2416.36
+    ##          x       y
+    ## 1 289233.7 4402707
+    ## 2 289233.7 4402707
+    ## 3 289233.7 4402707
+    ## 4 289233.7 4402707
+    ## 5 289233.7 4402707
+    ## 6 289233.7 4402707
 
 ### Generate OTM spline models
 
@@ -263,11 +351,11 @@ depends on the recording frequency of the OTMs and on the thermal
 properties of the organism of interest. Based on the thermal properties
 of *Sceloporus occidentalis*, we would ideally want a spline model with
 1 knot every 15 minutes, the typical time this lizard takes to acclimate
-to a new temperature. However, our OTMs recorded only 1 observation per
-hour. At such a low frequency, we want to preserve as much information
-on the thermal fluctuations of the OTMs as possible, which is why
-setting `knot_p = 1` works fine. To obtain the spline models, we simply
-run:
+to a new temperature. However, our OTMs recorded only 1 observation
+every 50 minutes. At such a low frequency, we want to preserve as much
+information on the thermal fluctuations of the OTMs as possible, which
+is why setting `knot_p = 1` works fine. To obtain the spline models, we
+simply run:
 
 ``` r
 
@@ -275,27 +363,46 @@ c_otms_splines <- gen_otm_splines(otm_data = c_otms_data, knot_p = 1)
 ```
 
 This returns a nested `tibble` with the model of each `otm_id` and `doy`
-(in the `spline` column):
+(in the `spline` column). Some OTMs did not record on every day with a
+flight, because their logger stopped or because they were deployed only
+once. When matching, these OTMs would be compared with each tile over
+fewer flights than the rest, so we keep only the 65 OTMs with a spline
+model on every day with a flight:
+
+``` r
+
+# days of the year with a flight
+flight_doys <- unique(c_flights_data$doy)
+
+# keep OTMs with a spline model on every day with a flight
+c_otms_splines <- c_otms_splines |>
+  group_by(otm_id) |>
+  filter(all(flight_doys %in% doy[!is.na(spline)])) |>
+  ungroup()
+```
+
+The resulting splines look like this:
 
 ``` r
 
 c_otms_splines
 ```
 
-    ## # A tibble: 11,008 × 8
-    ##    otm_id  year   doy latitude longitude       x        y spline    
-    ##    <chr>  <dbl> <dbl>    <dbl>     <dbl>   <dbl>    <dbl> <list>    
-    ##  1 H1      2022   164     39.7     -119. 289252. 4402355. <smth.spl>
-    ##  2 H1      2022   165     39.7     -119. 289252. 4402355. <smth.spl>
-    ##  3 H1      2022   166     39.7     -119. 289252. 4402355. <smth.spl>
-    ##  4 H1      2022   167     39.7     -119. 289252. 4402355. <smth.spl>
-    ##  5 H1      2022   168     39.7     -119. 289252. 4402355. <smth.spl>
-    ##  6 H1      2022   169     39.7     -119. 289252. 4402355. <smth.spl>
-    ##  7 H1      2022   170     39.7     -119. 289252. 4402355. <smth.spl>
-    ##  8 H1      2022   171     39.7     -119. 289252. 4402355. <smth.spl>
-    ##  9 H1      2022   172     39.7     -119. 289252. 4402355. <smth.spl>
-    ## 10 H1      2022   173     39.7     -119. 289252. 4402355. <smth.spl>
-    ## # ℹ 10,998 more rows
+    ## # A tibble: 8,054 × 11
+    ##    otm_id  year   doy sector microhabitat latitude longitude elevation       x
+    ##    <chr>  <dbl> <dbl>  <int> <chr>           <dbl>     <dbl>     <dbl>   <dbl>
+    ##  1 H10     2023   143      2 rock_s           39.7     -119.     2416. 289234.
+    ##  2 H10     2023   144      2 rock_s           39.7     -119.     2416. 289234.
+    ##  3 H10     2023   145      2 rock_s           39.7     -119.     2416. 289234.
+    ##  4 H10     2023   146      2 rock_s           39.7     -119.     2416. 289234.
+    ##  5 H10     2023   147      2 rock_s           39.7     -119.     2416. 289234.
+    ##  6 H10     2023   148      2 rock_s           39.7     -119.     2416. 289234.
+    ##  7 H10     2023   149      2 rock_s           39.7     -119.     2416. 289234.
+    ##  8 H10     2023   150      2 rock_s           39.7     -119.     2416. 289234.
+    ##  9 H10     2023   151      2 rock_s           39.7     -119.     2416. 289234.
+    ## 10 H10     2023   152      2 rock_s           39.7     -119.     2416. 289234.
+    ## # ℹ 8,044 more rows
+    ## # ℹ 2 more variables: y <dbl>, spline <list>
 
 ### Correcting flight data
 
@@ -314,13 +421,15 @@ c_flights_data_corr <- correct_flights_data(flights_data = c_flights_data,
                                             flight_specific_correction = FALSE)
 ```
 
-    ## Warning: OTM(s) more than one tile away from the flights were dropped: H104,
-    ## H105, H107, H108, H109, H111, H112, H113, H114, H115, H116, H117, H118, H120,
-    ## H121, H123, H127, H129, H13, H130, H131, H134, H14, H140, H141, H143, H146,
-    ## H147, H148, H149, H15, H16, H18, H2, H22, H27, H35, H38, H44, H52, H56, H60,
-    ## H62, H66, H82, H85, H9
+    ## Warning: OTM(s) more than one tile away from the flights were dropped: H10,
+    ## H12, H17, H19, H2, H21, H23, H29, H35, H40, H43, H44, H45, H48, H5, H6, H62,
+    ## H69, H74, H79, H8, H81, H88, H9
 
-We can visualize the effect of the correction by comparing the corrected
+`correct_flights_data` warns that some OTMs were dropped: these OTMs lie
+outside the area covered by the flights, so there is no tile to compare
+them with when estimating the correction. They are only left out of the
+correction, and are still used to match the tiles below. We can
+visualize the effect of the correction by comparing the corrected
 flights with the original ones:
 
 ``` r
@@ -332,12 +441,13 @@ bind_rows(
   c_flights_data_corr |> mutate(stage = "After correction",
                                 temp = op_temp)) |>
   mutate(stage = fct_inorder(stage)) |>
-  mutate(hour = sprintf("%02d:%02d", mod_start %/% 60, mod_start %% 60)) |>
-  mutate(hour = fct_reorder(hour, mod_start)) |>
+  mutate(flight = paste(format(as.Date(doy - 1, origin = "2023-01-01"), "%d %b"),
+                        sprintf("%02d:%02d", mod_start %/% 60, mod_start %% 60))) |>
+  mutate(flight = fct_reorder(flight, doy * 1440 + mod_start)) |>
   ggplot(aes(x = x, y = y, fill = temp)) +
   geom_raster() +
   scale_fill_viridis(option = "magma") +
-  facet_grid(rows = vars(stage), cols = vars(hour), switch = "y") +
+  facet_grid(rows = vars(stage), cols = vars(flight), switch = "y") +
   coord_equal() +
   theme(axis.title = element_blank(), axis.text = element_blank(),
         axis.line = element_blank(), axis.ticks = element_blank(),
@@ -347,16 +457,17 @@ bind_rows(
   guides(fill = guide_colorbar(title = "Temperature (°C)", title.position = "top"))
 ```
 
-![The three flights before (top: surface temperature) and after (bottom:
+![The six flights before (top: surface temperature) and after (bottom:
 operative temperature) correction with correct_flights_data(), using the
-time correction with the mean bias and no flight-specific
-correction.](example_files/figure-html/plot_comparison_pre-post_flight_correction-1.png)
+time correction with the mean bias and no flight-specific correction.
+Panel titles are the date and time of each
+flight.](example_files/figure-html/plot_comparison_pre-post_flight_correction-1.png)
 
-The three flights before (top: surface temperature) and after (bottom:
+The six flights before (top: surface temperature) and after (bottom:
 operative temperature) correction with
 [`correct_flights_data()`](https://ggcostoya.github.io/throne/reference/correct_flights_data.md),
 using the time correction with the mean bias and no flight-specific
-correction.
+correction. Panel titles are the date and time of each flight.
 
 ### Match flight to OTM data
 
@@ -371,7 +482,7 @@ the matching. Our flights overlapped particularly well:
 
 c_flights_data_corr |>
   group_by(y, x) |>
-  summarise(coverage_per = 100*(n()/3)) |>
+  summarise(coverage_per = 100*(n()/6)) |>
   mutate(coverage_per = ifelse(coverage_per > 100, 100, coverage_per)) |>
   ggplot(aes(x = x, y = y)) +
   geom_raster(aes(fill = coverage_per)) +
@@ -382,26 +493,29 @@ c_flights_data_corr |>
         panel.grid = element_blank())
 ```
 
-![Coverage of each tile across the three flights. Most of the site was
-covered by all three
-flights.](example_files/figure-html/plot_coverage_across_flights-1.png)
+![Coverage of each tile across the six flights. Almost all of the site
+was covered by all six flights; only a thin strip along its edges was
+missed by some of
+them.](example_files/figure-html/plot_coverage_across_flights-1.png)
 
-Coverage of each tile across the three flights. Most of the site was
-covered by all three flights.
+Coverage of each tile across the six flights. Almost all of the site was
+covered by all six flights; only a thin strip along its edges was missed
+by some of them.
 
-In our case, we can set `coverage_per = 1` to make sure that only the
-areas covered by all flights are considered, although with a larger
-number of flights we would recommend `coverage_per = 0.9`. The second
-input (`error_max`) sets the maximum mean absolute error allowed between
-the thermal dynamics of a tile and those of its OTM. If the mean
-absolute difference between a tile and the OTM that best describes it is
-larger than `error_max`, the tile is not matched to any OTM and is left
-out. Here, we follow our own recommendations and set `error_max = 5`. We
-can now run `match_data` as follows:
+Here, we follow our own recommendation and set `coverage_per = 0.9`.
+With six flights, this means that a tile must be covered by all of them
+to be considered, since a tile missed by a single flight has a coverage
+of 5/6 (83%). The second input (`error_max`) sets the maximum mean
+absolute error allowed between the thermal dynamics of a tile and those
+of its OTM. If the mean absolute difference between a tile and the OTM
+that best describes it is larger than `error_max`, the tile is not
+matched to any OTM and is left out. Here, we also follow our own
+recommendations and set `error_max = 5`. We can now run `match_data` as
+follows:
 
 ``` r
 
-c_matches <- match_data(flights_data = c_flights_data_corr, otm_splines = c_otms_splines, coverage_per = 1, error_max = 5)
+c_matches <- match_data(flights_data = c_flights_data_corr, otm_splines = c_otms_splines, coverage_per = 0.9, error_max = 5)
 ```
 
 The result is a matches `tibble` with the OTM that best describes the
@@ -412,38 +526,41 @@ dynamics of each tile of the site:
 head(c_matches)
 ```
 
-    ##            x       y coverage      error otm_id
-    ## 63  289065.6 4402654        1 11.8962132   H129
-    ## 114 289066.8 4402654        1  1.5364074    H39
-    ## 184 289068.0 4402654        1  0.4646073    H89
-    ## 220 289068.0 4402686        1 10.3619358    H93
-    ## 279 289069.2 4402654        1  0.2772866    H49
-    ## 328 289069.2 4402686        1  2.7483973    H32
+    ##          x       y coverage    error otm_id
+    ## 1 289087.2 4402423        1 1.840224    H26
+    ## 2 289087.2 4402424        1 1.929732    H50
+    ## 3 289087.2 4402426        1 2.293020    H50
+    ## 4 289087.2 4402427        1 1.712268     H3
+    ## 5 289087.2 4402428        1 1.500413    H26
+    ## 6 289087.2 4402429        1 1.868286    H50
 
 We can visualize the results of the matching as shown below:
 
 ![OTM assigned to each tile by match_data(); each colour is a different
-OTM. Without any user input, the matching picked up the topography of
-the site, assigning different OTMs to the east- and west-facing sides of
-the ridge that divides
+OTM. Many OTMs have similar thermal dynamics, so neighbouring tiles are
+often matched to different OTMs, but the matching still picks up broad
+patterns of the site, such as the different OTMs assigned to the east-
+and west-facing sides of the ridge that divides
 it.](example_files/figure-html/plot_assigned_OTM_id_map-1.png)
 
 OTM assigned to each tile by
 [`match_data()`](https://ggcostoya.github.io/throne/reference/match_data.md);
-each colour is a different OTM. Without any user input, the matching
-picked up the topography of the site, assigning different OTMs to the
-east- and west-facing sides of the ridge that divides it.
+each colour is a different OTM. Many OTMs have similar thermal dynamics,
+so neighbouring tiles are often matched to different OTMs, but the
+matching still picks up broad patterns of the site, such as the
+different OTMs assigned to the east- and west-facing sides of the ridge
+that divides it.
 
 ![Matching error of each tile: the mean absolute difference between its
 temperatures and those of its OTM (tiles with errors of 10 °C or more
-are not shown). The error was generally low, and very few tiles exceeded
-error_max = 5 and were left without an
+are not shown). The error was generally low, around 2 °C, and almost no
+tiles (0.01%) exceeded error_max = 5 and were left without an
 OTM.](example_files/figure-html/plot_matching_error-1.png)
 
 Matching error of each tile: the mean absolute difference between its
 temperatures and those of its OTM (tiles with errors of 10 °C or more
-are not shown). The error was generally low, and very few tiles exceeded
-`error_max = 5` and were left without an OTM.
+are not shown). The error was generally low, around 2 °C, and almost no
+tiles (0.01%) exceeded `error_max = 5` and were left without an OTM.
 
 ### Predicting thermal landscapes
 
@@ -496,8 +613,10 @@ Blank tiles could not be matched to any OTM.
 Once we have predicted the thermal landscape, we can use it to infer
 characteristics of the thermal environment experienced by the organism
 of interest. As an example, here we combine the thermal landscape
-prediction with the home ranges of 10 lizards of our population. Below
-is the mark–recapture data set we use:
+prediction with the home ranges of 10 lizards of our population. The
+home ranges of 2 of them (`H020` and `H032`) lie at the northern edge of
+the study area, outside the area covered by the flights, so the analyses
+below include the other 8. Below is the mark–recapture data set we use:
 
 ``` r
 
@@ -540,14 +659,14 @@ ggplot() +
   guides(fill = guide_colorbar(title = "Predicted operative\ntemperature (°C)"))
 ```
 
-![Home ranges of the 10 lizards (white outlines; minimum convex polygons
-from the mark–recapture data) on top of the thermal landscape predicted
-for
+![Home ranges of the 8 lizards within the area covered by the flights
+(white outlines; minimum convex polygons from the mark–recapture data)
+on top of the thermal landscape predicted for
 10:00.](example_files/figure-html/plot_lizard_territories_on_top_of_thermal_landscape-1.png)
 
-Home ranges of the 10 lizards (white outlines; minimum convex polygons
-from the mark–recapture data) on top of the thermal landscape predicted
-for 10:00.
+Home ranges of the 8 lizards within the area covered by the flights
+(white outlines; minimum convex polygons from the mark–recapture data)
+on top of the thermal landscape predicted for 10:00.
 
 We can then calculate the predicted operative temperatures experienced
 by each individual within its home range. To do so, we keep the tiles
@@ -585,8 +704,9 @@ example_pred_lizards <- do.call(rbind, example_pred_lizards)
 
 Each tile is 1.2 × 1.2 m, so the area of the tiles selected for each
 lizard (`tiles_area_m2`) closely matches the area of its home range
-polygon (`mcp_area_m2`, calculated with the shoelace formula from its
-vertices):
+polygon (for `H009`, part of whose home range lies just outside the
+flights, it is slightly smaller) (`mcp_area_m2`, calculated with the
+shoelace formula from its vertices):
 
 ``` r
 
@@ -604,17 +724,15 @@ example_pred_lizards |>
   left_join(mcp_areas, by = "id")
 ```
 
-    ##      id tiles tiles_area_m2 mcp_area_m2
-    ## 1  H005   214        308.16   308.42017
-    ## 2  H009  1833       2639.52  2641.04968
-    ## 3  H020   374        538.56   536.86450
-    ## 4  H026    40         57.60    59.01868
-    ## 5  H032   155        223.20   224.64185
-    ## 6  H065   878       1264.32  1253.17151
-    ## 7  H097   141        203.04   203.70740
-    ## 8  H117    80        115.20   116.13318
-    ## 9  H134   117        168.48   168.96130
-    ## 10 H137    73        105.12    99.94897
+    ##     id tiles tiles_area_m2 mcp_area_m2
+    ## 1 H005   214        308.16   308.42017
+    ## 2 H009  1774       2554.56  2641.04968
+    ## 3 H026    40         57.60    59.01868
+    ## 4 H065   878       1264.32  1253.17151
+    ## 5 H097   141        203.04   203.70740
+    ## 6 H117    80        115.20   116.13318
+    ## 7 H134   117        168.48   168.96130
+    ## 8 H137    73        105.12    99.94897
 
 Here, home ranges are estimated as minimum convex polygons, the simplest
 home-range estimator. Other estimators (e.g., kernel density or local

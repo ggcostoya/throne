@@ -139,16 +139,16 @@ of temperatures, but amplifies noise when the relationship is weak.</p></dd>
 <span class="r-in"><span>                                          flight_specific_correction <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">flights_data_corr</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        x       y year doy mod_start mod_end  op_temp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 275330 4416550 2023 236       515     519 30.64833</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 275331 4416550 2023 236       515     519 29.95080</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 275332 4416550 2023 236       515     519 28.71789</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 275333 4416550 2023 236       515     519 29.39103</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 275334 4416550 2023 236       515     519 25.05821</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 275335 4416550 2023 236       515     519 16.16238</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 275329 4416550 2023 236       515     519 34.45631</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 275330 4416550 2023 236       515     519 33.07328</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 275331 4416550 2023 236       515     519 29.87069</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 275332 4416550 2023 236       515     519 30.15528</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 275333 4416550 2023 236       515     519 31.19182</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 275334 4416550 2023 236       515     519 31.21740</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># model used for the correction</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">flights_data_corr</span>, <span class="st">"correction_model"</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.5754244</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.6144984</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># map one flight before and after the correction</span></span></span>
 <span class="r-in"><span><span class="kw">if</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"ggplot2"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span></span>

@@ -93,9 +93,9 @@ dynamics, `match_data` goes through the following general steps:
 ![How a tile is matched to an OTM. Dots are the temperatures of one tile
 in every flight on days of the year 236, 237 and 238 (panels), corrected
 with correct_flights_data(); lines are the temperatures predicted by the
-splines of two OTMs on the same days. match_data() would assign this
-tile to OTM25, whose predictions are on average closer to the tile's
-measurements than those of
+splines of two OTMs on the same days. Between these two OTMs,
+match_data() would prefer OTM25, whose predictions are on average closer
+to the tile's measurements than those of
 OTM05.](predict_thermal_landscapes_files/figure-html/plot_match_between_OTM_and_flight_temperature-1.png)
 
 How a tile is matched to an OTM. Dots are the temperatures of one tile
@@ -103,10 +103,10 @@ in every flight on days of the year 236, 237 and 238 (panels), corrected
 with
 [`correct_flights_data()`](https://ggcostoya.github.io/throne/reference/correct_flights_data.md);
 lines are the temperatures predicted by the splines of two OTMs on the
-same days.
+same days. Between these two OTMs,
 [`match_data()`](https://ggcostoya.github.io/throne/reference/match_data.md)
-would assign this tile to OTM25, whose predictions are on average closer
-to the tile’s measurements than those of OTM05.
+would prefer OTM25, whose predictions are on average closer to the
+tile’s measurements than those of OTM05.
 
 The distance between the tile and the OTM is **NOT** taken into account
 in this step. This is because an OTM that is not the closest to a tile
@@ -141,7 +141,7 @@ flights, so they were not matched: a rim around the high-coverage area.
 Black dots mark the OTMs; the error is low around them and across most
 of the site.
 
-The matching error is below 4.2 °C in 99% of tiles, a good indication
+The matching error is below 3.6 °C in 99% of tiles, a good indication
 that the OTMs are well suited to describe the thermal dynamics of the
 area of interest:
 
@@ -174,12 +174,12 @@ head(throne::matches)
 ```
 
     ##        x       y coverage    error otm_id
-    ## 1 275257 4416488      0.9 1.311114  OTM02
-    ## 2 275257 4416489      0.9 1.854052  OTM23
-    ## 3 275257 4416490      0.9 3.735058  OTM02
-    ## 4 275257 4416494      0.9 1.844453  OTM02
-    ## 5 275257 4416495      0.9 2.546793  OTM02
-    ## 6 275257 4416496      0.9 3.848476  OTM03
+    ## 1 275256 4416489      0.9 1.613799  OTM23
+    ## 2 275256 4416490      0.9 2.192138  OTM02
+    ## 3 275256 4416495      0.9 2.120993  OTM02
+    ## 4 275257 4416487      0.9 1.605855  OTM02
+    ## 5 275257 4416488      0.9 1.585577  OTM02
+    ## 6 275257 4416489      0.9 1.310508  OTM11
 
 The example `matches` data set shown above, which can be accessed by
 calling `matches`, was generated with `error_max = 100` and the default
@@ -267,7 +267,7 @@ system.time(prediction_237 <- predict_thermal_landscape(matches = throne::matche
 ```
 
     ##    user  system elapsed 
-    ##   0.421   0.000   0.421
+    ##    0.26    0.00    0.26
 
 ``` r
 
@@ -275,12 +275,12 @@ head(prediction_237)
 ```
 
     ##   otm_id      x       y coverage doy mod pred_op_temp
-    ## 1  OTM01 275339 4416522        1 237   0     21.50141
-    ## 2  OTM01 275339 4416522        1 237  60     21.27824
-    ## 3  OTM01 275339 4416522        1 237 120     20.07036
-    ## 4  OTM01 275339 4416522        1 237 180     19.05241
-    ## 5  OTM01 275339 4416522        1 237 240     17.58155
-    ## 6  OTM01 275339 4416522        1 237 300     17.03824
+    ## 1  OTM01 275350 4416529      0.9 237   0     21.50141
+    ## 2  OTM01 275350 4416529      0.9 237  60     21.27824
+    ## 3  OTM01 275350 4416529      0.9 237 120     20.07036
+    ## 4  OTM01 275350 4416529      0.9 237 180     19.05241
+    ## 5  OTM01 275350 4416529      0.9 237 240     17.58155
+    ## 6  OTM01 275350 4416529      0.9 237 300     17.03824
 
 `predict_thermal_landscape` only predicts the temperature of a tile at
 times when its OTM was logging temperatures, i.e., when the OTM took a

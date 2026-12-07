@@ -92,12 +92,12 @@ process. If set to <code>FALSE</code> (default), the function returns a raw corr
 <span class="r-in"><span><span class="va">correction_data</span> <span class="op">&lt;-</span> <span class="fu">eval_flights_correction</span><span class="op">(</span><span class="va">flights_data</span>, <span class="va">otm_splines</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">correction_data</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        x       y year doy mod_start mod_end surf_temp  op_temp</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 275285 4416482 2023 236       515     519  20.36518 19.57310</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 275285 4416485 2023 236       515     519  21.53136 30.49951</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 275285 4416491 2023 236       515     519  17.11944 17.94577</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 275286 4416495 2023 236       515     519  21.85653 23.94903</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 275287 4416498 2023 236       515     519  23.37091 31.22353</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 275288 4416486 2023 236       515     519  25.09869 21.16127</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 275285 4416482 2023 236       515     519  21.57494 19.57310</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 275285 4416485 2023 236       515     519  23.04107 30.49951</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 275285 4416491 2023 236       515     519  17.21970 17.94577</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 275286 4416495 2023 236       515     519  21.40226 23.94903</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 275287 4416498 2023 236       515     519  23.26772 31.22353</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 275288 4416486 2023 236       515     519  22.77041 21.16127</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># summary of the bias of each flight</span></span></span>
 <span class="r-in"><span><span class="fu">eval_flights_correction</span><span class="op">(</span><span class="va">flights_data</span>, <span class="va">otm_splines</span>, summary <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
@@ -105,16 +105,16 @@ process. If set to <code>FALSE</code> (default), the function returns a raw corr
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 10 × 13</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     year   doy mod_start mod_end mean_bias median_bias mode_bias sd_bias</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span>  <span style="text-decoration: underline;">2</span>023   236       515     519     4.35        5.32      4.9      4.42</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span>  <span style="text-decoration: underline;">2</span>023   236       638     642     1.46        2.47      5.6      5.09</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span>  <span style="text-decoration: underline;">2</span>023   236       657     661     1.09        0.537    -<span style="color: #BB0000;">0.7</span>      4.60</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span>  <span style="text-decoration: underline;">2</span>023   236       680     684     1.63        2.31      5.2      4.59</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span>  <span style="text-decoration: underline;">2</span>023   236       741     745     3.95        3.59      3.7      3.17</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span>  <span style="text-decoration: underline;">2</span>023   237       627     631     0.772       0.742     1.11     4.35</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span>  <span style="text-decoration: underline;">2</span>023   237       649     653     0.934       1.26      0.933    4.73</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span>  <span style="text-decoration: underline;">2</span>023   238       926     930     3.81        5.36      3.32     5.29</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span>  <span style="text-decoration: underline;">2</span>023   238       976     980     3.30        3.53      4.8      4.18</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span>  <span style="text-decoration: underline;">2</span>023   238      <span style="text-decoration: underline;">1</span>051    <span style="text-decoration: underline;">1</span>055     6.42        5.62      5.1      4.49</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span>  <span style="text-decoration: underline;">2</span>023   236       515     519     4.40        5.71     7.45      4.32</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span>  <span style="text-decoration: underline;">2</span>023   236       638     642     1.56        2.06    -<span style="color: #BB0000;">0.4</span>       5.09</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span>  <span style="text-decoration: underline;">2</span>023   236       657     661     1.64        1.68     1.35      4.32</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span>  <span style="text-decoration: underline;">2</span>023   236       680     684     2.23        2.22    -<span style="color: #BB0000;">0.050</span><span style="color: #BB0000; text-decoration: underline;">0</span>    4.17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span>  <span style="text-decoration: underline;">2</span>023   236       741     745     3.91        3.58     4.4       3.19</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span>  <span style="text-decoration: underline;">2</span>023   237       627     631     0.434       0.491    1         4.52</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span>  <span style="text-decoration: underline;">2</span>023   237       649     653     0.943       1.41    -<span style="color: #BB0000;">2.4</span>       4.57</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span>  <span style="text-decoration: underline;">2</span>023   238       926     930     4.24        5.74     7         4.74</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span>  <span style="text-decoration: underline;">2</span>023   238       976     980     4.28        5.19     5.6       3.23</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span>  <span style="text-decoration: underline;">2</span>023   238      <span style="text-decoration: underline;">1</span>051    <span style="text-decoration: underline;">1</span>055     6.09        5.98     3         4.64</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5 more variables: skewness_bias &lt;dbl&gt;, max_bias &lt;dbl&gt;, min_bias &lt;dbl&gt;,</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   max_abs_bias &lt;dbl&gt;, min_abs_bias &lt;dbl&gt;</span></span>
 <span class="r-in"><span></span></span>

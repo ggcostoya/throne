@@ -92,16 +92,16 @@ flights_data_corr <- correct_flights_data(flights_data, otm_splines,
                                           flight_specific_correction = FALSE)
 head(flights_data_corr)
 #>        x       y year doy mod_start mod_end  op_temp
-#> 1 275330 4416550 2023 236       515     519 30.64833
-#> 2 275331 4416550 2023 236       515     519 29.95080
-#> 3 275332 4416550 2023 236       515     519 28.71789
-#> 4 275333 4416550 2023 236       515     519 29.39103
-#> 5 275334 4416550 2023 236       515     519 25.05821
-#> 6 275335 4416550 2023 236       515     519 16.16238
+#> 1 275329 4416550 2023 236       515     519 34.45631
+#> 2 275330 4416550 2023 236       515     519 33.07328
+#> 3 275331 4416550 2023 236       515     519 29.87069
+#> 4 275332 4416550 2023 236       515     519 30.15528
+#> 5 275333 4416550 2023 236       515     519 31.19182
+#> 6 275334 4416550 2023 236       515     519 31.21740
 
 # model used for the correction
 summary(attr(flights_data_corr, "correction_model"))$r.squared
-#> [1] 0.5754244
+#> [1] 0.6144984
 
 # map one flight before and after the correction
 if(requireNamespace("ggplot2", quietly = TRUE)){
