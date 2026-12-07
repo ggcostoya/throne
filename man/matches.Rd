@@ -5,7 +5,7 @@
 \alias{matches}
 \title{Example matches data}
 \format{
-A \code{data.frame} of 6169 rows and 5 columns
+A \code{data.frame} of 6337 rows and 5 columns
 \describe{
 \item{x}{A numeric column indicating the horizontal UTM coordinate}
 \item{y}{A numeric column indicating the vertical UTM coordinate}

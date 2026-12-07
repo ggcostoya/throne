@@ -5,7 +5,7 @@
 \alias{flights_data}
 \title{Example flights data}
 \format{
-A \code{data.frame} with 72574 rows and 7 columns, all numeric:
+A \code{data.frame} with 72808 rows and 7 columns, all numeric:
 \describe{
  \item{x}{Horizontal UTM coordinate of the centre of a tile, in meters}
  \item{y}{Vertical UTM coordinate of the centre of a tile, in meters}

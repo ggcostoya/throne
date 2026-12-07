@@ -29,7 +29,7 @@
 #' time when a flight took place (specified by a unique year, day of the year
 #' and minute of the day).
 #'
-#' @format A \code{data.frame} with 72574 rows and 7 columns, all numeric:
+#' @format A \code{data.frame} with 72808 rows and 7 columns, all numeric:
 #' \describe{
 #'  \item{x}{Horizontal UTM coordinate of the centre of a tile, in meters}
 #'  \item{y}{Vertical UTM coordinate of the centre of a tile, in meters}
@@ -117,7 +117,7 @@
 #' default direct calibration, and tiles were matched using \code{match_data}
 #' setting \code{error_max = 100} and \code{coverage_per = 0.9}.
 #'
-#' @format A \code{data.frame} of 6169 rows and 5 columns
+#' @format A \code{data.frame} of 6337 rows and 5 columns
 #' \describe{
 #' \item{x}{A numeric column indicating the horizontal UTM coordinate}
 #' \item{y}{A numeric column indicating the vertical UTM coordinate}

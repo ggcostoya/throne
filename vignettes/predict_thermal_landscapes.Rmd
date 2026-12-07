@@ -84,7 +84,7 @@ To match each tile with the OTM that best describes its thermal dynamics, `match
 otms_splines <- gen_otm_splines(otm_data = otms_data, knot_p = 0.1)
 ```
 
-```{r plot_match_between_OTM_and_flight_temperature, echo = FALSE, message = FALSE, fig.height = 3.2, fig.width = 8, fig.cap = "How a tile is matched to an OTM. Dots are the temperatures of one tile in every flight on days of the year 236, 237 and 238 (panels), corrected with <code>correct_flights_data()</code>; lines are the temperatures predicted by the splines of two OTMs on the same days. <code>match_data()</code> would assign this tile to OTM25, whose predictions are on average closer to the tile's measurements than those of OTM05."}
+```{r plot_match_between_OTM_and_flight_temperature, echo = FALSE, message = FALSE, fig.height = 3.2, fig.width = 8, fig.cap = "How a tile is matched to an OTM. Dots are the temperatures of one tile in every flight on days of the year 236, 237 and 238 (panels), corrected with <code>correct_flights_data()</code>; lines are the temperatures predicted by the splines of two OTMs on the same days. Between these two OTMs, <code>match_data()</code> would prefer OTM25, whose predictions are on average closer to the tile's measurements than those of OTM05."}
 # calculate otm splines
 otms_splines <- gen_otm_splines(otm_data = otms_data, knot_p = 0.1)
 
@@ -158,7 +158,7 @@ ggplot(data = throne::matches, aes(x = x, y = y)) +
   guides(fill = guide_colorbar(title = "Error (°C)"))
 ```
 
-The matching error is below 4.2 °C in 99% of tiles, a good indication that the OTMs are well suited to describe the thermal dynamics of the area of interest:
+The matching error is below 3.6 °C in 99% of tiles, a good indication that the OTMs are well suited to describe the thermal dynamics of the area of interest:
 
 ```{r plot_error_distribution, fig.width = 5, fig.height = 3, echo = FALSE, warning = FALSE, fig.cap = "Distribution of the matching error across all tiles of the example <code>matches</code> data."}
 throne::matches |>
