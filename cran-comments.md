@@ -4,7 +4,7 @@ This is the first submission of throne to CRAN.
 
 ## Test environments
 
-* local Linux, R 4.6.2
+* local Ubuntu 24.04, R 4.6.2
 * GitHub Actions: macOS (release), Windows (release), Ubuntu (devel, release, oldrel-1)
 * win-builder (devel)
 * macOS builder (release)
@@ -14,6 +14,8 @@ This is the first submission of throne to CRAN.
 0 errors | 0 warnings | 1 note
 
 * This is a new submission.
+* Possibly invalid URL (analog.com, libcurl error 92): the site rejects
+  automated requests; the link works in a browser (see below).
 
 ## Notes for the reviewer
 

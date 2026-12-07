@@ -86,9 +86,9 @@ rnp_otms_data <- function(path, rows_skip, date_col, time_col, op_temp_col,
   if(op_temp_col %%1 != 0){stop("op_temp_col must be an integer")}
   if(op_temp_col < 1){stop("op_temp_col must be an integer >= 1")}
   if(!file.exists(path)){stop("path does not exist")}
-  if("otm_id" %in% colnames(metadata) == F){stop("`otm_id` column missing in metadata")}
-  if("latitude" %in% colnames(metadata) == F){stop("`latitude` column missing in metadata")}
-  if("longitude" %in% colnames(metadata) == F){stop("`longitude` column missing in metadata")}
+  if(!("otm_id" %in% colnames(metadata))){stop("`otm_id` column missing in metadata")}
+  if(!("latitude" %in% colnames(metadata))){stop("`latitude` column missing in metadata")}
+  if(!("longitude" %in% colnames(metadata))){stop("`longitude` column missing in metadata")}
   if(any(is.na(metadata$latitude))){stop("`latitude` column has missing values")}
   if(any(is.na(metadata$longitude))){stop("`longitude` column has missing values")}
   if(any(is.na(metadata$otm_id))){stop("`otm_id` column has missing values")}
